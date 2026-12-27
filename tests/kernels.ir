@@ -1,0 +1,356 @@
+func __ftl_export.checked_page(i64, i64, i32) -> i32 {
+b0:
+  %1:i64 = Arg #0
+  %2:i64 = Arg #1
+  %3:i32 = Arg #2
+  Br b1
+b1:  ; preds b0
+  Br b2
+b2:  ; preds b1 b2
+  %64:i64 = Phi [b1: 0], [b2: %109]
+  %65:i32 = Phi [b1: %3], [b2: %108]
+  %66:i64 = Shl %64, 2
+  %67:i64 = Add %2, %66
+  %68:i64 = Syscall.read4 0, %67
+  %69:i32 = Trunc %68
+  %70:i64 = Add %1, %66
+  %71:i64 = ZExt %69
+  %72:i64 = Syscall.write4 0, %70, %71
+  %73:i32 = And %69, 255
+  %74:i32 = Xor %65, %73
+  %76:i32 = Shr %69, 8
+  %75:i32 = Mul %74, 16777619
+  %77:i32 = And %76, 255
+  %78:i32 = Xor %75, %77
+  %80:i32 = Shr %69, 16
+  %79:i32 = Mul %78, 16777619
+  %81:i32 = And %80, 255
+  %82:i32 = Xor %79, %81
+  %83:i32 = Mul %82, 16777619
+  %84:i32 = Shr %69, 24
+  %85:i32 = Xor %83, %84
+  %89:i64 = Add %67, 4
+  %90:i64 = Syscall.read4 0, %89
+  %91:i32 = Trunc %90
+  %92:i64 = Add %70, 4
+  %93:i64 = ZExt %91
+  %94:i64 = Syscall.write4 0, %92, %93
+  %86:i32 = Mul %85, 16777619
+  %95:i32 = And %91, 255
+  %96:i32 = Xor %86, %95
+  %98:i32 = Shr %91, 8
+  %97:i32 = Mul %96, 16777619
+  %99:i32 = And %98, 255
+  %100:i32 = Xor %97, %99
+  %102:i32 = Shr %91, 16
+  %101:i32 = Mul %100, 16777619
+  %103:i32 = And %102, 255
+  %104:i32 = Xor %101, %103
+  %105:i32 = Mul %104, 16777619
+  %106:i32 = Shr %91, 24
+  %107:i32 = Xor %105, %106
+  %108:i32 = Mul %107, 16777619
+  %109:i64 = Add %64, 2
+  %110:i32 = Slt %109, 1023
+  CondBr %110, b2, b3
+b3:  ; preds b2
+  %113:i32 = Slt %109, 1024
+  CondBr %113, b4, b6
+b4:  ; preds b3
+  Br b5
+b5:  ; preds b5 b4
+  %54:i64 = Phi [b5: %56], [b4: %109]
+  %7:i32 = Phi [b5: %46], [b4: %108]
+  %11:i64 = Shl %54, 2
+  %12:i64 = Add %2, %11
+  %14:i64 = Syscall.read4 0, %12
+  %15:i32 = Trunc %14
+  %19:i64 = Add %1, %11
+  %20:i64 = ZExt %15
+  %22:i64 = Syscall.write4 0, %19, %20
+  %24:i32 = And %15, 255
+  %25:i32 = Xor %7, %24
+  %29:i32 = Shr %15, 8
+  %27:i32 = Mul %25, 16777619
+  %31:i32 = And %29, 255
+  %32:i32 = Xor %27, %31
+  %36:i32 = Shr %15, 16
+  %34:i32 = Mul %32, 16777619
+  %38:i32 = And %36, 255
+  %39:i32 = Xor %34, %38
+  %41:i32 = Mul %39, 16777619
+  %43:i32 = Shr %15, 24
+  %44:i32 = Xor %41, %43
+  %46:i32 = Mul %44, 16777619
+  %56:i64 = Add %54, 1
+  %50:i32 = Slt %56, 1024
+  CondBr %50, b5, b6
+b6:  ; preds b5 b3
+  %115:i32 = Phi [b5: %46], [b3: %108]
+  Ret %115
+}
+func __ftl_export.column(i64, i64, i64, i32, i32, i32) -> void {
+b0:
+  %1:i64 = Arg #0
+  %2:i64 = Arg #1
+  %3:i64 = Arg #2
+  %4:i32 = Arg #3
+  %5:i32 = Arg #4
+  %6:i32 = Arg #5
+  %9:i32 = Add %6, -1
+  %11:i32 = Ne %6, 0
+  CondBr %11, b1, b7
+b1:  ; preds b0
+  Br b2
+b2:  ; preds b1
+  %41:i32 = Uge %6, 2
+  CondBr %41, b3, b6
+b3:  ; preds b2
+  %84:i32 = Add %9, 1
+  Br b4
+b4:  ; preds b3 b4
+  %85:i32 = Phi [b3: %84], [b4: %87]
+  %42:i64 = Phi [b3: %1], [b4: %67]
+  %43:i32 = Phi [b3: %4], [b4: %66]
+  %45:i32 = Shr %43, 16
+  %46:i32 = And %45, 127
+  %47:i64 = ZExt %46
+  %48:i64 = Add %2, %47
+  %49:i64 = Load.i8 %48
+  %51:i64 = Add %3, %49
+  %52:i32 = Load.i8 %51
+  Store.i8 %42, %52
+  %54:i32 = Add %43, %5
+  %57:i32 = Shr %54, 16
+  %58:i32 = And %57, 127
+  %59:i64 = ZExt %58
+  %60:i64 = Add %2, %59
+  %61:i64 = Load.i8 %60
+  %63:i64 = Add %3, %61
+  %64:i32 = Load.i8 %63
+  %55:i64 = Add %42, 320
+  Store.i8 %55, %64
+  %66:i32 = Add %54, %5
+  %67:i64 = Add %42, 640
+  %87:i32 = Add %85, -2
+  %71:i32 = Uge %87, 2
+  CondBr %71, b4, b5
+b5:  ; preds b4
+  %74:i32 = Ne %87, 0
+  %92:i32 = Add %87, -1
+  CondBr %74, b6, b7
+b6:  ; preds b2 b6 b5
+  %13:i64 = Phi [b2: %1], [b6: %29], [b5: %67]
+  %14:i32 = Phi [b2: %4], [b6: %27], [b5: %66]
+  %15:i32 = Phi [b2: %9], [b6: %31], [b5: %92]
+  %17:i32 = Shr %14, 16
+  %19:i32 = And %17, 127
+  %20:i64 = ZExt %19
+  %21:i64 = Add %2, %20
+  %22:i64 = Load.i8 %21
+  %24:i64 = Add %3, %22
+  %25:i32 = Load.i8 %24
+  Store.i8 %13, %25
+  %27:i32 = Add %14, %5
+  %29:i64 = Add %13, 320
+  %31:i32 = Add %15, -1
+  %33:i32 = Ne %31, -1
+  CondBr %33, b6, b7
+b7:  ; preds b0 b6 b5
+  Ret
+}
+func __ftl_export.copy_page(i64, i64) -> void {
+b0:
+  %1:i64 = Arg #0
+  %2:i64 = Arg #1
+  Br b1
+b1:  ; preds b0
+  Br b2
+b2:  ; preds b1 b2
+  %38:i64 = Phi [b1: 0], [b2: %54]
+  %39:i64 = Shl %38, 2
+  %40:i64 = Add %2, %39
+  %41:i64 = Syscall.read4 0, %40
+  %43:i64 = Add %1, %39
+  %42:i32 = Trunc %41
+  %44:i64 = ZExt %42
+  %45:i64 = Syscall.write4 0, %43, %44
+  %48:i64 = Add %40, 4
+  %49:i64 = Syscall.read4 0, %48
+  %50:i32 = Trunc %49
+  %51:i64 = Add %43, 4
+  %52:i64 = ZExt %50
+  %53:i64 = Syscall.write4 0, %51, %52
+  %54:i64 = Add %38, 2
+  %55:i32 = Slt %54, 1023
+  CondBr %55, b2, b3
+b3:  ; preds b2
+  %58:i32 = Slt %54, 1024
+  CondBr %58, b4, b6
+b4:  ; preds b3
+  Br b5
+b5:  ; preds b5 b4
+  %28:i64 = Phi [b5: %30], [b4: %54]
+  %9:i64 = Shl %28, 2
+  %10:i64 = Add %2, %9
+  %12:i64 = Syscall.read4 0, %10
+  %13:i32 = Trunc %12
+  %17:i64 = Add %1, %9
+  %18:i64 = ZExt %13
+  %20:i64 = Syscall.write4 0, %17, %18
+  %30:i64 = Add %28, 1
+  %24:i32 = Slt %30, 1024
+  CondBr %24, b5, b6
+b6:  ; preds b5 b3
+  Ret
+}
+func __ftl_export.frame_fnv(i64, i32) -> i32 {
+b0:
+  %1:i64 = Arg #0
+  %2:i32 = Arg #1
+  %6:i32 = Add %2, -1
+  %8:i32 = Ne %2, 0
+  CondBr %8, b1, b7
+b1:  ; preds b0
+  Br b2
+b2:  ; preds b1
+  %31:i32 = Uge %2, 4
+  CondBr %31, b3, b6
+b3:  ; preds b2
+  %74:i32 = Add %6, 1
+  Br b4
+b4:  ; preds b3 b4
+  %75:i32 = Phi [b3: %74], [b4: %77]
+  %32:i64 = Phi [b3: %1], [b4: %50]
+  %34:i32 = Phi [b3: -2128831035], [b4: %53]
+  %36:i32 = Load.i8 %32
+  %37:i32 = Xor %34, %36
+  %35:i64 = Add %32, 1
+  %41:i32 = Load.i8 %35
+  %38:i32 = Mul %37, 16777619
+  %42:i32 = Xor %38, %41
+  %40:i64 = Add %32, 2
+  %46:i32 = Load.i8 %40
+  %43:i32 = Mul %42, 16777619
+  %47:i32 = Xor %43, %46
+  %45:i64 = Add %32, 3
+  %51:i32 = Load.i8 %45
+  %50:i64 = Add %32, 4
+  %48:i32 = Mul %47, 16777619
+  %52:i32 = Xor %48, %51
+  %53:i32 = Mul %52, 16777619
+  %77:i32 = Add %75, -4
+  %57:i32 = Uge %77, 4
+  CondBr %57, b4, b5
+b5:  ; preds b4
+  %60:i32 = Ne %77, 0
+  %82:i32 = Add %77, -1
+  CondBr %60, b6, b7
+b6:  ; preds b2 b6 b5
+  %10:i64 = Phi [b2: %1], [b6: %14], [b5: %50]
+  %11:i32 = Phi [b2: %6], [b6: %20], [b5: %82]
+  %12:i32 = Phi [b2: -2128831035], [b6: %18], [b5: %53]
+  %15:i32 = Load.i8 %10
+  %14:i64 = Add %10, 1
+  %16:i32 = Xor %12, %15
+  %18:i32 = Mul %16, 16777619
+  %20:i32 = Add %11, -1
+  %22:i32 = Ne %20, -1
+  CondBr %22, b6, b7
+b7:  ; preds b0 b6 b5
+  %24:i32 = Phi [b0: -2128831035], [b6: %18], [b5: %53]
+  Ret %24
+}
+func __ftl_export.ready_index(i32) -> i32 {
+b0:
+  %1:i32 = Arg #0
+  %5:i32 = Eq %1, 0
+  CondBr %5, b5, b1
+b1:  ; preds b0
+  %8:i32 = And %1, 1
+  %10:i32 = Eq %8, 0
+  CondBr %10, b2, b4
+b2:  ; preds b1
+  Br b3
+b3:  ; preds b2 b3
+  %12:i32 = Phi [b2: %1], [b3: %15]
+  %13:i32 = Phi [b2: 0], [b3: %17]
+  %15:i32 = Shr %12, 1
+  %17:i32 = Add %13, 1
+  %20:i32 = And %12, 2
+  %21:i32 = Eq %20, 0
+  CondBr %21, b3, b4
+b4:  ; preds b1 b3
+  %23:i32 = Phi [b1: 0], [b3: %17]
+  Ret %23
+b5:  ; preds b0
+  Ret 32
+}
+func __ftl_export.ring_space(i32, i32, i32) -> i32 {
+b0:
+  %0:i32 = Arg #0
+  %1:i32 = Arg #1
+  %2:i32 = Arg #2
+  %4:i32 = Sub %1, %0
+  %6:i32 = Add %4, -1
+  %7:i32 = And %6, %2
+  Ret %7
+}
+func __ftl_export.stage_frame(i64, i64, i32) -> i32 {
+b0:
+  %1:i64 = Arg #0
+  %2:i64 = Arg #1
+  %3:i32 = Arg #2
+  %7:i32 = Add %3, -1
+  %9:i32 = Ne %3, 0
+  CondBr %9, b1, b7
+b1:  ; preds b0
+  Br b2
+b2:  ; preds b1
+  %37:i32 = Uge %3, 2
+  CondBr %37, b3, b6
+b3:  ; preds b2
+  %74:i32 = Add %7, 1
+  Br b4
+b4:  ; preds b3 b4
+  %75:i32 = Phi [b3: %74], [b4: %77]
+  %38:i64 = Phi [b3: %1], [b4: %53]
+  %39:i64 = Phi [b3: %2], [b4: %50]
+  %41:i32 = Phi [b3: -2128831035], [b4: %56]
+  %43:i32 = Load.i8 %39
+  Store.i8 %38, %43
+  %42:i64 = Add %39, 1
+  %51:i32 = Load.i8 %42
+  %50:i64 = Add %39, 2
+  %45:i64 = Add %38, 1
+  Store.i8 %45, %51
+  %53:i64 = Add %38, 2
+  %47:i32 = Xor %41, %43
+  %48:i32 = Mul %47, 16777619
+  %55:i32 = Xor %48, %51
+  %56:i32 = Mul %55, 16777619
+  %77:i32 = Add %75, -2
+  %60:i32 = Uge %77, 2
+  CondBr %60, b4, b5
+b5:  ; preds b4
+  %63:i32 = Ne %77, 0
+  %82:i32 = Add %77, -1
+  CondBr %63, b6, b7
+b6:  ; preds b2 b6 b5
+  %11:i64 = Phi [b2: %1], [b6: %20], [b5: %53]
+  %12:i64 = Phi [b2: %2], [b6: %16], [b5: %50]
+  %13:i32 = Phi [b2: %7], [b6: %26], [b5: %82]
+  %14:i32 = Phi [b2: -2128831035], [b6: %24], [b5: %56]
+  %17:i32 = Load.i8 %12
+  %16:i64 = Add %12, 1
+  Store.i8 %11, %17
+  %20:i64 = Add %11, 1
+  %22:i32 = Xor %14, %17
+  %24:i32 = Mul %22, 16777619
+  %26:i32 = Add %13, -1
+  %28:i32 = Ne %26, -1
+  CondBr %28, b6, b7
+b7:  ; preds b0 b6 b5
+  %30:i32 = Phi [b0: -2128831035], [b6: %24], [b5: %56]
+  Ret %30
+}
