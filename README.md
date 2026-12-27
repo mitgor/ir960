@@ -2,7 +2,7 @@
 
 IR960 compiles selected freestanding C functions to native i960 assembly. The first target is the Intel 80960RS in the Mylex AcceleRAID 160. Patched GCC remains the production compiler.
 
-**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [GCC comparison](results/README.md) · [Raw study](results/study.json)
+**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [GCC comparison](results/README.md) · [Doom engine benchmark](results/engine.md) · [Raw study](results/study.json)
 
 ## Try the backend
 
@@ -39,11 +39,12 @@ The [workloads](kernels.c) are stand-alone approximations. The word loops model 
 
 ## Supported interface
 
-Supply a signature for each named export. The supported ABI has zero to eight scalar arguments in `g0` through `g7`, with `i` for a 32-bit word and `p` for a pointer. Return a word in `g0` or return void. The caller must correctly identify pointers because the wasm32 optimizer also uses `i64` for them. The backend checks the entire requested batch before writing assembly.
+Supply a signature for each named export. The supported ABI has zero to eight scalar arguments in `g0` through `g7`, with `i` for a 32-bit word and `p` for a pointer. Return a word in `g0` or return void. Append `->p` to return an original pointer argument unchanged, as in `'doom_nl_memcpy:ppi->p'`. The caller must correctly identify pointers because the wasm32 optimizer also uses `i64` for them. The backend checks the entire requested batch before writing assembly.
 
 - Use `--internal` to select a named definition when FTLC emits an export thunk around it. Inspect the thunk and verify the ABI first.
 - Allow a direct call with `--import-word callee:pi` for a word-returning callee taking a pointer and a word. FTLC needs a matching imported declaration. [The probe generator](experiments/generate.py) builds examples. Keep pointer provenance and the callee signature under review.
 - Local registers hold values live across calls. When the register pool runs out, the backend gives each SSA value a stack slot and stages parallel phi copies. The extra frame is 64-byte aligned and limited to 4,032 bytes. This fallback favors correctness over speed.
+- Two restricted patterns preserve both halves of a 64-bit value. A signed 32×32 product can be shifted right by a constant from 1 through 31 and truncated to a word. A single-use 64-bit load can feed a paired store with only address additions in between. The caller must guarantee 8-byte alignment on that path. Functions using these patterns reject register pressure that would require spills.
 - The [validator](validate.py) accepts limited low-word operations and checks wide comparisons for supported extensions or bounded induction variables. Re-export old volatile IR with the current patch. Legacy `Syscall.read4` and `Syscall.write4` tags are ambiguous and rejected.
 
 Use audited freestanding kernels. General 64-bit arithmetic, synchronization, floating point, globals, indirect calls, variadic or aggregate arguments and exceptions remain outside the tested interface. Leave those functions in GCC.
@@ -70,6 +71,8 @@ set -o pipefail
 ```
 
 An exact match produces no diff. Set `IR960_UNROLL=2` for the original unroll decisions, `4` or `8` for larger bodies, or `a` for the default adaptive policy. The [initial report](results.json) preserves the old IR hash. Its assembly hash still matches the factor-two fixture.
+
+Run `./run.sh --engine` for the [eight-function engine benchmark](results/engine.md). This uses the pinned local v20 Doom sources, newlib and Freedoom. It compares the original GCC build, the prior column substitution, three column policies in the wider IR960 build and matched GCC rebuilds with and without two runtime substitutions.
 
 Run `./run.sh --study` for all policies, mixed builds and application replays. See [additional local inputs and outputs](results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against that commit's checksum, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.
 

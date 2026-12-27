@@ -12,7 +12,7 @@ The [original table](results.json) counts executed instructions. IR960 spans 880
 
 ## 1. Reject unsupported inputs
 
-- [x] Compile [negative C cases](tests/reject.c) with the pinned frontend. The backend rejects a true wide multiply and an atomic read. Old volatile tags are also rejected.
+- [x] Compile [negative C cases](tests/reject.c) with the pinned frontend. The backend rejects an unsupported high-word product and an atomic read. Old volatile tags are also rejected.
 - [x] Check signatures, operations, control flow, dominance, phi edges and the supported wide comparisons before printing the first instruction. [Regression tests](tests/test_rejection.py) exercise invalid batches and oversized spill frames.
 
 The typed pointer contract still depends on the caller. A future frontend should carry C pointer and integer provenance explicitly.
@@ -36,6 +36,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 
 - [x] Link the original RAM1 staging loop, an extracted GCC helper and the same helper built by IR960. Verify every page, chained FNV, sequence, ACK, STOP and the host save regressions.
 - [x] Replace one actual Doom renderer symbol. The mixed image matched 168/168 and 2,000/2,000 frame hashes with 2.11% and 1.97% fewer executed instructions per frame.
+- [x] Expand to eight Doom functions and compare the same extracted C bodies against GCC with loop unrolling. Check the two newlib routines separately. The [engine study](results/engine.md) records direct tests, dynamic coverage and every replay configuration.
+- [ ] Add a replay that reaches `P_AproxDistance` and `M_ClearBox` after warm-up. Test the current SAV1 engine separately before drawing conclusions about its performance.
 - [x] Compare the actual key FIFO slot calculation against GCC inlined and out of line, exercise the native FIFO test and run the host suite.
 
 The [study](results/study.json) records hashes and counts. Keep the two experiments separate. The RAM1 images share the original SAV1 engine, while the renderer comparison uses the v20 offline engine.
