@@ -75,11 +75,53 @@ class Module:
         {**STORE, "Store.i16": "stos"},
     )
 
-    def __init__(self):
+    def __init__(self, *, tune=False):
+        self.tune = tune
         self.addresses = {}
         self.values = {}
         self.frame = 0
         self.data = []
+
+    def repeated_loads(self, blocks, succ):
+        """Forward ordinary loads along single-predecessor paths only.
+
+        These reviewed modules contain no volatile or atomic loads. Any
+        intervening write or call kills all available values, including
+        stores through pointers with unknown aliasing.
+        """
+        parents = {b: [] for b in blocks}
+        for b, targets in succ.items():
+            for t in targets:
+                parents[t].append(b)
+        available = {}
+        aliases = {}
+        for b, body in blocks.items():
+            pred = parents[b]
+            seen = available.get(pred[0], {}).copy() if len(pred) == 1 else {}
+            for d, op, a in body:
+                if op in self.tables[2] or op.startswith("Call."):
+                    seen.clear()
+                elif op in self.tables[1]:
+                    prev = seen.setdefault((op, a[0]), d)
+                    if prev != d:
+                        aliases[d] = prev
+            available[b] = seen
+        return aliases
+
+    @staticmethod
+    def layout(blocks, succ):
+        """Place straight-line updates before their loop test.
+
+        For [header, update, exit], enter once with a jump to header.
+        The backedge can then use the inverted exit test and fall through
+        to exit. The emitter still performs parallel copies on each edge.
+        """
+        order = list(blocks)
+        for i in range(1, len(order) - 2):
+            header, update, exit_block = order[i : i + 3]
+            if succ[header] == [exit_block, update] and succ[update] == [header]:
+                order[i : i + 2] = [update, header]
+        return order
 
     def literal(self, n):
         return self.token("ldconst", f"0x{n & 0xFFFFFFFF:x}")

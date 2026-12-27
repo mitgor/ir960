@@ -4,8 +4,10 @@ set -euo pipefail
 out=$1
 export PYTHONPATH="$PWD"
 # Verify the ranking from the actual previous mixed image before substituting.
-bash experiments/ten/run.sh "$out" full.1
-python3 experiments/ten/rank.py "$out"
+if [[ ${2:-} != --tune ]]; then
+    bash experiments/ten/run.sh "$out" full.1
+    python3 experiments/ten/rank.py "$out"
+fi
 python3 experiments/ten/redirect.py "$out"
 patch -d "$out/source" -p1 < experiments/ten/module.patch
 common=(--rm --pull never --network none -v "$PWD:/port:ro" -v "$out:/out" -w /out)
@@ -20,6 +22,13 @@ docker run "${common[@]}" --platform linux/arm64 -e FTLC_NOCACHE=1 -e CXX=./ftlc
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/ten/gcc.sh
 python3 experiments/ten/lower.py "$out"
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/ten/link.sh
+if [[ ${2:-} == --tune ]]; then
+    cp "$out/AM_drawFline.ir.s" "$out/AM_drawFline.previous.s"
+    cp "$out/R_RenderSegLoop.ir.s" "$out/R_RenderSegLoop.previous.s"
+    python3 experiments/ten/lower.py "$out" --tune
+    "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/tune/link.sh
+    exec bash experiments/tune/study.sh "$out"
+fi
 bash experiments/ten/run.sh "$out" ir20.1 gcc10.1 gcc20.1 gcc10.2 gcc20.2 ir20.2 gcc20.3 ir20.3 gcc10.3
 python3 experiments/ten/record.py "$out"
 bash experiments/ten/mix.sh "$out"

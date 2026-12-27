@@ -1,0 +1,703 @@
+{
+  "i960": "86bc7e6f72d7a6342aad7630010fc2797691c8e9",
+  "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27 -O2 -S --emit-ir",
+  "gcc": "3.3.6 patched3 -mrp -mold-align -O2 -funroll-loops -fno-strict-aliasing -ffreestanding -fno-builtin -fcommon -std=gnu99",
+  "profiler_sha256": {
+    "doomrun.py": "3ee20acc6be213dd500931bd5c5993d6aec3f038da430bc0f0844949113a0491",
+    "i960fast.py": "1d3208354dd8f6d77018e7d78885af412febcc6eb4662fec923345c03ba1c17f"
+  },
+  "preprocessed_sha256": {
+    "am_map": "5966329a415bef522bbdb5ec9d13b8e3bd241d6434c28bccfe6e38fc9771180e",
+    "r_draw": "dcc28ea0023ddd9c096f725f3f8f6af6d63cd5b25bdef8b1bbc43504906c03e1",
+    "r_plane": "a22a7cee94ff9191780171c6ab55f216635d2e9cf23afb7bcfe542910d6f2a8d",
+    "r_things": "7037a080d93d8b8ca75010a7337bd52087e9b379958a55b84013f03ee92d6509",
+    "r_segs": "455172c8660464e5da46226e35c39388b6f63b1f6b69041c5a779d0f53543e8e",
+    "v_video": "412e5d1d899dca8f636c57d6d5142472159d24a9e69067f70f02890b22c90ea1"
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "source_sha256": {
+    "experiments/engine/study.sh": "9760a19148decfd04340dc607efb7e549f67a9d580d6ad22f4834c10b57880f9",
+    "experiments/ten/lower.py": "09544a09c6e6eac3079031fa9792e408c73c52b72359012cab73f45c8ed0eca8",
+    "experiments/ten/module.patch": "69b262a38fcdfb3c8564856b946edd0d3cbe9487e5de62a4397035bc0f9e3ac8",
+    "experiments/ten/profile.py": "a67a0322a7dac4f3ce6f3e74e433305e42fb99e7b80d828e629775ca0679053d",
+    "experiments/ten/reviewed.json": "703bb036955fb4b902bd505915b7068d93fe46605ade5b8c4eb8c1c658c67e02",
+    "experiments/ten/study.sh": "d498869c881c52c36d3b2dd3d486ad76efa22db9546dfcd8dffc44de1098dcc3",
+    "experiments/tune/direct.py": "61bfe0b7c274bf93a0ab1f7b46393964c4d6958e4c872b43dcbbd6ba568737a7",
+    "experiments/tune/link.sh": "88814dc3e1a9bcbb7329cbc38cad59d57ab6839a6321f6883e5459bab9d7d9d3",
+    "experiments/tune/record.py": "c6cbdce53d2663f8752104c9a4985dacc268930790a2edd4c3d04c22500dcbea",
+    "experiments/tune/replay.sh": "185399cea6f348e0da167c1752507cc10206d68abc405a2c44f1f40f997941c5",
+    "experiments/tune/route.txt": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+    "experiments/tune/study.sh": "6b423c3301cfd06600bf8a76657fcab7258dee1475d08d7c1e63a5878c2ddced",
+    "experiments/tune/verify.py": "d3e7ef605f71e4429efe8db41b8c4e3e79b5248fe2345ca9d25f7c70616aed1e",
+    "ir960.py": "136536924b5391b306c5fd21631b2d32f087ed4f54a33e2ce38e428bc4b70530",
+    "modules.py": "90c07161427bd50f5c0c505de4ae7638b8e13300dd76c852a65ce15070ee0d83",
+    "run.sh": "0a2c3fe393802504346d85b34ffe116ee98b8c531f76e5e576fd856a68ace17c",
+    "validate.py": "28ce948b2de4b2b30e6c66087d90a30eb1fe83029d294d42ff3d8de42a64e44a",
+    "volatile.patch": "63a3c8acedca47e67f3e27da940916c2da37ff4d6a01787c2ea0f246d7c9236b"
+  },
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "pypy": "Python 3.12.15 (332f95ac5277, Dec 03 2026, 17:40:56)\n[PyPy 8.1.1 with GCC Apple LLVM 21.0.0 (clang-2100.4.1.1)]",
+  "warm": 8,
+  "doom": {
+    "168": {
+      "frames_matched": 168,
+      "keys_sha256": "ddb33504f0134ab0b2cfee038d72b42524e7dc0041ba8889ff0ad7a7f1b1c27f",
+      "hashes_sha256": "6df520e38dad833328654a205f4d9c745931ccca478ebf2b2159b39a764d29b1",
+      "runs": {
+        "gcc10": {
+          "image_sha256": "23372c5bddb140256f0893a434843d54efd7d651d27ae238c196fffdd4e0b3bc",
+          "elf_sha256": "644b5fb8e4691bfee5ded819c04b4feab9d558746cb4b89906d18ae66f85ed18",
+          "executable_bytes": 382224,
+          "window": {
+            "steps": 115332265,
+            "calls": 1836435,
+            "loads": 26903622,
+            "stores": 14995921,
+            "imiss": 747858,
+            "dmiss_rd": 7471403
+          },
+          "steps_per_frame": 720826.65625,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cd60",
+              "entries": 10334,
+              "instructions": 8914852,
+              "size": 1088,
+              "loads": 3404991,
+              "stores": 1207831,
+              "branches": 1756701
+            }
+          },
+          "elapsed_ns": [
+            3633085916,
+            3612095166,
+            3627458958
+          ],
+          "host_fps": [
+            44.04,
+            44.296,
+            44.108
+          ],
+          "median_host_fps": 44.108
+        },
+        "ir20": {
+          "image_sha256": "e98de74e7388a50ca1489d8e9a3e1b73d079db9b526c056db5e4a2fc6d7f340a",
+          "elf_sha256": "456cdfa616ced5fd6f70f0dd210d24fc3c8363492a6a3ded41b420cca67bcc29",
+          "executable_bytes": 381296,
+          "window": {
+            "steps": 114409420,
+            "calls": 1836435,
+            "loads": 27609404,
+            "stores": 14995921,
+            "imiss": 525016,
+            "dmiss_rd": 7416045
+          },
+          "steps_per_frame": 715058.875,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cb00",
+              "entries": 10334,
+              "instructions": 9386313,
+              "size": 1168,
+              "loads": 3692263,
+              "stores": 1207831,
+              "branches": 1830474
+            }
+          },
+          "elapsed_ns": [
+            3538140042,
+            3535370083,
+            3580564750
+          ],
+          "host_fps": [
+            45.222,
+            45.257,
+            44.686
+          ],
+          "median_host_fps": 45.222
+        },
+        "tuned": {
+          "image_sha256": "8d99566525579e4b0ec0d05e158207ab4730fe731693c1db89d083e694b7f4f2",
+          "elf_sha256": "6661dcc0a9e341475f9cf58449d156dbc8b3adb684e695e2ec90acdb6728835a",
+          "executable_bytes": 381184,
+          "window": {
+            "steps": 113580735,
+            "calls": 1836435,
+            "loads": 27599070,
+            "stores": 14995921,
+            "imiss": 497124,
+            "dmiss_rd": 7493736
+          },
+          "steps_per_frame": 709879.59375,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cad0",
+              "entries": 10334,
+              "instructions": 8557628,
+              "size": 1104,
+              "loads": 3681929,
+              "stores": 1207831,
+              "branches": 1651597
+            }
+          },
+          "elapsed_ns": [
+            3437644042,
+            3543190416,
+            3567451292
+          ],
+          "host_fps": [
+            46.544,
+            45.157,
+            44.85
+          ],
+          "median_host_fps": 45.157
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 113447523,
+            "calls": 1836435,
+            "loads": 27327180,
+            "stores": 14995921,
+            "imiss": 486454,
+            "dmiss_rd": 7406151
+          },
+          "steps_per_frame": 709047.01875,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15caa0",
+              "entries": 10334,
+              "instructions": 8557628,
+              "size": 1104,
+              "loads": 3681929,
+              "stores": 1207831,
+              "branches": 1651597
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "2000": {
+      "frames_matched": 2000,
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "runs": {
+        "gcc10": {
+          "image_sha256": "23372c5bddb140256f0893a434843d54efd7d651d27ae238c196fffdd4e0b3bc",
+          "elf_sha256": "644b5fb8e4691bfee5ded819c04b4feab9d558746cb4b89906d18ae66f85ed18",
+          "executable_bytes": 382224,
+          "window": {
+            "steps": 731686381,
+            "calls": 8570768,
+            "loads": 167335172,
+            "stores": 161956737,
+            "imiss": 3915089,
+            "dmiss_rd": 54342411
+          },
+          "steps_per_frame": 367312.4402610442,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 158236,
+              "instructions": 17797900,
+              "size": 352,
+              "loads": 4325351,
+              "stores": 1178057,
+              "branches": 5345534
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cd60",
+              "entries": 33159,
+              "instructions": 36191688,
+              "size": 1088,
+              "loads": 13510446,
+              "stores": 4713241,
+              "branches": 7378071
+            }
+          },
+          "elapsed_ns": [
+            18709166292,
+            18849466042,
+            18837841208
+          ],
+          "host_fps": [
+            106.472,
+            105.679,
+            105.745
+          ],
+          "median_host_fps": 105.745
+        },
+        "ir20": {
+          "image_sha256": "e98de74e7388a50ca1489d8e9a3e1b73d079db9b526c056db5e4a2fc6d7f340a",
+          "elf_sha256": "456cdfa616ced5fd6f70f0dd210d24fc3c8363492a6a3ded41b420cca67bcc29",
+          "executable_bytes": 381296,
+          "window": {
+            "steps": 719394495,
+            "calls": 8570768,
+            "loads": 167541096,
+            "stores": 161956737,
+            "imiss": 2969338,
+            "dmiss_rd": 55153816
+          },
+          "steps_per_frame": 361141.8147590361,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 158236,
+              "instructions": 20961534,
+              "size": 384,
+              "loads": 4483587,
+              "stores": 1178057,
+              "branches": 6540293
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cb00",
+              "entries": 33159,
+              "instructions": 37814457,
+              "size": 1168,
+              "loads": 14799448,
+              "stores": 4713241,
+              "branches": 7547338
+            }
+          },
+          "elapsed_ns": [
+            18153941583,
+            18172515875,
+            18403564458
+          ],
+          "host_fps": [
+            109.728,
+            109.616,
+            108.24
+          ],
+          "median_host_fps": 109.616
+        },
+        "tuned": {
+          "image_sha256": "8d99566525579e4b0ec0d05e158207ab4730fe731693c1db89d083e694b7f4f2",
+          "elf_sha256": "6661dcc0a9e341475f9cf58449d156dbc8b3adb684e695e2ec90acdb6728835a",
+          "executable_bytes": 381184,
+          "window": {
+            "steps": 712152533,
+            "calls": 8570768,
+            "loads": 167507937,
+            "stores": 161956737,
+            "imiss": 2867087,
+            "dmiss_rd": 55289477
+          },
+          "steps_per_frame": 357506.2916666667,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 158236,
+              "instructions": 16636545,
+              "size": 336,
+              "loads": 4483587,
+              "stores": 1178057,
+              "branches": 4342415
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cad0",
+              "entries": 33159,
+              "instructions": 34897484,
+              "size": 1104,
+              "loads": 14766289,
+              "stores": 4713241,
+              "branches": 6989628
+            }
+          },
+          "elapsed_ns": [
+            18070368417,
+            18353914541,
+            18560654583
+          ],
+          "host_fps": [
+            110.236,
+            108.533,
+            107.324
+          ],
+          "median_host_fps": 108.533
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 710344887,
+            "calls": 8570768,
+            "loads": 166879348,
+            "stores": 161956737,
+            "imiss": 2858960,
+            "dmiss_rd": 55248879
+          },
+          "steps_per_frame": 356598.8388554217,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 158236,
+              "instructions": 16636545,
+              "size": 336,
+              "loads": 4483587,
+              "stores": 1178057,
+              "branches": 4342415
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15caa0",
+              "entries": 33159,
+              "instructions": 34897484,
+              "size": 1104,
+              "loads": 14766289,
+              "stores": 4713241,
+              "branches": 6989628
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "512": {
+      "frames_matched": 512,
+      "keys_sha256": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+      "hashes_sha256": "bb0ca5f1e24e78d80b404bd98e4fd47b9d6d563c70099442021a84a7ab584755",
+      "runs": {
+        "control": {
+          "image_sha256": "5428e75d71c4bc6fcb505584f4aa705e8a5e422ac0586fe5f4deeb0aae8d859d",
+          "elf_sha256": "f49630134490abdde0f96e982ff968e61376d83f8711b9a7637cacdcf2b2c07c",
+          "executable_bytes": 373104,
+          "window": {
+            "steps": 309840459,
+            "calls": 3154612,
+            "loads": 56830211,
+            "stores": 42022099,
+            "imiss": 2186112,
+            "dmiss_rd": 15368033
+          },
+          "steps_per_frame": 614762.8154761905,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x1015d0",
+              "entries": 17316,
+              "instructions": 2046267,
+              "size": 336,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 601029
+            },
+            "R_RenderSegLoop": {
+              "address": "0x12f580",
+              "entries": 13143,
+              "instructions": 14383143,
+              "size": 1136,
+              "loads": 5881714,
+              "stores": 1978438,
+              "branches": 2533776
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "gcc20": {
+          "image_sha256": "693bc9d3acb611a1c805c22425b2731499c0a2e7e6df100c77a090f896520b20",
+          "elf_sha256": "62b1a7511f2ad68aa7a6101104438b76d7ce6a15cf726fbea5e352ed356e1d5f",
+          "executable_bytes": 382544,
+          "window": {
+            "steps": 247491904,
+            "calls": 3154430,
+            "loads": 55806654,
+            "stores": 41839041,
+            "imiss": 1133273,
+            "dmiss_rd": 15438955
+          },
+          "steps_per_frame": 491055.3650793651,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c260",
+              "entries": 17316,
+              "instructions": 2035819,
+              "size": 352,
+              "loads": 497133,
+              "stores": 136851,
+              "branches": 607897
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cea0",
+              "entries": 13143,
+              "instructions": 14502465,
+              "size": 1088,
+              "loads": 5423277,
+              "stores": 1978438,
+              "branches": 2764032
+            }
+          },
+          "elapsed_ns": [
+            6937925708,
+            6921944792,
+            6993723958,
+            7034670459
+          ],
+          "host_fps": [
+            72.644,
+            72.812,
+            72.065,
+            71.645
+          ],
+          "median_host_fps": 72.354
+        },
+        "gcc10": {
+          "image_sha256": "23372c5bddb140256f0893a434843d54efd7d651d27ae238c196fffdd4e0b3bc",
+          "elf_sha256": "644b5fb8e4691bfee5ded819c04b4feab9d558746cb4b89906d18ae66f85ed18",
+          "executable_bytes": 382224,
+          "window": {
+            "steps": 234471920,
+            "calls": 3154430,
+            "loads": 55806654,
+            "stores": 41839041,
+            "imiss": 1486830,
+            "dmiss_rd": 15261713
+          },
+          "steps_per_frame": 465222.0634920635,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 17316,
+              "instructions": 2035819,
+              "size": 352,
+              "loads": 497133,
+              "stores": 136851,
+              "branches": 607897
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cd60",
+              "entries": 13143,
+              "instructions": 14502465,
+              "size": 1088,
+              "loads": 5423277,
+              "stores": 1978438,
+              "branches": 2764032
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "ir20": {
+          "image_sha256": "e98de74e7388a50ca1489d8e9a3e1b73d079db9b526c056db5e4a2fc6d7f340a",
+          "elf_sha256": "456cdfa616ced5fd6f70f0dd210d24fc3c8363492a6a3ded41b420cca67bcc29",
+          "executable_bytes": 381296,
+          "window": {
+            "steps": 231432859,
+            "calls": 3154430,
+            "loads": 56513068,
+            "stores": 41839041,
+            "imiss": 1095326,
+            "dmiss_rd": 15299232
+          },
+          "steps_per_frame": 459192.18055555556,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 17316,
+              "instructions": 2408452,
+              "size": 384,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 748328
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cb00",
+              "entries": 13143,
+              "instructions": 15019254,
+              "size": 1168,
+              "loads": 5894857,
+              "stores": 1978438,
+              "branches": 2789368
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "tuned": {
+          "image_sha256": "8d99566525579e4b0ec0d05e158207ab4730fe731693c1db89d083e694b7f4f2",
+          "elf_sha256": "6661dcc0a9e341475f9cf58449d156dbc8b3adb684e695e2ec90acdb6728835a",
+          "executable_bytes": 381184,
+          "window": {
+            "steps": 229746186,
+            "calls": 3154430,
+            "loads": 56499925,
+            "stores": 41839041,
+            "imiss": 1058360,
+            "dmiss_rd": 15441350
+          },
+          "steps_per_frame": 455845.60714285716,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c160",
+              "entries": 17316,
+              "instructions": 1902548,
+              "size": 336,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 491942
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cad0",
+              "entries": 13143,
+              "instructions": 13838485,
+              "size": 1104,
+              "loads": 5881714,
+              "stores": 1978438,
+              "branches": 2550996
+            }
+          },
+          "elapsed_ns": [
+            6519984083,
+            6656039417,
+            6556678041,
+            6549577417
+          ],
+          "host_fps": [
+            77.301,
+            75.721,
+            76.868,
+            76.952
+          ],
+          "median_host_fps": 76.91
+        },
+        "mix": {
+          "image_sha256": "06c8a6c3099325b7c5178429483b8e88c00859e4668de2a2672ccf05662c0313",
+          "elf_sha256": "6e0b75fccb0ecc7d6bd1c105ed6182ea44631674042681fa9d1fa4a2963cd373",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 230220149,
+            "calls": 3154430,
+            "loads": 55716102,
+            "stores": 41839041,
+            "imiss": 1035596,
+            "dmiss_rd": 15331152
+          },
+          "steps_per_frame": 456786.0099206349,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 17316,
+              "instructions": 2035819,
+              "size": 352,
+              "loads": 497133,
+              "stores": 136851,
+              "branches": 607897
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15cab0",
+              "entries": 13143,
+              "instructions": 14502465,
+              "size": 1088,
+              "loads": 5423277,
+              "stores": 1978438,
+              "branches": 2764032
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 229422898,
+            "calls": 3154430,
+            "loads": 56191855,
+            "stores": 41839041,
+            "imiss": 1046009,
+            "dmiss_rd": 15331152
+          },
+          "steps_per_frame": 455204.1626984127,
+          "functions": {
+            "AM_drawFline": {
+              "address": "0x15c120",
+              "entries": 17316,
+              "instructions": 1902548,
+              "size": 336,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 491942
+            },
+            "R_RenderSegLoop": {
+              "address": "0x15caa0",
+              "entries": 13143,
+              "instructions": 13838485,
+              "size": 1104,
+              "loads": 5881714,
+              "stores": 1978438,
+              "branches": 2550996
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    }
+  },
+  "direct": {
+    "gcc10": {
+      "AM_drawFline": {
+        "cases": 7154,
+        "instructions": 1531947
+      },
+      "R_RenderSegLoop": {
+        "cases": 512,
+        "instructions": 3300892
+      }
+    },
+    "ir20": {
+      "AM_drawFline": {
+        "cases": 7154,
+        "instructions": 1842928
+      },
+      "R_RenderSegLoop": {
+        "cases": 512,
+        "instructions": 3423914
+      }
+    },
+    "tuned": {
+      "AM_drawFline": {
+        "cases": 7154,
+        "instructions": 1413856
+      },
+      "R_RenderSegLoop": {
+        "cases": 512,
+        "instructions": 3231898
+      }
+    }
+  }
+}

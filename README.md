@@ -21,7 +21,9 @@ The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475c
 
 ## Doom on the i960 emulator
 
-The [latest replay study](results/top10.md) profiles all remaining GCC code and compiles the ten busiest functions from six Doom translation units. With the earlier substitutions, the mixed engine now includes 18 IR960 game functions and two newlib routines. The report separates the effect of the new ten, the cumulative comparison against optimized GCC, and the host's measured emulator FPS.
+Run `./run.sh --tune` for the [automap and wall renderer study](results/tune.md). Both functions now use fewer instructions than optimized GCC on the long replay. The comparison includes a separate 512-frame route, direct line and wall tests, and host FPS measurements. The tuning is opt-in for these two reviewed functions.
+
+The [top ten replay study](results/top10.md) profiles all remaining GCC code and compiles the ten busiest functions from six Doom translation units. With the earlier substitutions, the mixed engine now includes 18 IR960 game functions and two newlib routines. The report separates the effect of the new ten, the cumulative comparison against optimized GCC, and the host's measured emulator FPS.
 
 Run `./run.sh --top10` with the offline prerequisites in the report. The [module driver](experiments/ten/lower.py) accepts reviewed FTLC bodies and named global bindings by digest. It adds halfword accesses, static data references, fixed stack objects, selected callbacks, integer division and tail calls for this experiment. The general CLI retains its narrower ABI.
 

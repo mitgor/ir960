@@ -38,7 +38,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 - [x] Replace one actual Doom renderer symbol. The mixed image matched 168/168 and 2,000/2,000 frame hashes with 2.11% and 1.97% fewer executed instructions per frame.
 - [x] Expand to eight Doom functions and compare the same extracted C bodies against GCC with loop unrolling. Check the two newlib routines separately. The [engine study](results/engine.md) records direct tests, dynamic coverage and every replay configuration.
 - [x] [Profile remaining GCC functions and compile the next ten](results/top10.md). Compare the new ten in isolation and all twenty substitutions together. Measure host replay FPS separately from target instructions.
-- [ ] Investigate the two largest remaining losses against tuned GCC in the new batch, `AM_drawFline` and `R_RenderSegLoop`. Check repeated loads and branch cost before changing the allocator. Validate the mixed selection against a different replay.
+- [x] [Tune `AM_drawFline` and `R_RenderSegLoop`](results/tune.md). Compare loads, branches and total instructions with both previous compilers. Check the mixed selection against an independent replay.
+- [ ] Investigate `AM_clipMline`, `R_DrawSpanLow` and `R_MapPlane`, the remaining GCC wins on the long replay. Track memory traffic alongside instructions and reserve another route for validation.
 - [ ] Add a replay that reaches `P_AproxDistance` and `M_ClearBox` after warm-up. Test the current SAV1 engine separately before drawing conclusions about its performance.
 - [x] Compare the actual key FIFO slot calculation against GCC inlined and out of line, exercise the native FIFO test and run the host suite.
 

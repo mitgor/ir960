@@ -49,7 +49,8 @@ for u, names in units.items():
     for name in names:
         body = definition(text, name)
         abi, digest = reviewed[name]
-        asm = Module().compile(body, name, abi, digest, imports, symbols)
+        tune = "--tune" in sys.argv and name in ("R_RenderSegLoop", "AM_drawFline")
+        asm = Module(tune=tune).compile(body, name, abi, digest, imports, symbols)
         (out / (name + ".ir.s")).write_text(".text\n" + rename(asm) + "\n")
         # Extract the selected GCC definition and any referenced diagnostics.
         body = gcc.split("\t.globl _" + name + "\n")[1]

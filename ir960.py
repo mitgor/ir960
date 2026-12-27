@@ -90,6 +90,10 @@ def emit_registers(name, parsed, schedule, module=None):
         if op in ("ZExt", "SExt", "Trunc", "Copy") and var(a[0])
     }
 
+    tune = module is not None and module.tune
+    if tune:
+        alias.update(module.repeated_loads(blocks, succ))
+
     def canonical(v):
         while v in alias:
             v = alias[v]
@@ -111,6 +115,7 @@ def emit_registers(name, parsed, schedule, module=None):
     # Rebuild base + scaled index + displacement in the MEM instruction.
     # Only remove address nodes when all uses have been folded.
     skip, addr, cond = set(alias), {}, {}
+    guarded = {}
     bits = {}
     if module:
         skip.update(module.addresses)
@@ -125,6 +130,18 @@ def emit_registers(name, parsed, schedule, module=None):
         parts = [p]
         if op == "Add" and all(map(var, a)):
             base, index = a
+            if tune:
+                # The displacement may have been added to the base before
+                # adding the index. MEMB can encode all three components.
+                kind, inner, _ = ops[base]
+                if (
+                    kind == "Add"
+                    and var(inner[0])
+                    and inner[1].isdigit()
+                    and displacement + int(inner[1]) <= 4095
+                ):
+                    base = inner[0]
+                    displacement += int(inner[1])
             mode, shift, _ = ops[index]
             if mode == "Shl" and shift[1] in ("1", "2", "3") and var(shift[0]):
                 index, scale = shift[0], 1 << int(shift[1])
@@ -168,12 +185,21 @@ def emit_registers(name, parsed, schedule, module=None):
                                         bits[test] -= shift
                                         cond[test] = [value]
                                         break
+                if tune and op == "Select" and var(a[1]) and uses[a[1]] == 1:
+                    # Sink a pure, single-use true arm into the branch. Its
+                    # inputs must remain live up to the select itself.
+                    kind, operands, _ = ops[a[1]]
+                    if kind in ("Add", "Sub"):
+                        guarded[test] = kind, operands
+                        skip.add(a[1])
                 skip.add(test)
 
     def inputs(op, a):
         if op in loads or op in stores or op in ("LoadPair", "StorePair"):
             return addr[a[0]][0] + a[1:]
         if op == "Select":
+            if a[0] in guarded:
+                return cond[a[0]] + guarded[a[0]][1] + a[2:]
             return cond[a[0]] + a[1:]
         return cond[a[0]] if op == "CondBr" else a
 
@@ -249,6 +275,11 @@ def emit_registers(name, parsed, schedule, module=None):
     for d, (op, a, _) in ops.items():
         if op in ("ZExt", "SExt", "Trunc"):
             merge(d, a[0])
+    if tune:
+        # Keep the false operand in place when it dies at the select.
+        for d, (op, a, _) in ops.items():
+            if op == "Select":
+                merge(d, a[2])
     regs = dict(args)
     if module:
         regs.update(module.addresses)
@@ -342,14 +373,23 @@ def emit_registers(name, parsed, schedule, module=None):
     def emit(s):
         body.append(s)
 
+    def arithmetic(op, a, dst):
+        x, y = a
+        if op == "Add" and not var(y) and -31 <= int(y) < 0:
+            return f"subo {-int(y)},{reg(x)},{dst}"
+        if op == "Add" and var(x) and not var(y) and 32 <= int(y) <= 4095:
+            return f"lda {y}({reg(x)}),{dst}"
+        return f"{alu[op]} {reg(y)},{reg(x)},{dst}"
+
+    previous_guard = None
     if module and module.frame:
         emit(f"lda {module.frame}(sp),sp")
     for v, incoming in args.items():
         if regs[v] != incoming:
             emit(f"mov {incoming},{regs[v]}")
 
-    order = list(blocks) + [None]
-    for i, b in enumerate(blocks):
+    order = (module.layout(blocks, succ) if tune else list(blocks)) + [None]
+    for i, b in enumerate(order[:-1]):
         emit(label(b) + ":")
         for d, op, a in blocks[b]:
             if d in skip or op in ("Arg", "Phi"):
@@ -387,13 +427,7 @@ def emit_registers(name, parsed, schedule, module=None):
                 emit(f"{prefix} {x},{y}")
                 emit(f"test{CMP[op]} {dst}")
             elif op in alu:
-                x, y = a
-                if op == "Add" and not var(y) and -31 <= int(y) < 0:
-                    emit(f"subo {-int(y)},{reg(x)},{dst}")
-                elif op == "Add" and var(x) and not var(y) and 32 <= int(y) <= 4095:
-                    emit(f"lda {y}({reg(x)}),{dst}")
-                else:
-                    emit(f"{alu[op]} {reg(y)},{reg(x)},{dst}")
+                emit(arithmetic(op, a, dst))
             elif op in ("ZExt", "SExt", "Trunc"):
                 if dst != reg(a[0]):
                     emit(f"mov {reg(a[0])},{dst}")
@@ -427,6 +461,40 @@ def emit_registers(name, parsed, schedule, module=None):
                 require(not y.isdigit(), pair)
                 take = label("select" + d[1:])
                 prefix = "cmpib" if mode.startswith("S") else "cmpob"
+                if (
+                    tune
+                    and mode == "Slt"
+                    and pair[1] == "0"
+                    and (yes, no) == ("-1", "1")
+                ):
+                    emit(f"shri 31,{reg(pair[0])},{dst}")
+                    emit(f"or 1,{dst},{dst}")
+                    continue
+                if test in guarded:
+                    kind, operands = guarded[test]
+                    update = arithmetic(kind, operands, dst)
+                    if reg(no) == dst:
+                        # Two adjacent in-place updates can share the skip
+                        # branch if the first didn't change the comparison.
+                        guard = f"{prefix}{module.inverse[suffix]} {x},{y}"
+                        if previous_guard and previous_guard[:2] == (guard, len(body)):
+                            take = previous_guard[2]
+                            body.pop()
+                        else:
+                            emit(f"{guard},{take}")
+                        emit(update)
+                        emit(take + ":")
+                        previous_guard = (
+                            (guard, len(body), take) if dst not in (x, y) else None
+                        )
+                    else:
+                        emit(f"{prefix}{suffix} {x},{y},{take}")
+                        emit(f"mov {reg(no)},{dst}")
+                        emit(f"b {take}_done")
+                        emit(take + ":")
+                        emit(update)
+                        emit(take + "_done:")
+                    continue
                 if module and dst in (reg(yes), reg(no)):
                     if dst == reg(no):
                         suffix = module.inverse[suffix]
