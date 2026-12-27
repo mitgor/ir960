@@ -9,6 +9,7 @@ python3 experiments/six/lower.py "$1"
 docker run --network none --pull never --rm --platform linux/amd64 \
     -v "$I960_WORK/tc:/work/tc:ro" -v "$PWD:/port:ro" -v "$1:/out" -w /out \
     i960-repro-toolchain:22.04 bash /port/experiments/six/link.sh
+if [[ ${2:-} == --cross ]]; then exec bash experiments/cross/study.sh "$1"; fi
 pypy3 experiments/engine/check.py "$out" candidate gcc30 previous sixcc
 # Validate all four images before timing.
 bash experiments/tune/replay.sh "$out" control.512.1 control.640.1 \

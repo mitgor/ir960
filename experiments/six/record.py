@@ -32,7 +32,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def inspect(path, variant):
+def inspect(path, variant, names=passes):
     data = path.read_bytes()
     start = struct.unpack_from("<I", data, 32)[0]
     stride, count = struct.unpack_from("<HH", data, 46)
@@ -47,7 +47,7 @@ def inspect(path, variant):
         assert digest == controls[variant], variant
     symbols = Path(str(path) + ".map").read_text()
     addresses = {}
-    for name in [*passes, "P_MobjThinker"]:
+    for name in [*names, "P_MobjThinker"]:
         (address,) = re.findall(r"^\s*(0x\w+)\s+_" + name + r"$", symbols, re.M)
         addr = int(address, 16)
         # The original v20 text occupies the first 373,104 bytes.
@@ -59,8 +59,8 @@ def inspect(path, variant):
     return dict(executable_bytes=len(text), text_sha256=digest, addresses=addresses)
 
 
-def sample(out, v, n, reference):
-    trials = 4 if n in (640, 2000) else 1
+def sample(out, v, n, reference, *, names=passes, optional=(), repetitions=4):
+    trials = repetitions if n in (640, 2000) else 1
     paths = [out / f"{v}.{n}.{i}.json" for i in range(1, trials + 1)]
     runs = [json.loads(path.read_text()) for path in paths]
     a = runs[0]
@@ -82,8 +82,16 @@ def sample(out, v, n, reference):
         )
     elf = Path(str(paths[0]) + ".elf")
     functions = {}
-    for name in passes:
-        (f,) = [f for f in a["functions"] if f["name"] == "_" + name]
+    for name in names:
+        observed = [f for f in a["functions"] if f["name"] == "_" + name]
+        if not observed and name in optional:
+            # The replay did not visit this entry. Its linked address is
+            # checked independently, and dynamic cost is zero.
+            functions[name] = dict(
+                instructions=0, entries=0, size=None, loads=0, stores=0, branches=0
+            )
+            continue
+        (f,) = observed
         assert f["entries"] > 0
         functions[name] = dict(
             instructions=f["insns"],
@@ -92,7 +100,7 @@ def sample(out, v, n, reference):
     other = sorted(
         (f["name"], f["entries"], f["insns"])
         for f in a["functions"]
-        if f["name"].removeprefix("_") not in passes
+        if f["name"].removeprefix("_") not in names
     )
     elapsed = [run["elapsed_ns"] for run in runs] if trials > 1 else []
     fps = [(n - 8) * 1e9 / t for t in elapsed]
@@ -106,7 +114,7 @@ def sample(out, v, n, reference):
     return dict(
         image_sha256=a["image_sha256"],
         elf_sha256=sha(elf),
-        **inspect(elf, v),
+        **inspect(elf, v, names),
         functions=functions,
         six_instructions=sum(f["instructions"] for f in functions.values()),
         window=window,
