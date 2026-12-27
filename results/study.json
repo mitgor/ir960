@@ -1,0 +1,871 @@
+{
+  "renderer_cases": 270,
+  "abi": {
+    "gcc": {
+      "nested": 288,
+      "depth": 3,
+      "pressure": 0,
+      "nested_steps": 12864,
+      "fifo_cases": 259,
+      "inline_fifo": 2072,
+      "call_fifo": 2590
+    },
+    "ir": {
+      "nested": 288,
+      "depth": 3,
+      "pressure": 66,
+      "nested_steps": 12736,
+      "fifo_cases": 259,
+      "inline_fifo": 2072,
+      "call_fifo": 1813
+    }
+  },
+  "ram1": {
+    "original": {
+      "payload_bytes": 463136,
+      "bytes": 466944,
+      "sha256": "db0a227250326c642be85a7e4110841f5e213412e2d6a62d8ecea6ea0431b930",
+      "steps": {
+        "1": 295150,
+        "2": 65791,
+        "32": 295152,
+        "33": 65783
+      }
+    },
+    "gcc": {
+      "payload_bytes": 463232,
+      "bytes": 466944,
+      "sha256": "40582edd58ca82ddb1db074fd952d817c2584f1d27fa83292b0239d5536cdacb",
+      "steps": {
+        "1": 328062,
+        "2": 65951,
+        "32": 328064,
+        "33": 65943
+      }
+    },
+    "ir": {
+      "payload_bytes": 463584,
+      "bytes": 466944,
+      "sha256": "3489d4ce2c5bbeb5b8e705dce058a73e0ee579b5df098b33a816a506098a8954",
+      "steps": {
+        "1": 270782,
+        "2": 41359,
+        "32": 270784,
+        "33": 41351
+      }
+    }
+  },
+  "variants": {
+    "2": {
+      "cases_per_backend": 540,
+      "steps": {
+        "fnv_64768": {
+          "gcc": 388620,
+          "hot": 242891,
+          "ir960": 242893,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "stage_64768": {
+          "gcc": 518156,
+          "hot": 323851,
+          "ir960": 388621,
+          "calls": 1,
+          "vs_hot_pct": 20.0,
+          "instruction_delta_pct": -25.0
+        },
+        "column_200": {
+          "gcc": 1807,
+          "hot": 1362,
+          "ir960": 1510,
+          "calls": 1,
+          "vs_hot_pct": 10.87,
+          "instruction_delta_pct": -16.44
+        },
+        "ready_mix": {
+          "gcc": 3602,
+          "hot": 3602,
+          "ir960": 2866,
+          "calls": 161,
+          "vs_hot_pct": -20.43,
+          "instruction_delta_pct": -20.43
+        },
+        "ring_mix": {
+          "gcc": 2304,
+          "hot": 2304,
+          "ir960": 1024,
+          "calls": 256,
+          "vs_hot_pct": -55.56,
+          "instruction_delta_pct": -55.56
+        },
+        "copy_16_pages": {
+          "gcc": 65648,
+          "hot": 50224,
+          "ir960": 49248,
+          "calls": 16,
+          "vs_hot_pct": -1.94,
+          "instruction_delta_pct": -24.98
+        },
+        "checked_16_pages": {
+          "gcc": 295024,
+          "hot": 282768,
+          "ir960": 278672,
+          "calls": 16,
+          "vs_hot_pct": -1.45,
+          "instruction_delta_pct": -5.54
+        }
+      },
+      "linked_span": {
+        "gcc": 528,
+        "hot": 1344,
+        "ir960": 880
+      },
+      "sha256": {
+        "gcc.s": "88743de5c68e0d6176c623cf1498778601006314d0c427d5a3ebad8a216c59da",
+        "hot.s": "ba401c564e95ba4e413b890bed9a6003986301ac634576a246b29c27df18ca28",
+        "ir960.s": "cbdfee025749b6b0bd2fbe98b4f2d54f545ddc6dc45ff8390683eafb50390f6f",
+        "caller.s": "7e094e290ae5e3f06bd3faf1183593a81cb7f0c5fec7597e79b1cf5e82cc9a43",
+        "input.ir": "bc81cf0ae45023ce3784e6b1fb8c802f31d2d538faa5a161c6971779bb706057"
+      },
+      "boundary_cases": 240,
+      "volatile_operations_per_backend": 4096,
+      "loops": {
+        "stage_frame": {
+          "n": 64767,
+          "body": 388596,
+          "tail": 8,
+          "other": 12
+        },
+        "column": {
+          "n": 199,
+          "body": 1485,
+          "tail": 9,
+          "other": 9
+        }
+      }
+    },
+    "4": {
+      "cases_per_backend": 540,
+      "steps": {
+        "fnv_64768": {
+          "gcc": 388620,
+          "hot": 242891,
+          "ir960": 242893,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "stage_64768": {
+          "gcc": 518156,
+          "hot": 323851,
+          "ir960": 323853,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "column_200": {
+          "gcc": 1807,
+          "hot": 1362,
+          "ir960": 1360,
+          "calls": 1,
+          "vs_hot_pct": -0.15,
+          "instruction_delta_pct": -24.74
+        },
+        "ready_mix": {
+          "gcc": 3602,
+          "hot": 3602,
+          "ir960": 2866,
+          "calls": 161,
+          "vs_hot_pct": -20.43,
+          "instruction_delta_pct": -20.43
+        },
+        "ring_mix": {
+          "gcc": 2304,
+          "hot": 2304,
+          "ir960": 1024,
+          "calls": 256,
+          "vs_hot_pct": -55.56,
+          "instruction_delta_pct": -55.56
+        },
+        "copy_16_pages": {
+          "gcc": 65648,
+          "hot": 50224,
+          "ir960": 41056,
+          "calls": 16,
+          "vs_hot_pct": -18.25,
+          "instruction_delta_pct": -37.46
+        },
+        "checked_16_pages": {
+          "gcc": 295024,
+          "hot": 282768,
+          "ir960": 270480,
+          "calls": 16,
+          "vs_hot_pct": -4.35,
+          "instruction_delta_pct": -8.32
+        }
+      },
+      "linked_span": {
+        "gcc": 528,
+        "hot": 1344,
+        "ir960": 1136
+      },
+      "sha256": {
+        "gcc.s": "88743de5c68e0d6176c623cf1498778601006314d0c427d5a3ebad8a216c59da",
+        "hot.s": "ba401c564e95ba4e413b890bed9a6003986301ac634576a246b29c27df18ca28",
+        "ir960.s": "6a967aaa556d90e20b3af99cc1a7b2bd694602fcd218ca1ab5a5afd20aeca562",
+        "caller.s": "7e094e290ae5e3f06bd3faf1183593a81cb7f0c5fec7597e79b1cf5e82cc9a43",
+        "input.ir": "c27130478822bcb7eba4e471fd1ce8f3dc5c9192840d6c59d71b30ddf9d87364"
+      },
+      "boundary_cases": 240,
+      "volatile_operations_per_backend": 4096,
+      "loops": {
+        "stage_frame": {
+          "n": 64767,
+          "body": 323820,
+          "tail": 24,
+          "other": 12
+        },
+        "column": {
+          "n": 199,
+          "body": 1323,
+          "tail": 27,
+          "other": 9
+        }
+      }
+    },
+    "8": {
+      "cases_per_backend": 540,
+      "steps": {
+        "fnv_64768": {
+          "gcc": 388620,
+          "hot": 242891,
+          "ir960": 242893,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "stage_64768": {
+          "gcc": 518156,
+          "hot": 323851,
+          "ir960": 291469,
+          "calls": 1,
+          "vs_hot_pct": -10.0,
+          "instruction_delta_pct": -43.75
+        },
+        "column_200": {
+          "gcc": 1807,
+          "hot": 1362,
+          "ir960": 1285,
+          "calls": 1,
+          "vs_hot_pct": -5.65,
+          "instruction_delta_pct": -28.89
+        },
+        "ready_mix": {
+          "gcc": 3602,
+          "hot": 3602,
+          "ir960": 2866,
+          "calls": 161,
+          "vs_hot_pct": -20.43,
+          "instruction_delta_pct": -20.43
+        },
+        "ring_mix": {
+          "gcc": 2304,
+          "hot": 2304,
+          "ir960": 1024,
+          "calls": 256,
+          "vs_hot_pct": -55.56,
+          "instruction_delta_pct": -55.56
+        },
+        "copy_16_pages": {
+          "gcc": 65648,
+          "hot": 50224,
+          "ir960": 36960,
+          "calls": 16,
+          "vs_hot_pct": -26.41,
+          "instruction_delta_pct": -43.7
+        },
+        "checked_16_pages": {
+          "gcc": 295024,
+          "hot": 282768,
+          "ir960": 266384,
+          "calls": 16,
+          "vs_hot_pct": -5.79,
+          "instruction_delta_pct": -9.71
+        }
+      },
+      "linked_span": {
+        "gcc": 528,
+        "hot": 1344,
+        "ir960": 1648
+      },
+      "sha256": {
+        "gcc.s": "88743de5c68e0d6176c623cf1498778601006314d0c427d5a3ebad8a216c59da",
+        "hot.s": "ba401c564e95ba4e413b890bed9a6003986301ac634576a246b29c27df18ca28",
+        "ir960.s": "f9359b83fe3a058ce6382d01c729847f5eb47c325b2efe0d0d69a75b2796e18b",
+        "caller.s": "7e094e290ae5e3f06bd3faf1183593a81cb7f0c5fec7597e79b1cf5e82cc9a43",
+        "input.ir": "61438757fa795709f1a351f93bf5354817545531e988b5b22bd0336e41d4b1c2"
+      },
+      "boundary_cases": 240,
+      "volatile_operations_per_backend": 4096,
+      "loops": {
+        "stage_frame": {
+          "n": 64767,
+          "body": 291420,
+          "tail": 56,
+          "other": 12
+        },
+        "column": {
+          "n": 199,
+          "body": 1224,
+          "tail": 63,
+          "other": 9
+        }
+      }
+    },
+    "a": {
+      "cases_per_backend": 540,
+      "steps": {
+        "fnv_64768": {
+          "gcc": 388620,
+          "hot": 242891,
+          "ir960": 242893,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "stage_64768": {
+          "gcc": 518156,
+          "hot": 323851,
+          "ir960": 291469,
+          "calls": 1,
+          "vs_hot_pct": -10.0,
+          "instruction_delta_pct": -43.75
+        },
+        "column_200": {
+          "gcc": 1807,
+          "hot": 1362,
+          "ir960": 1285,
+          "calls": 1,
+          "vs_hot_pct": -5.65,
+          "instruction_delta_pct": -28.89
+        },
+        "ready_mix": {
+          "gcc": 3602,
+          "hot": 3602,
+          "ir960": 2866,
+          "calls": 161,
+          "vs_hot_pct": -20.43,
+          "instruction_delta_pct": -20.43
+        },
+        "ring_mix": {
+          "gcc": 2304,
+          "hot": 2304,
+          "ir960": 1024,
+          "calls": 256,
+          "vs_hot_pct": -55.56,
+          "instruction_delta_pct": -55.56
+        },
+        "copy_16_pages": {
+          "gcc": 65648,
+          "hot": 50224,
+          "ir960": 41056,
+          "calls": 16,
+          "vs_hot_pct": -18.25,
+          "instruction_delta_pct": -37.46
+        },
+        "checked_16_pages": {
+          "gcc": 295024,
+          "hot": 282768,
+          "ir960": 270480,
+          "calls": 16,
+          "vs_hot_pct": -4.35,
+          "instruction_delta_pct": -8.32
+        }
+      },
+      "linked_span": {
+        "gcc": 528,
+        "hot": 1344,
+        "ir960": 1296
+      },
+      "sha256": {
+        "gcc.s": "88743de5c68e0d6176c623cf1498778601006314d0c427d5a3ebad8a216c59da",
+        "hot.s": "ba401c564e95ba4e413b890bed9a6003986301ac634576a246b29c27df18ca28",
+        "ir960.s": "a84c3b432464e8f33f2cf3effe8ac960fb4eba84c875841fab2d80c808a1ad6c",
+        "caller.s": "7e094e290ae5e3f06bd3faf1183593a81cb7f0c5fec7597e79b1cf5e82cc9a43",
+        "input.ir": "9e2af585a2a70891090e584d3a91f7b98964e0d31dbc0eba4c125ee5ea49e86c"
+      },
+      "boundary_cases": 240,
+      "volatile_operations_per_backend": 4096,
+      "loops": {
+        "stage_frame": {
+          "n": 64767,
+          "body": 291420,
+          "tail": 56,
+          "other": 12
+        },
+        "column": {
+          "n": 199,
+          "body": 1224,
+          "tail": 63,
+          "other": 9
+        }
+      }
+    },
+    "s": {
+      "cases_per_backend": 540,
+      "steps": {
+        "fnv_64768": {
+          "gcc": 388620,
+          "hot": 242891,
+          "ir960": 242893,
+          "calls": 1,
+          "vs_hot_pct": 0.0,
+          "instruction_delta_pct": -37.5
+        },
+        "stage_64768": {
+          "gcc": 518156,
+          "hot": 323851,
+          "ir960": 291469,
+          "calls": 1,
+          "vs_hot_pct": -10.0,
+          "instruction_delta_pct": -43.75
+        },
+        "column_200": {
+          "gcc": 1807,
+          "hot": 1362,
+          "ir960": 1285,
+          "calls": 1,
+          "vs_hot_pct": -5.65,
+          "instruction_delta_pct": -28.89
+        },
+        "ready_mix": {
+          "gcc": 3602,
+          "hot": 3602,
+          "ir960": 2866,
+          "calls": 161,
+          "vs_hot_pct": -20.43,
+          "instruction_delta_pct": -20.43
+        },
+        "ring_mix": {
+          "gcc": 2304,
+          "hot": 2304,
+          "ir960": 1024,
+          "calls": 256,
+          "vs_hot_pct": -55.56,
+          "instruction_delta_pct": -55.56
+        },
+        "copy_16_pages": {
+          "gcc": 65648,
+          "hot": 50224,
+          "ir960": 41056,
+          "calls": 16,
+          "vs_hot_pct": -18.25,
+          "instruction_delta_pct": -37.46
+        },
+        "checked_16_pages": {
+          "gcc": 295024,
+          "hot": 282768,
+          "ir960": 270480,
+          "calls": 16,
+          "vs_hot_pct": -4.35,
+          "instruction_delta_pct": -8.32
+        }
+      },
+      "linked_span": {
+        "gcc": 528,
+        "hot": 1344,
+        "ir960": 1296
+      },
+      "sha256": {
+        "gcc.s": "88743de5c68e0d6176c623cf1498778601006314d0c427d5a3ebad8a216c59da",
+        "hot.s": "ba401c564e95ba4e413b890bed9a6003986301ac634576a246b29c27df18ca28",
+        "ir960.s": "26e2a973cf8d6787731d69ae951d10f661c92be6a5b1c2fc3878d132333ea7e5",
+        "caller.s": "7e094e290ae5e3f06bd3faf1183593a81cb7f0c5fec7597e79b1cf5e82cc9a43",
+        "input.ir": "9e2af585a2a70891090e584d3a91f7b98964e0d31dbc0eba4c125ee5ea49e86c"
+      },
+      "boundary_cases": 240,
+      "volatile_operations_per_backend": 4096,
+      "loops": {
+        "stage_frame": {
+          "n": 64767,
+          "body": 291420,
+          "tail": 56,
+          "other": 12
+        },
+        "column": {
+          "n": 199,
+          "body": 1224,
+          "tail": 63,
+          "other": 9
+        }
+      }
+    }
+  },
+  "source": {
+    "i960": "86bc7e6f72d7a6342aad7630010fc2797691c8e9",
+    "compiler_sha256": {
+      "ir960.py": "91ade3e9b9857a6c16080106523459b1541d644cb90b08ba383e497a2ae84d5f",
+      "validate.py": "29d37af7c12b40a7eacc5f86ca43d09e082e31f77b273775fcd840ac7ea5d901",
+      "spill.py": "eca92bb1344f03cfe72eac7f683357222e707cb71b89efc619c53469cdab244c",
+      "volatile.patch": "63a3c8acedca47e67f3e27da940916c2da37ff4d6a01787c2ea0f246d7c9236b",
+      "i960fast.py": "d383d67c0bac1561325a942de9b66104f8545976a6e53d14fa24088b2e75718c"
+    },
+    "gcc": "3.3.6 patched3 -mrp -ffreestanding -O2 and -O2 -funroll-loops, runner -Os -fno-builtin",
+    "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27",
+    "sha256": {
+      "doom/column.c": "bb56b2e11392331da2001d3a3e82b252bb17448c7e79906c9b24a9f6a55b1510",
+      "doom/column.h": "98fe0559669c9472baad0a7c0eb0c4a8686fea4245f7870eb7ccd0bb01a76e3f",
+      "column.c.ir": "3bf8bbefcb5cd46d4d53bf1eedffed82b227355247cdb1332124a29107661242",
+      "doom.s": "c240168342f475b0fa3f70f4ae1deb14523f9ad7863e9ec641f0ca1a5cfc2d11",
+      "control.o": "5428e75d71c4bc6fcb505584f4aa705e8a5e422ac0586fe5f4deeb0aae8d859d",
+      "mixed.o": "a571fad6654d69cb7cac9e4e75c31271d449c37686994d4c2b59ca5928529177",
+      "runner/src/runner.c": "8920dc195ea8688f96e85440b94251968c92282718fbb1ffd259d1920eff6ace",
+      "runner/src/helper.c": "ec74056d9aa88bad9d24192f7e58c2cce4c907f1c9c71e2805b73c60ee09bcdb",
+      "bridge.ir": "43f73ffb724d06d13adfc62de47f23fc302cf2506cd7892288070599d05827a8",
+      "fifo.c": "5353badb793378429f8ea19da5be73e9df4f1053f4f84b68b115735a1deee735",
+      "pressure.ir": "8b61b3694243e26597528174f17a9d4a3ed3f684e25915e2c6ed4eb3e08e7560",
+      "pressure-call.ir": "e9e5d405819b08fa5a349b28b8f66b8509258eadf04d1993d0fe9520f6d77ba7",
+      "bridge.s": "002def5b3ae2449ebf5ea8229d50e6d6b8dc8212b0ccda7560b83396eba11485",
+      "caller-probe-gcc.s": "1251b71fd08b236fdee5fee31259cd69a5309e22a7b14fc202f89076d33b4c0c",
+      "control-bridge-gcc.s": "1455c8ecedd5a05b74818f03ce5da2fc1962afff99f25066d79d2a7635ae74df"
+    }
+  },
+  "doom": {
+    "168": {
+      "runs": {
+        "control": {
+          "address": "0x14cdb0",
+          "executable_bytes": 373104,
+          "elf": "f49630134490abdde0f96e982ff968e61376d83f8711b9a7637cacdcf2b2c07c",
+          "steps": 852088.5375,
+          "loads": 170844.325,
+          "stores": 94209.13125
+        },
+        "mixed": {
+          "address": "0x15b170",
+          "executable_bytes": 373920,
+          "elf": "2d9e39b7137d1c1a641c110e9b52c8f470042d71910419518841bfb40163e5ec",
+          "steps": 834100.74375,
+          "loads": 170844.325,
+          "stores": 94209.13125
+        }
+      },
+      "matched": 168,
+      "warm": 8,
+      "hashes_sha256": "6df520e38dad833328654a205f4d9c745931ccca478ebf2b2159b39a764d29b1",
+      "keys_sha256": "ddb33504f0134ab0b2cfee038d72b42524e7dc0041ba8889ff0ad7a7f1b1c27f",
+      "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d"
+    },
+    "2000": {
+      "runs": {
+        "control": {
+          "address": "0x14cdb0",
+          "executable_bytes": 373104,
+          "elf": "f49630134490abdde0f96e982ff968e61376d83f8711b9a7637cacdcf2b2c07c",
+          "steps": 546418.734437751,
+          "loads": 85820.22791164658,
+          "stores": 81476.98343373495
+        },
+        "mixed": {
+          "address": "0x15b170",
+          "executable_bytes": 373920,
+          "elf": "2d9e39b7137d1c1a641c110e9b52c8f470042d71910419518841bfb40163e5ec",
+          "steps": 535670.1305220884,
+          "loads": 85820.22791164658,
+          "stores": 81476.98343373495
+        }
+      },
+      "matched": 2000,
+      "warm": 8,
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d"
+    }
+  },
+  "saves": {
+    "runner_sha256": "3489d4ce2c5bbeb5b8e705dce058a73e0ee579b5df098b33a816a506098a8954",
+    "cases": {
+      "save": {
+        "frames": 90,
+        "peek": {
+          "_leveltime": 59,
+          "_slot_pos": 15537,
+          "_gamemap": 1,
+          "_viewangle": 843055104,
+          "_viewx": 4288675840,
+          "_viewy": 51380224,
+          "_savegame_error": 0
+        },
+        "slots": [
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 0,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 1,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 2,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 3,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 4,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 5,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 45,
+            "op": 104,
+            "slot": 0,
+            "size": 15537,
+            "pages": 4,
+            "fnv": 3266951182
+          }
+        ],
+        "image_sha256": "2d2ae8f76c59c30457983b6287d32770b5649d8ef0a9d302fb8086f4a008b3a0",
+        "wad_sha256": "10d67824b11025ddd9198e8cfc87ca335ee6e2d3e63af4180fa9b8a471893255"
+      },
+      "load": {
+        "frames": 90,
+        "peek": {
+          "_leveltime": 76,
+          "_slot_pos": 15537,
+          "_gamemap": 1,
+          "_viewangle": 843055104,
+          "_viewx": 4288675840,
+          "_viewy": 51380224,
+          "_savegame_error": 0
+        },
+        "slots": [
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 0,
+            "size": 24,
+            "pages": 1,
+            "fnv": 3029216410
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 1,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 2,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 3,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 4,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 5,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 105,
+            "slot": 0,
+            "size": 15537,
+            "pages": 4,
+            "fnv": 3266951182
+          }
+        ],
+        "image_sha256": "2d2ae8f76c59c30457983b6287d32770b5649d8ef0a9d302fb8086f4a008b3a0",
+        "wad_sha256": "10d67824b11025ddd9198e8cfc87ca335ee6e2d3e63af4180fa9b8a471893255"
+      },
+      "corrupt": {
+        "frames": 90,
+        "peek": {
+          "_leveltime": 12,
+          "_slot_pos": 0,
+          "_gamemap": 1,
+          "_viewangle": 1073741824,
+          "_viewx": 4288675840,
+          "_viewy": 51380224,
+          "_savegame_error": 0
+        },
+        "slots": [
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 0,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 1,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 2,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 3,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 4,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 24,
+            "op": 106,
+            "slot": 5,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          }
+        ],
+        "image_sha256": "2d2ae8f76c59c30457983b6287d32770b5649d8ef0a9d302fb8086f4a008b3a0",
+        "wad_sha256": "10d67824b11025ddd9198e8cfc87ca335ee6e2d3e63af4180fa9b8a471893255"
+      },
+      "failed_write": {
+        "frames": 90,
+        "peek": {
+          "_leveltime": 59,
+          "_slot_pos": 15537,
+          "_gamemap": 1,
+          "_viewangle": 843055104,
+          "_viewx": 4288675840,
+          "_viewy": 51380224,
+          "_savegame_error": 0
+        },
+        "slots": [
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 0,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 1,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 2,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 3,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 4,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 28,
+            "op": 106,
+            "slot": 5,
+            "size": 0,
+            "pages": 1,
+            "fnv": 2166136261
+          },
+          {
+            "frame": 45,
+            "op": 104,
+            "slot": 0,
+            "size": 0,
+            "pages": 4,
+            "fnv": 2166136261
+          }
+        ],
+        "image_sha256": "2d2ae8f76c59c30457983b6287d32770b5649d8ef0a9d302fb8086f4a008b3a0",
+        "wad_sha256": "10d67824b11025ddd9198e8cfc87ca335ee6e2d3e63af4180fa9b8a471893255"
+      }
+    }
+  }
+}

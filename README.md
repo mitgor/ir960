@@ -2,7 +2,7 @@
 
 IR960 compiles selected freestanding C functions to native i960 assembly. The first target is the Intel 80960RS in the Mylex AcceleRAID 160. Patched GCC remains the production compiler.
 
-**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [Benchmark data](results.json)
+**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [GCC comparison](results/README.md) · [Raw study](results/study.json)
 
 ## Try the backend
 
@@ -17,29 +17,36 @@ The first command prints assembly for one function. The tests reproduce the asse
 
 ## How it works
 
-The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475cad8da4daf2b5b71571fd75eecd27) for C parsing and optimization. It uses the wasm32 reactor frontend configuration to get 32-bit pointers, then translates exported SSA functions directly into i960 assembly before WebAssembly code generation. The [small printer patch](volatile.patch) keeps volatile word access kinds and widths visible. The benchmark uses external i960 ELF binutils and the bundled [functional interpreter](i960fast.py). There is no WebAssembly runtime on the card.
+The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475cad8da4daf2b5b71571fd75eecd27) for C parsing and optimization. It uses the wasm32 reactor frontend configuration to get 32-bit pointers, then translates exported SSA functions directly into i960 assembly before WebAssembly code generation. The [FTLC patch](volatile.patch) distinguishes volatile accesses from atomic operations and lets the benchmark vary loop unrolling. Use this patched frontend only for IR export. The benchmark uses external i960 ELF binutils and the bundled [functional interpreter](i960fast.py). There is no WebAssembly runtime on the card.
 
 ## Measured results
 
-[Raw results and hashes](results.json) from 2026-12-27. Each configuration passed 540 differential checks against Python reference outputs, including 16 invocations through a separately compiled [GCC caller](caller.c). GCC 3.3.6 (patched3) uses `-mrp -ffreestanding`. The hot configuration adds `-funroll-loops` to `-O2`. IR960 uses FTLC `-O2`. Counts include function entry and return. A negative delta means fewer executed i960 instructions than hot GCC.
+[Current results and hashes](results/current.json) from 2026-12-27. Each configuration passed 540 differential checks against Python reference outputs, including 16 invocations through a separately compiled [GCC caller](caller.c). GCC 3.3.6 (patched3) uses `-mrp -ffreestanding`. The hot configuration adds `-funroll-loops` to `-O2`. IR960 uses FTLC `-O2` and the adaptive unrolling policy. Counts include function entry and return. A negative delta means fewer executed i960 instructions than hot GCC.
 
 | Standalone workload | GCC O2 | GCC hot | IR960 | vs hot |
 |---|---:|---:|---:|---:|
 | FNV, 64,768 bytes | 388,620 | 242,891 | 242,893 | +2 instructions |
-| Byte copy and FNV, 64,768 bytes | 518,156 | 323,851 | 388,621 | +20.00% |
-| Indexed light lookup column, 200 pixels | 1,807 | 1,362 | 1,510 | +10.87% |
+| Byte copy and FNV, 64,768 bytes | 518,156 | 323,851 | 291,469 | −10.00% |
+| Indexed light lookup column, 200 pixels | 1,807 | 1,362 | 1,285 | −5.65% |
 | Lowest ready bit, 161 masks | 3,602 | 3,602 | 2,866 | −20.43% |
 | Ring space, 256 calls | 2,304 | 2,304 | 1,024 | −55.56% |
-| 16 volatile 4 KiB page copies | 65,648 | 50,224 | 49,248 | −1.94% |
-| Same pages with per-page FNV | 295,024 | 282,768 | 278,672 | −1.45% |
+| 16 volatile 4 KiB page copies | 65,648 | 50,224 | 41,056 | −18.25% |
+| Same pages with per-page FNV | 295,024 | 282,768 | 270,480 | −4.35% |
 
-The seven functions span 880 bytes with IR960, 34.5% less than hot GCC (1,344 bytes) and more than GCC O2 (528 bytes). This includes alignment up to the shared caller. The ring helper saves five instructions per invocation, mostly GCC leaf entry/return overhead. Inlining can eliminate this advantage. Scaled addressing and displacement folding avoid separate address arithmetic on the page paths.
+The seven functions span 1,296 bytes with IR960, 3.57% less than hot GCC (1,344 bytes) and more than GCC O2 (528 bytes). This includes alignment up to the shared caller. The ring helper saves five instructions per invocation, mostly GCC leaf entry/return overhead. Inlining can eliminate this advantage. Scaled addressing and displacement folding avoid separate address arithmetic on the page paths.
 
 The [workloads](kernels.c) are stand-alone approximations. The word loops model the inner loops of the i960 project’s RAM1 runner, using independent seeds and destinations. The mask and ring tests are synthetic. These measurements omit PCI stalls, cache timing, scheduling, register-window spills and actual gameplay. They establish neither FPS nor full RTEMS compatibility. Keep production GCC unchanged. See the [integration plan](ROADMAP.md#4-test-mixed-builds-offline) for a matched runner comparison.
 
-## Scope
+## Supported interface
 
-IR960 accepts explicitly named scalar leaf functions with up to eight 32-bit arguments (i for word, p for pointer), register returns and a limited set of integer, memory and branch operations. It handles phi copies, register interference, loops, constant hoisting, indexed addressing and bit branches. It assumes all internal i64 values are address calculations or intermediates that can be narrowed without changing results. The textual IR cannot enforce that assumption. Use only audited freestanding kernels. Genuine 64-bit arithmetic, atomics, floating point, globals, calls out, spilling, exceptions and general C or C++ ABI compatibility remain unsupported. The printer exposes the same internal operations for some atomic and volatile references. Never use this backend for synchronization.
+Supply a signature for each named export. The supported ABI has zero to eight scalar arguments in `g0` through `g7`, with `i` for a 32-bit word and `p` for a pointer. Return a word in `g0` or return void. The caller must correctly identify pointers because the wasm32 optimizer also uses `i64` for them. The backend checks the entire requested batch before writing assembly.
+
+- Use `--internal` to select a named definition when FTLC emits an export thunk around it. Inspect the thunk and verify the ABI first.
+- Allow a direct call with `--import-word callee:pi` for a word-returning callee taking a pointer and a word. FTLC needs a matching imported declaration. [The probe generator](experiments/generate.py) builds examples. Keep pointer provenance and the callee signature under review.
+- Local registers hold values live across calls. When the register pool runs out, the backend gives each SSA value a stack slot and stages parallel phi copies. The extra frame is 64-byte aligned and limited to 4,032 bytes. This fallback favors correctness over speed.
+- The [validator](validate.py) accepts limited low-word operations and checks wide comparisons for supported extensions or bounded induction variables. Re-export old volatile IR with the current patch. Legacy `Syscall.read4` and `Syscall.write4` tags are ambiguous and rejected.
+
+Use audited freestanding kernels. General 64-bit arithmetic, synchronization, floating point, globals, indirect calls, variadic or aggregate arguments and exceptions remain outside the tested interface. Leave those functions in GCC.
 
 ## Reproduce on the Apple silicon development Mac
 
@@ -59,10 +66,12 @@ Run the full benchmark from this repository and compare the report with the base
 
 ```sh
 set -o pipefail
-./run.sh | diff -u results.json -
+./run.sh | diff -u results/current.json -
 ```
 
-An exact match produces no diff. The script archives the pinned commit, checks the bootstrap against that commit's checksum, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.
+An exact match produces no diff. Set `IR960_UNROLL=2` for the original unroll decisions, `4` or `8` for larger bodies, or `a` for the default adaptive policy. The [initial report](results.json) preserves the old IR hash. Its assembly hash still matches the factor-two fixture.
+
+Run `./run.sh --study` for all policies, mixed builds and application replays. See [additional local inputs and outputs](results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against that commit's checksum, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.
 
 ## Source and attribution
 

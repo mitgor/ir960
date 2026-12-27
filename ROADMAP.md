@@ -8,49 +8,42 @@
 - [x] Isolate the backend and functional interpreter. Check all seven exports with [Python alone](README.md#try-the-backend).
 - [x] Pass 540 cases for each of IR960, patched GCC 3.3.6 `-O2` and GCC with loop unrolling. Sixteen cases per configuration enter through a GCC caller.
 
-The [full table](README.md#measured-results) counts executed instructions. IR960 spans 880 bytes against 1,344 for unrolled GCC. Ring space and ready-bit lookup save 55.56% and 20.43%, but both are synthetic. Page copies save only 1.94% without a checksum and 1.45% with one. The checksum alone costs two extra instructions per 64,768 bytes. These results leave hardware speed and FPS open.
+The [original table](results.json) counts executed instructions. IR960 spans 880 bytes against 1,344 for unrolled GCC. Ring space and ready-bit lookup save 55.56% and 20.43%, but both are synthetic. Page copies save only 1.94% without a checksum and 1.45% with one. The checksum alone costs two extra instructions per 64,768 bytes. These results leave hardware speed and FPS open.
 
-## 1. Make unsupported inputs fail reliably
+## 1. Reject unsupported inputs
 
-- [ ] Start with two negative tests for the riskiest cases. Use a true 64-bit calculation whose upper half affects a returned word, and an atomic access that currently looks like a volatile word operation.
-- [ ] Trace both through FTLC. Extend [the printer patch](volatile.patch) or reject the operation earlier when the text loses essential type or ordering information. Permit narrowing only for proven low-word uses. Keep synchronization in GCC.
-- [ ] Validate every export and its ABI before emitting assembly. Diagnose the function, block and offending operation. Add cases for malformed phi edges, unsupported calls, excess arguments and register exhaustion.
+- [x] Compile [negative C cases](tests/reject.c) with the pinned frontend. The backend rejects a true wide multiply and an atomic read. Old volatile tags are also rejected.
+- [x] Check signatures, operations, control flow, dominance, phi edges and the supported wide comparisons before printing the first instruction. [Regression tests](tests/test_rejection.py) exercise invalid batches and oversized spill frames.
 
-**Exit when** every unsupported fixture fails with a useful diagnostic and no usable partial output, and all baseline cases still pass. Preserve a minimal reproducer for every miscompile.
+The typed pointer contract still depends on the caller. A future frontend should carry C pointer and integer provenance explicitly.
 
-## 2. Close the two largest instruction gaps
+## 2. Close the instruction gaps
 
-| Kernel | Current IR960 | Unrolled GCC target | First experiment |
-|---|---:|---:|---|
-| `stage_frame`, 64,768 bytes | 388,621 | 323,851 | Compare the existing two-byte loop with four- and eight-byte bodies. Preserve byte order and the FNV dependency chain. |
-| `column`, 200 pixels | 1,510 | 1,362 | Interleave independent texture lookups and compare pointer updates with displacement stores. |
+- [x] Compare five policies, including an optional dependency-aware schedule. The selected adaptive policy reduces staging to **291,469** instructions against GCC’s 323,851 and the column loop to **1,285** against 1,362.
+- [x] Exercise boundary lengths, alignments, wrapped texture coordinates and guards. Trace the width and order of all 4,096 page-test accesses per backend. [Measurements](results/README.md#unrolling) include the size tradeoff.
 
-- [ ] Inspect emitted assembly and measure the loop body, entry and remainder separately. Sweep lengths around each unroll boundary, alignment offsets, wrapping fractions and destination guards.
-- [ ] Report all seven counts and linked sizes for every candidate. Check volatile access order and width with a trace. A matching final buffer alone cannot detect reordered accesses.
-
-**Exit when** each candidate has a reproducible comparison with both GCC builds. Aim for the targets above while retaining the size advantage over unrolled GCC. Keep the existing lowering if a change loses on the intended workload. Evaluate scheduling latency on hardware separately.
+The scheduler stays opt-in until latency can be measured. Aliasing prevents reordering texture reads across destination stores in the general case.
 
 ## 3. Support calls and register spills
 
-- [ ] Derive the supported calling convention from small patched-GCC probes. Cover zero to eight scalar arguments, return values, stack alignment, saved registers and nested calls in both directions.
-- [ ] Add call clobbers and frame management, then implement spill slots and reloads. Force pressure across calls, loops and cyclic phi copies. Test stack guards and preserved registers.
-- [ ] Compile one real Doom column routine from the pinned project sources. Record the first unsupported operations and use them to prioritize globals, narrow loads or other missing features.
+- [x] Verify nested direct calls in both directions for zero through eight arguments. Check stack alignment, saved registers, return values and guard bytes against GCC and independent references.
+- [x] Exercise 24 live values, a cyclic phi exchange and a nested call on the spill path. Bound the frame and fail oversized functions.
+- [x] Compile the actual `doom_column_c` definition. Support its signed extensions, pointer loads and conditional selects. Test 270 independent column cases.
 
-**Exit when** mixed callers and callees match GCC and independent references, including forced spills. Document remaining ABI limits. The functional interpreter uses a host list for register frames, so physical register-window behavior still needs a board test.
+The [interface limits](README.md#supported-interface) still apply. Physical register-window spill behavior awaits card tests.
 
 ## 4. Test mixed builds offline
 
-The RAM1 leaf experiment can start after step 1. Keep the original application sources and production toolchain in the separate i960 project.
+- [x] Link the original RAM1 staging loop, an extracted GCC helper and the same helper built by IR960. Verify every page, chained FNV, sequence, ACK, STOP and the host save regressions.
+- [x] Replace one actual Doom renderer symbol. The mixed image matched 168/168 and 2,000/2,000 frame hashes with 2.11% and 1.97% fewer executed instructions per frame.
+- [x] Compare the actual key FIFO slot calculation against GCC inlined and out of line, exercise the native FIFO test and run the host suite.
 
-1. **RAM1 staging.** In a scratch build of `rtems/accele160/doom_ram/runner.c`, compare the original GCC loop, an extracted GCC helper and the same helper built by IR960. Copy all 16 odd staging pages and chain the checksum across pages. Keep barriers, cache handling, frame publication, ACK and STOP in GCC. Compare every staged byte, checksum, sequence and stop outcome with identical settings.
-2. **Doom.** Swap one renderer symbol at a time. Verify the link map and replay the same WAD and inputs as the GCC control. Require 168/168 matching frame hashes, then 2,000/2,000 on the seeded walk. Record whole-frame instructions, loads, stores and image size. Investigate the first differing frame before tuning.
-3. **RTEMS and PCI.** Compare a real ready-mask or ring calculation with inlined GCC as well as a separate GCC function. Check empty, full, wraparound and priority boundaries. Exercise the existing emulated transport and save/load tests if the changed path participates. Leave interrupt entry, atomics and device ownership with GCC.
-
-**Exit when** a mixed image passes its workload checks and has a measurable whole-workload benefit worth taking to hardware. Archive compiler revisions, flags, input hashes, link map, disassembly, exact outputs and rollback build.
+The [study](results/study.json) records hashes and counts. Keep the two experiments separate. The RAM1 images share the original SAV1 engine, while the renderer comparison uses the v20 offline engine.
 
 ## 5. Qualify on the AcceleRAID 160
 
-- [ ] On a separately authorized card session, alternate GCC and mixed RAM-loaded images on the same 80960RS. Hold cache map, inputs, frame interval, transport, checksum policy and logging fixed.
-- [ ] Report repeated timings and run-to-run spread, card-produced FPS separately from browser delivery, and all correctness and STOP/drain checks. Repeat long enough to expose stalls.
+- [x] Prepare the [RAM1 comparison](results/README.md#card-session) and reproduce the original padded SAV1 payload exactly.
+- [ ] When the card is online, verify the live card, firmware and loader state. Alternate the original GCC and mixed RAM1 runners with matched settings. Record card timing, delivery timing, correctness, STOP and drain.
+- [ ] Decide whether to retain the substitution from repeated measurements. The emulator supplies no physical timing evidence. Keep GCC as the production default until qualification.
 
-**Adopt only** the tested substitution if it preserves outputs and improves the chosen metric beyond run-to-run variation. Keep a GCC-only build available. General C/C++ support, a complete RTEMS rebuild and flash deployment remain outside this first release.
+No card access is required by the study. Firmware, flash and the production build remain unchanged.
