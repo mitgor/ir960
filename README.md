@@ -2,7 +2,7 @@
 
 IR960 compiles selected freestanding C functions to native i960 assembly. The first target is the Intel 80960RS in the Mylex AcceleRAID 160. Patched GCC remains the production compiler.
 
-**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [GCC comparison](results/README.md) · [Doom engine benchmark](results/engine.md) · [Raw study](results/study.json)
+**[Development roadmap](ROADMAP.md)** · [Backend](ir960.py) · [GCC comparison](results/README.md) · [Top ten and emulator FPS](results/top10.md) · [Doom engine benchmark](results/engine.md) · [Raw study](results/study.json)
 
 ## Try the backend
 
@@ -18,6 +18,12 @@ The first command prints assembly for one function. The tests reproduce the asse
 ## How it works
 
 The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475cad8da4daf2b5b71571fd75eecd27) for C parsing and optimization. It uses the wasm32 reactor frontend configuration to get 32-bit pointers, then translates exported SSA functions directly into i960 assembly before WebAssembly code generation. The [FTLC patch](volatile.patch) distinguishes volatile accesses from atomic operations and lets the benchmark vary loop unrolling. Use this patched frontend only for IR export. The benchmark uses external i960 ELF binutils and the bundled [functional interpreter](i960fast.py). There is no WebAssembly runtime on the card.
+
+## Doom on the i960 emulator
+
+The [latest replay study](results/top10.md) profiles all remaining GCC code and compiles the ten busiest functions from six Doom translation units. With the earlier substitutions, the mixed engine now includes 18 IR960 game functions and two newlib routines. The report separates the effect of the new ten, the cumulative comparison against optimized GCC, and the host's measured emulator FPS.
+
+Run `./run.sh --top10` with the offline prerequisites in the report. The [module driver](experiments/ten/lower.py) accepts reviewed FTLC bodies and named global bindings by digest. It adds halfword accesses, static data references, fixed stack objects, selected callbacks, integer division and tail calls for this experiment. The general CLI retains its narrower ABI.
 
 ## Measured results
 
@@ -47,7 +53,7 @@ Supply a signature for each named export. The supported ABI has zero to eight sc
 - Two restricted patterns preserve both halves of a 64-bit value. A signed 32×32 product can be shifted right by a constant from 1 through 31 and truncated to a word. A single-use 64-bit load can feed a paired store with only address additions in between. The caller must guarantee 8-byte alignment on that path. Functions using these patterns reject register pressure that would require spills.
 - The [validator](validate.py) accepts limited low-word operations and checks wide comparisons for supported extensions or bounded induction variables. Re-export old volatile IR with the current patch. Legacy `Syscall.read4` and `Syscall.write4` tags are ambiguous and rejected.
 
-Use audited freestanding kernels. General 64-bit arithmetic, synchronization, floating point, globals, indirect calls, variadic or aggregate arguments and exceptions remain outside the tested interface. Leave those functions in GCC.
+Use audited freestanding kernels. The CLI excludes general 64-bit arithmetic, synchronization, floating point, globals, indirect calls, variadic or aggregate arguments and exceptions. The separate module experiment above enables specific global references and callbacks only for the reviewed inputs.
 
 ## Reproduce on the Apple silicon development Mac
 
