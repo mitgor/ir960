@@ -42,6 +42,7 @@ class CPU:
         self.pin_loads = 0
         self.pin_stores = 0
         self.watch = {}
+        self.trace_memory = None  # optional (opcode, address) callback before each access
         self.ic_sets = 512                 # 16 KB two-way, 16-byte lines
         self.itag0 = [-1] * 4096
         self.itag1 = [-1] * 4096
@@ -177,6 +178,8 @@ class CPU:
                             self.steps = steps; watch[addr](self)
                         continue
                     else:
+                        if self.trace_memory is not None:
+                            self.trace_memory(op, addr)
                         if addr + 16 > msize and self.data_alias is not None:
                             lo, hi, backing = self.data_alias
                             if lo <= addr < hi:

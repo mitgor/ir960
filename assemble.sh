@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 export PATH=/work/tc/patched3/bin:$PATH
-cd /out
+cd "${OUTPUT_DIR:-/out}"
 i960-coff-gcc -mrp -O2 -ffreestanding -S /port/kernels.c -o gcc.s
 i960-coff-gcc -mrp -O2 -funroll-loops -ffreestanding -S /port/kernels.c -o hot.s
 i960-coff-gcc -mrp -O2 -ffreestanding -S /port/caller.c -o caller.s

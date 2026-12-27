@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -eu
+tool=$(basename "$0")
+out=$(cd "$(dirname "$0")" && pwd)
+options=()
+if [[ $tool == ld ]]; then options=(-Map "$5.map"); fi
+exec docker run --rm --platform linux/amd64 --network none \
+    -v "$I960_WORK/tc:/work/tc:ro" -v "$out:$out" -w "$out" \
+    i960-repro-toolchain:22.04 "/work/tc/patched3/bin/i960-elf-$tool" "${options[@]}" "$@"
