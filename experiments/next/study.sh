@@ -21,4 +21,8 @@ docker run "${common[@]}" --platform linux/arm64 -e FTLC_NOCACHE=1 alpine:3.22 s
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/next/gcc.sh
 python3 experiments/next/lower.py "$out"
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/next/link.sh
-bash experiments/next/measure.sh "$out"
+if [[ ${2:-} == --four ]]; then
+    python3 experiments/four/lower.py "$out"
+    "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/four/link.sh
+fi
+bash experiments/next/measure.sh "$out" "${2:-}"

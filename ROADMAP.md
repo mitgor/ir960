@@ -41,7 +41,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 - [x] [Tune `AM_drawFline` and `R_RenderSegLoop`](results/tune.md). Compare loads, branches and total instructions with both previous compilers. Check the mixed selection against an independent replay.
 - [x] [Optimize `AM_clipMline`, `R_DrawSpanLow` and `R_MapPlane`](results/three.md). Check per-function instructions and memory traffic, compare the last three substitutions against GCC in isolation and time all twenty on a new route.
 - [x] [Profile remaining GCC functions in the twenty-function image](results/next.md). Compile the next ten engine functions. Check each linked definition directly and compare emulator throughput against both GCC controls.
-- [ ] Investigate the extra loads in `R_DrawSprite`, the cost of plane traversal and wall setup, and argument moves in `R_PointToAngle`. Account for the inlined `abs` when comparing renderer costs. Check modeled cache traffic on another route before selecting functions for card tests.
+- [x] [Optimize the four remaining renderer functions](results/four.md). Reuse sprite bounds and wall setup values, unroll plane traversal and move the zero-vector check in `R_PointToAngle`. Compare matched builds with separate accounting for `abs`, modeled cache misses and emulator FPS.
+- [ ] Review the remaining angle argument moves and the data read misses of the 30-function image before selecting functions for card tests.
 - [ ] Add a replay that reaches `P_AproxDistance` and `M_ClearBox` after warm-up. Test the current SAV1 engine separately before drawing conclusions about its performance.
 - [x] Compare the actual key FIFO slot calculation against GCC inlined and out of line, exercise the native FIFO test and run the host suite.
 

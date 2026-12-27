@@ -1,0 +1,12 @@
+{
+  "ir": {
+    "R_StoreWallRange": "82b7ba4d4daf43cfdc06be8230d696889b1c751c8fcb8ff5cbc0471fd7657902",
+    "R_DrawSprite": "c294e780c56943e12dbfc0c5fcafc4dd559264753c6e60a29a6fab6837cecbe7",
+    "R_DrawPlanes": "fb8c3f63107bcf16ebf8feadad4e9762ff004399e57b04021b87e038ae33ce77",
+    "R_PointToAngle": "4d342674925fbb5a2cf604c6bf06d51afa6f506bdbffab4f45cfeff1094fb746"
+  },
+  "before_late_pass": {
+    "R_StoreWallRange": "bac2141fb8432f044a48d2ecc29e0620f7e48795dfead82d0ccad6723984c89b",
+    "R_DrawPlanes": "d2c146e709a5652a425c724baf23736362e5db0f07968c5e20cb808d2c4fff76"
+  }
+}

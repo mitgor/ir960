@@ -18,6 +18,26 @@ tools = root / "docs/research/i960-doom-offline-profiler/tools"
 previous = json.loads(Path("results/three.json").read_text())
 names = list(units.values())
 helper = "doom_nl_abs"
+four = sys.argv[2:] == ["--four"]
+assert four or sys.argv[2:] in ([], ["--next"])
+if four:
+    from experiments.four.lower import targets
+
+    study, group = "four", "four"
+    selected = list(targets)
+    matched, candidate = "fourcc", "opt"
+    prior = json.loads(Path("results/next.json").read_text())
+else:
+    study, group = "next", "ten"
+    selected = names
+    matched, candidate = "matched", "ir30"
+variants = {
+    "gcc30": "GCC for all thirty",
+    matched: "GCC for these four, IR960 for the other 26"
+    if four
+    else "GCC for these ten, IR960 for the earlier twenty",
+    candidate: "IR960 for all thirty",
+}
 
 
 def digest(path):
@@ -50,7 +70,7 @@ def inspect_elf(path, v):
 
 
 def sample(v, n):
-    trials = {2000: 3, 640: 6}.get(n, 1)
+    trials = {2000: 6 if four else 3, 640: 6}.get(n, 1)
     paths = [out / f"{v}.{n}.{i + 1}.json" for i in range(trials)]
     runs = [json.loads(path.read_text()) for path in paths]
     a = runs[0]
@@ -84,7 +104,7 @@ def sample(v, n):
     rest = sorted(
         (f["name"], f["entries"], f["insns"])
         for f in a["functions"]
-        if f["name"].removeprefix("_") not in functions
+        if f["name"].removeprefix("_") not in selected + [helper]
     )
     result = dict(
         image_sha256=a["image_sha256"],
@@ -101,38 +121,72 @@ def sample(v, n):
         host_fps=fps,
         median_host_fps=statistics.median(fps) if fps else None,
     )
+    if four:
+        result["four_instructions"] = sum(
+            functions[k]["instructions"] for k in selected
+        )
     return result, rest
+
+
+def audit_four(n, rows):
+    """Match the prior rebuild and isolate every change to the four bodies."""
+    gcc, ir = rows[matched], rows[candidate]
+    old = prior["doom"][str(n)]["runs"]
+    for key in ("image_sha256", "elf_sha256", "window", "functions"):
+        assert rows["gcc30"][key] == old["gcc30"][key], (n, key)
+    for name in names:
+        baseline = "matched" if name in selected else "ir30"
+        for key in ("entries", "instructions", "loads", "stores", "branches"):
+            assert (
+                gcc["functions"][name][key] == old[baseline]["functions"][name][key]
+            ), (n, name, key)
+    if n in (640, 2000):
+        for name in names:
+            assert (
+                ir["functions"][name]["instructions"]
+                < rows["gcc30"]["functions"][name]["instructions"]
+            ), (n, name)
+    changed = sum(
+        old["ir30"]["functions"][k]["instructions"] - ir["functions"][k]["instructions"]
+        for k in selected
+    )
+    assert old["ir30"]["window"]["steps"] - ir["window"]["steps"] == changed
 
 
 def workload(n, key):
     rows = {}
     other = {}
-    for v in ("gcc30", "matched", "ir30"):
+    for v in variants:
         rows[v], other[v] = sample(v, n)
     for name in names:
         assert len({r["functions"][name]["entries"] for r in rows.values()}) == 1, (
             n,
             name,
         )
-    assert other["matched"] == other["ir30"], n
-    gcc, ir = rows["matched"], rows["ir30"]
-    targets = gcc["ten_instructions"] - ir["ten_instructions"]
+    assert other[matched] == other[candidate], n
+    gcc, ir = rows[matched], rows[candidate]
+    cost = group + "_instructions"
+    saving = gcc[cost] - ir[cost]
+    if four:
+        audit_four(n, rows)
     # GCC calls abs in R_StoreWallRange and R_DrawPlanes. FTLC expands
     # those inside the target bodies. Account for the callee separately.
     abs_saving = (
         gcc["functions"][helper]["instructions"]
         - ir["functions"][helper]["instructions"]
     )
-    assert targets + abs_saving == gcc["window"]["steps"] - ir["window"]["steps"]
+    assert saving + abs_saving == gcc["window"]["steps"] - ir["window"]["steps"]
     ref = previous["doom"][str(n)]
     assert digest(key) == ref["keys_sha256"]
     return dict(
         frames_matched=n,
         keys_sha256=digest(key),
         hashes_sha256=ref["hashes_sha256"],
-        matched_savings=dict(
-            ten=targets, abs_callee=abs_saving, total=targets + abs_saving
-        ),
+        matched_savings={
+            group: saving,
+            "abs_callee": abs_saving,
+            "total": saving + abs_saving,
+        },
         runs=rows,
     )
 
@@ -142,6 +196,12 @@ for name, expected in report["profiler_sha256"].items():
     assert digest(tools / name) == expected, name
 sources = set(previous["source_sha256"])
 sources.update(str(p) for p in Path("experiments/next").iterdir() if p.is_file())
+if four:
+    sources.update(str(p) for p in Path("experiments/four").iterdir() if p.is_file())
+    for v in ("gcc30", "ir30", "matched"):
+        assert (
+            digest(out / (v + ".o")) == prior["doom"]["2000"]["runs"][v]["image_sha256"]
+        )
 keys = {
     168: tools / "keys.txt",
     512: Path("experiments/tune/route.txt"),
@@ -161,16 +221,22 @@ report.update(
     baseline_sha256={
         v: digest(out / (v + ".o")) for v in ("control", "final", "gcc20")
     },
-    variants={
-        "gcc30": "GCC for all thirty",
-        "matched": "GCC for these ten, IR960 for the earlier twenty",
-        "ir30": "IR960 for all thirty",
-    },
-    direct=json.loads((out / "direct-next.json").read_text()),
-    selected=names,
+    variants=variants,
+    direct=json.loads((out / f"direct-{study}.json").read_text()),
+    selected=selected,
     excluded_platform=["doom_nl_DG_DrawFrame"],
     profiled_frames=[168, 2000],
-    ranking=ranking,
     doom={str(n): workload(n, key) for n, key in keys.items()},
 )
-(out / "next.json").write_text(json.dumps(report, indent=2) + "\n")
+if four:
+    assert report["preprocessed_sha256"] == prior["preprocessed_sha256"]
+    assert report["baseline_sha256"] == prior["baseline_sha256"]
+    assert ranking == prior["ranking"]
+    report["next_sha256"] = digest(Path("results/next.json"))
+    report["assembly_sha256"] = {
+        name: {v: digest(out / f"{name}.{v}.s") for v in ("gcc", "ir", "four")}
+        for name in selected
+    }
+else:
+    report["ranking"] = ranking
+(out / f"{study}.json").write_text(json.dumps(report, indent=2) + "\n")
