@@ -91,6 +91,7 @@ def emit_registers(name, parsed, schedule, module=None):
     }
 
     tune = module is not None and module.tune
+    compact = tune and module.compact
     if tune:
         alias.update(module.repeated_loads(blocks, succ))
 
@@ -119,6 +120,8 @@ def emit_registers(name, parsed, schedule, module=None):
     bits = {}
     if module:
         skip.update(module.addresses)
+    if compact:
+        module.combine_masks(blocks, ops, uses, skip)
 
     def address(p):
         displacement, scale = 0, 1
@@ -189,7 +192,7 @@ def emit_registers(name, parsed, schedule, module=None):
                     # Sink a pure, single-use true arm into the branch. Its
                     # inputs must remain live up to the select itself.
                     kind, operands, _ = ops[a[1]]
-                    if kind in ("Add", "Sub"):
+                    if kind in ("Add", "Sub") or (compact and kind == "Or"):
                         guarded[test] = kind, operands
                         skip.add(a[1])
                 skip.add(test)
@@ -257,6 +260,16 @@ def emit_registers(name, parsed, schedule, module=None):
                 live[b] = now
                 changed = True
 
+    if compact:
+        # Keep a constant select's destination free to preload the default
+        # before comparing. Both predicate inputs must survive that move.
+        for d, (op, a, _) in ops.items():
+            if op == "Select" and not any(map(var, a[1:])):
+                for v in cond[a[0]]:
+                    if var(v):
+                        graph[d].add(v)
+                        graph[v].add(d)
+
     # Merge compatible phi and zero-extension webs. Keep arguments precolored.
     group = {v: {v} for v in ops if v not in skip}
 
@@ -280,6 +293,8 @@ def emit_registers(name, parsed, schedule, module=None):
         for d, (op, a, _) in ops.items():
             if op == "Select":
                 merge(d, a[2])
+            elif op == "Modify":
+                merge(d, a[0])
     regs = dict(args)
     if module:
         regs.update(module.addresses)
@@ -297,6 +312,9 @@ def emit_registers(name, parsed, schedule, module=None):
         for body in blocks.values():
             for d, op, a in body:
                 if op.startswith("Call."):
+                    if compact and op == "Call.ir_error3":
+                        # Favor argument registers at hot calls over diagnostics.
+                        continue
                     passed = a[1:] if op.startswith("Call.ir_indirect") else a
                     for i, value in enumerate(passed):
                         if var(value):
@@ -384,9 +402,12 @@ def emit_registers(name, parsed, schedule, module=None):
     previous_guard = None
     if module and module.frame:
         emit(f"lda {module.frame}(sp),sp")
-    for v, incoming in args.items():
-        if regs[v] != incoming:
-            emit(f"mov {incoming},{regs[v]}")
+    saves = [(incoming, regs[v]) for v, incoming in args.items() if regs[v] != incoming]
+    if compact:
+        body.extend(module.save_args(saves))
+    else:
+        for src, dst in saves:
+            emit(f"mov {src},{dst}")
 
     order = (module.layout(blocks, succ) if tune else list(blocks)) + [None]
     for i, b in enumerate(order[:-1]):
@@ -426,6 +447,14 @@ def emit_registers(name, parsed, schedule, module=None):
                 prefix = "cmpi" if op.startswith("S") else "cmpo"
                 emit(f"{prefix} {x},{y}")
                 emit(f"test{CMP[op]} {dst}")
+            elif op == "Modify":
+                old, new, mask = map(reg, a)
+                if dst != old:
+                    if dst == new:
+                        emit(f"mov {new},{tmp}")
+                        new = tmp
+                    emit(f"mov {old},{dst}")
+                emit(f"modify {mask},{new},{dst}")
             elif op in alu:
                 emit(arithmetic(op, a, dst))
             elif op in ("ZExt", "SExt", "Trunc"):
@@ -494,6 +523,12 @@ def emit_registers(name, parsed, schedule, module=None):
                         emit(take + ":")
                         emit(update)
                         emit(take + "_done:")
+                    continue
+                if compact and dst not in (x, y, reg(yes), reg(no)):
+                    emit(f"mov {reg(no)},{dst}")
+                    emit(f"{prefix}{module.inverse[suffix]} {x},{y},{take}")
+                    emit(f"mov {reg(yes)},{dst}")
+                    emit(take + ":")
                     continue
                 if module and dst in (reg(yes), reg(no)):
                     if dst == reg(no):

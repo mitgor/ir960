@@ -1,0 +1,1221 @@
+{
+  "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27 -O2 -S --emit-ir",
+  "gcc": "3.3.6 patched3 -mrp -mold-align -O2 -funroll-loops -fno-strict-aliasing -ffreestanding -fno-builtin -fcommon -std=gnu99",
+  "profiler_sha256": {
+    "doomrun.py": "3ee20acc6be213dd500931bd5c5993d6aec3f038da430bc0f0844949113a0491",
+    "i960fast.py": "1d3208354dd8f6d77018e7d78885af412febcc6eb4662fec923345c03ba1c17f"
+  },
+  "preprocessed_sha256": {
+    "am_map": "5966329a415bef522bbdb5ec9d13b8e3bd241d6434c28bccfe6e38fc9771180e",
+    "r_draw": "dcc28ea0023ddd9c096f725f3f8f6af6d63cd5b25bdef8b1bbc43504906c03e1",
+    "r_plane": "a22a7cee94ff9191780171c6ab55f216635d2e9cf23afb7bcfe542910d6f2a8d",
+    "r_things": "7037a080d93d8b8ca75010a7337bd52087e9b379958a55b84013f03ee92d6509",
+    "r_segs": "455172c8660464e5da46226e35c39388b6f63b1f6b69041c5a779d0f53543e8e",
+    "v_video": "412e5d1d899dca8f636c57d6d5142472159d24a9e69067f70f02890b22c90ea1"
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "i960": "86bc7e6f72d7a6342aad7630010fc2797691c8e9",
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "pypy": "Python 3.12.15 (332f95ac5277, Dec 03 2026, 17:40:56)\n[PyPy 8.1.1 with GCC Apple LLVM 21.0.0 (clang-2100.4.1.1)]",
+  "source_sha256": {
+    "experiments/engine/study.sh": "15a09caf8a488522276462ebb5731c01fb89b2d7e87dbe2444a571fe92395af2",
+    "experiments/ten/lower.py": "9ed1e1a9078d42ba7fca3ac0bc2d5278ac3f2150cb6567b809ef4bae830dacf8",
+    "experiments/ten/module.patch": "69b262a38fcdfb3c8564856b946edd0d3cbe9487e5de62a4397035bc0f9e3ac8",
+    "experiments/ten/profile.py": "a67a0322a7dac4f3ce6f3e74e433305e42fb99e7b80d828e629775ca0679053d",
+    "experiments/ten/reviewed.json": "703bb036955fb4b902bd505915b7068d93fe46605ade5b8c4eb8c1c658c67e02",
+    "experiments/ten/study.sh": "3b0619ba508d5607bdc110a10270625dde0886ca8f942f6f621df4aaf4f9b691",
+    "experiments/three/direct.py": "f5bf94ee82009b5aa2ec926fa7fb45645f8506e97842ec3814d1ab62e3d28a76",
+    "experiments/three/link.sh": "45d6276fa83f3716ab1b9bb5e3be229796428827b62077b217ad2daa56fd6028",
+    "experiments/three/record.py": "6aaedf88d067881ff2cae04fa0c186571188373b8028274a5205b2cd82833a6b",
+    "experiments/three/route.txt": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+    "experiments/three/study.sh": "1310a60452dc54d97277b3e826f5d03986c1bfe7b6fe2adf778daf5cd4e50bc8",
+    "experiments/tune/direct.py": "61bfe0b7c274bf93a0ab1f7b46393964c4d6958e4c872b43dcbbd6ba568737a7",
+    "experiments/tune/link.sh": "88814dc3e1a9bcbb7329cbc38cad59d57ab6839a6321f6883e5459bab9d7d9d3",
+    "experiments/tune/record.py": "c6cbdce53d2663f8752104c9a4985dacc268930790a2edd4c3d04c22500dcbea",
+    "experiments/tune/replay.sh": "92fe012f9218f5904c7a77383cc7be75ce2a33da726e5319913cdd26c78d091d",
+    "experiments/tune/route.txt": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+    "experiments/tune/study.sh": "6b423c3301cfd06600bf8a76657fcab7258dee1475d08d7c1e63a5878c2ddced",
+    "experiments/tune/verify.py": "91faf4d62b2000d8ceaa07afbcd35112b7eea233fc19887c7a761c32ff18df9f",
+    "ir960.py": "0b521e7e189419499c57caca2e9806e28fa9a39c097eedcde349a67e7f8baa98",
+    "modules.py": "000434991de969371dbf843494164a733a526633514388cac17427e805f74305",
+    "run.sh": "73abc36e3b68631485d590540a3c06241e42eb415115b6ef07b4e81fdc993d49",
+    "validate.py": "28ce948b2de4b2b30e6c66087d90a30eb1fe83029d294d42ff3d8de42a64e44a",
+    "volatile.patch": "63a3c8acedca47e67f3e27da940916c2da37ff4d6a01787c2ea0f246d7c9236b"
+  },
+  "warm": 8,
+  "control_sha256": "5428e75d71c4bc6fcb505584f4aa705e8a5e422ac0586fe5f4deeb0aae8d859d",
+  "variants": {
+    "gcc20": "GCC for all twenty",
+    "seven": "GCC for these three, IR960 for the other seventeen",
+    "tuned": "Previous IR960 twenty",
+    "final": "New IR960 twenty"
+  },
+  "direct": {
+    "gcc20": {
+      "AM_clipMline": {
+        "cases": 6561,
+        "accepted": 4001,
+        "rejected": 2560
+      },
+      "R_DrawSpanLow": {
+        "cases": 517,
+        "returning_error": 5
+      },
+      "R_MapPlane": {
+        "cases": 512,
+        "hits": 256,
+        "misses": 256
+      }
+    },
+    "seven": {
+      "AM_clipMline": {
+        "cases": 6561,
+        "accepted": 4001,
+        "rejected": 2560
+      },
+      "R_DrawSpanLow": {
+        "cases": 517,
+        "returning_error": 5
+      },
+      "R_MapPlane": {
+        "cases": 512,
+        "hits": 256,
+        "misses": 256
+      }
+    },
+    "tuned": {
+      "AM_clipMline": {
+        "cases": 6561,
+        "accepted": 4001,
+        "rejected": 2560
+      },
+      "R_DrawSpanLow": {
+        "cases": 517,
+        "returning_error": 5
+      },
+      "R_MapPlane": {
+        "cases": 512,
+        "hits": 256,
+        "misses": 256
+      }
+    },
+    "final": {
+      "AM_clipMline": {
+        "cases": 6561,
+        "accepted": 4001,
+        "rejected": 2560
+      },
+      "R_DrawSpanLow": {
+        "cases": 517,
+        "returning_error": 5
+      },
+      "R_MapPlane": {
+        "cases": 512,
+        "hits": 256,
+        "misses": 256
+      }
+    }
+  },
+  "doom": {
+    "168": {
+      "frames_matched": 168,
+      "keys_sha256": "ddb33504f0134ab0b2cfee038d72b42524e7dc0041ba8889ff0ad7a7f1b1c27f",
+      "hashes_sha256": "6df520e38dad833328654a205f4d9c745931ccca478ebf2b2159b39a764d29b1",
+      "runs": {
+        "gcc20": {
+          "image_sha256": "693bc9d3acb611a1c805c22425b2731499c0a2e7e6df100c77a090f896520b20",
+          "elf_sha256": "62b1a7511f2ad68aa7a6101104438b76d7ce6a15cf726fbea5e352ed356e1d5f",
+          "executable_bytes": 382544,
+          "window": {
+            "steps": 121923713,
+            "calls": 1836435,
+            "loads": 26903622,
+            "stores": 14995921,
+            "imiss": 546587,
+            "dmiss_rd": 7577412
+          },
+          "steps_per_frame": 762023.20625,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 0,
+              "instructions": 0,
+              "address": "0x15be60"
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "instructions": 3774360
+            },
+            "R_DrawSpanLow": {
+              "entries": 90630,
+              "instructions": 3625200,
+              "address": "0x15c660",
+              "size": 320,
+              "loads": 996930,
+              "stores": 181260,
+              "branches": 362520
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "instructions": 5234676,
+              "address": "0x15c7a0",
+              "size": 512,
+              "loads": 1721970,
+              "stores": 895368,
+              "branches": 773088
+            },
+            "R_MakeSpans": {
+              "entries": 152007,
+              "instructions": 3020017
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 22570,
+              "instructions": 2478360
+            },
+            "R_RenderSegLoop": {
+              "entries": 10334,
+              "instructions": 8914852
+            },
+            "V_DrawPatch": {
+              "entries": 3367,
+              "instructions": 2010429
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 113447523,
+            "calls": 1836435,
+            "loads": 27327180,
+            "stores": 14995921,
+            "imiss": 486454,
+            "dmiss_rd": 7406151
+          },
+          "steps_per_frame": 709047.01875,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 0,
+              "instructions": 0,
+              "address": "0x15bd20"
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "instructions": 3594520
+            },
+            "R_DrawSpanLow": {
+              "entries": 90630,
+              "instructions": 3625200,
+              "address": "0x15c570",
+              "size": 320,
+              "loads": 996930,
+              "stores": 181260,
+              "branches": 362520
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "instructions": 5234676,
+              "address": "0x15c6b0",
+              "size": 512,
+              "loads": 1721970,
+              "stores": 895368,
+              "branches": 773088
+            },
+            "R_MakeSpans": {
+              "entries": 152007,
+              "instructions": 2578458
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 22570,
+              "instructions": 2240059
+            },
+            "R_RenderSegLoop": {
+              "entries": 10334,
+              "instructions": 8557628
+            },
+            "V_DrawPatch": {
+              "entries": 3367,
+              "instructions": 1342611
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "final": {
+          "image_sha256": "cf390ed5e9b0c84feca3161c57722e1df77a5b965c598e1d3dc53c80444f2380",
+          "elf_sha256": "4777dfc49f5fba3c5bcc139f14e1f7139dd0ff73e9db23e7d7eafe2d3cb2a58f",
+          "executable_bytes": 381104,
+          "window": {
+            "steps": 112578339,
+            "calls": 1836435,
+            "loads": 27327180,
+            "stores": 14995921,
+            "imiss": 487171,
+            "dmiss_rd": 7449421
+          },
+          "steps_per_frame": 703614.61875,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 0,
+              "instructions": 0,
+              "address": "0x15bd20"
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "instructions": 0
+            },
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "instructions": 3594520
+            },
+            "R_DrawSpanLow": {
+              "entries": 90630,
+              "instructions": 2990790,
+              "address": "0x15c580",
+              "size": 288,
+              "loads": 996930,
+              "stores": 181260,
+              "branches": 362520
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "instructions": 4999902,
+              "address": "0x15c6a0",
+              "size": 496,
+              "loads": 1721970,
+              "stores": 895368,
+              "branches": 676992
+            },
+            "R_MakeSpans": {
+              "entries": 152007,
+              "instructions": 2578458
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 22570,
+              "instructions": 2240059
+            },
+            "R_RenderSegLoop": {
+              "entries": 10334,
+              "instructions": 8557628
+            },
+            "V_DrawPatch": {
+              "entries": 3367,
+              "instructions": 1342611
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "512": {
+      "frames_matched": 512,
+      "keys_sha256": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+      "hashes_sha256": "bb0ca5f1e24e78d80b404bd98e4fd47b9d6d563c70099442021a84a7ab584755",
+      "runs": {
+        "gcc20": {
+          "image_sha256": "693bc9d3acb611a1c805c22425b2731499c0a2e7e6df100c77a090f896520b20",
+          "elf_sha256": "62b1a7511f2ad68aa7a6101104438b76d7ce6a15cf726fbea5e352ed356e1d5f",
+          "executable_bytes": 382544,
+          "window": {
+            "steps": 247491904,
+            "calls": 3154430,
+            "loads": 55806654,
+            "stores": 41839041,
+            "imiss": 1133273,
+            "dmiss_rd": 15438955
+          },
+          "steps_per_frame": 491055.3650793651,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 17316,
+              "instructions": 1627704,
+              "address": "0x15be60",
+              "size": 1024,
+              "loads": 588744,
+              "stores": 69264,
+              "branches": 363636
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "instructions": 2035819
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "instructions": 4625740
+            },
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "instructions": 6501942
+            },
+            "R_DrawSpanLow": {
+              "entries": 108462,
+              "instructions": 4338480,
+              "address": "0x15c660",
+              "size": 320,
+              "loads": 1193082,
+              "stores": 216924,
+              "branches": 433848
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "instructions": 6328804,
+              "address": "0x15c7a0",
+              "size": 512,
+              "loads": 2060778,
+              "stores": 1103624,
+              "branches": 917176
+            },
+            "R_MakeSpans": {
+              "entries": 252255,
+              "instructions": 4370503
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 36781,
+              "instructions": 3825744
+            },
+            "R_RenderSegLoop": {
+              "entries": 13143,
+              "instructions": 14502465
+            },
+            "V_DrawPatch": {
+              "entries": 12242,
+              "instructions": 7241312
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 229422898,
+            "calls": 3154430,
+            "loads": 56191855,
+            "stores": 41839041,
+            "imiss": 1046009,
+            "dmiss_rd": 15331152
+          },
+          "steps_per_frame": 455204.1626984127,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 17316,
+              "instructions": 1627704,
+              "address": "0x15bd20",
+              "size": 1024,
+              "loads": 588744,
+              "stores": 69264,
+              "branches": 363636
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "instructions": 1902548
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "instructions": 4038920
+            },
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "instructions": 6192176
+            },
+            "R_DrawSpanLow": {
+              "entries": 108462,
+              "instructions": 4338480,
+              "address": "0x15c570",
+              "size": 320,
+              "loads": 1193082,
+              "stores": 216924,
+              "branches": 433848
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "instructions": 6328804,
+              "address": "0x15c6b0",
+              "size": 512,
+              "loads": 2060778,
+              "stores": 1103624,
+              "branches": 917176
+            },
+            "R_MakeSpans": {
+              "entries": 252255,
+              "instructions": 3807605
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 36781,
+              "instructions": 3456190
+            },
+            "R_RenderSegLoop": {
+              "entries": 13143,
+              "instructions": 13838485
+            },
+            "V_DrawPatch": {
+              "entries": 12242,
+              "instructions": 4818579
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "final": {
+          "image_sha256": "cf390ed5e9b0c84feca3161c57722e1df77a5b965c598e1d3dc53c80444f2380",
+          "elf_sha256": "4777dfc49f5fba3c5bcc139f14e1f7139dd0ff73e9db23e7d7eafe2d3cb2a58f",
+          "executable_bytes": 381104,
+          "window": {
+            "steps": 228268234,
+            "calls": 3154430,
+            "loads": 56174539,
+            "stores": 41839041,
+            "imiss": 1046453,
+            "dmiss_rd": 15443124
+          },
+          "steps_per_frame": 452913.1626984127,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 17316,
+              "instructions": 1489176,
+              "address": "0x15bd20",
+              "size": 1040,
+              "loads": 571428,
+              "stores": 69264,
+              "branches": 346320
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "instructions": 1902548
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "instructions": 4038920
+            },
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "instructions": 6192176
+            },
+            "R_DrawSpanLow": {
+              "entries": 108462,
+              "instructions": 3579246,
+              "address": "0x15c580",
+              "size": 288,
+              "loads": 1193082,
+              "stores": 216924,
+              "branches": 433848
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "instructions": 6071902,
+              "address": "0x15c6a0",
+              "size": 496,
+              "loads": 2060778,
+              "stores": 1103624,
+              "branches": 818216
+            },
+            "R_MakeSpans": {
+              "entries": 252255,
+              "instructions": 3807605
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 36781,
+              "instructions": 3456190
+            },
+            "R_RenderSegLoop": {
+              "entries": 13143,
+              "instructions": 13838485
+            },
+            "V_DrawPatch": {
+              "entries": 12242,
+              "instructions": 4818579
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "640": {
+      "frames_matched": 640,
+      "keys_sha256": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+      "hashes_sha256": "ee739140606e2a4216e35c2c53a85f22be32664c05b2057fc31d71dffacce4b8",
+      "runs": {
+        "gcc20": {
+          "image_sha256": "693bc9d3acb611a1c805c22425b2731499c0a2e7e6df100c77a090f896520b20",
+          "elf_sha256": "62b1a7511f2ad68aa7a6101104438b76d7ce6a15cf726fbea5e352ed356e1d5f",
+          "executable_bytes": 382544,
+          "window": {
+            "steps": 342187967,
+            "calls": 4179700,
+            "loads": 75356407,
+            "stores": 55260638,
+            "imiss": 1401657,
+            "dmiss_rd": 21494645
+          },
+          "steps_per_frame": 541436.6566455696,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 27383,
+              "instructions": 2577780,
+              "address": "0x15be60",
+              "size": 1024,
+              "loads": 931628,
+              "stores": 110020,
+              "branches": 576015
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "instructions": 3325235
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "instructions": 6871126
+            },
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "instructions": 8549871
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "instructions": 6948720,
+              "address": "0x15c660",
+              "size": 320,
+              "loads": 1910898,
+              "stores": 347436,
+              "branches": 694872
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "instructions": 9966788,
+              "address": "0x15c7a0",
+              "size": 512,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 1490210
+            },
+            "R_MakeSpans": {
+              "entries": 337590,
+              "instructions": 6228086
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 61351,
+              "instructions": 8731878
+            },
+            "R_RenderSegLoop": {
+              "entries": 15525,
+              "instructions": 20368003
+            },
+            "V_DrawPatch": {
+              "entries": 15729,
+              "instructions": 9328955
+            }
+          },
+          "elapsed_ns": [
+            9133685792,
+            9157188917,
+            9201894625
+          ],
+          "host_fps": [
+            69.19441005443336,
+            69.01681353616219,
+            68.68150807584368
+          ],
+          "median_host_fps": 69.01681353616219
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 320089463,
+            "calls": 4179700,
+            "loads": 75985930,
+            "stores": 55260638,
+            "imiss": 1278917,
+            "dmiss_rd": 21401480
+          },
+          "steps_per_frame": 506470.6693037975,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 27383,
+              "instructions": 2577780,
+              "address": "0x15bd20",
+              "size": 1024,
+              "loads": 931628,
+              "stores": 110020,
+              "branches": 576015
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "instructions": 3103445
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "instructions": 5996412
+            },
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "instructions": 8142536
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "instructions": 6948720,
+              "address": "0x15c570",
+              "size": 320,
+              "loads": 1910898,
+              "stores": 347436,
+              "branches": 694872
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "instructions": 9966788,
+              "address": "0x15c6b0",
+              "size": 512,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 1490210
+            },
+            "R_MakeSpans": {
+              "entries": 337590,
+              "instructions": 5397025
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 61351,
+              "instructions": 7920154
+            },
+            "R_RenderSegLoop": {
+              "entries": 15525,
+              "instructions": 19495114
+            },
+            "V_DrawPatch": {
+              "entries": 15729,
+              "instructions": 6207372
+            }
+          },
+          "elapsed_ns": [
+            8635957209,
+            8627748459,
+            8653385958
+          ],
+          "host_fps": [
+            73.1823913325275,
+            73.25201969011184,
+            73.03499497970734
+          ],
+          "median_host_fps": 73.1823913325275
+        },
+        "final": {
+          "image_sha256": "cf390ed5e9b0c84feca3161c57722e1df77a5b965c598e1d3dc53c80444f2380",
+          "elf_sha256": "4777dfc49f5fba3c5bcc139f14e1f7139dd0ff73e9db23e7d7eafe2d3cb2a58f",
+          "executable_bytes": 381104,
+          "window": {
+            "steps": 318178647,
+            "calls": 4179700,
+            "loads": 75958425,
+            "stores": 55260394,
+            "imiss": 1278171,
+            "dmiss_rd": 21481369
+          },
+          "steps_per_frame": 503447.22626582277,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 27383,
+              "instructions": 2358106,
+              "address": "0x15bd20",
+              "size": 1040,
+              "loads": 904123,
+              "stores": 109776,
+              "branches": 548880
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "instructions": 3103445
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "instructions": 5996412
+            },
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "instructions": 8142536
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "instructions": 5732694,
+              "address": "0x15c580",
+              "size": 288,
+              "loads": 1910898,
+              "stores": 347436,
+              "branches": 694872
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "instructions": 9491672,
+              "address": "0x15c6a0",
+              "size": 496,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 1289278
+            },
+            "R_MakeSpans": {
+              "entries": 337590,
+              "instructions": 5397025
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 61351,
+              "instructions": 7920154
+            },
+            "R_RenderSegLoop": {
+              "entries": 15525,
+              "instructions": 19495114
+            },
+            "V_DrawPatch": {
+              "entries": 15729,
+              "instructions": 6207372
+            }
+          },
+          "elapsed_ns": [
+            8508203458,
+            8678553417,
+            8693471083
+          ],
+          "host_fps": [
+            74.28125139693856,
+            72.82319640529096,
+            72.69823456776315
+          ],
+          "median_host_fps": 72.82319640529096
+        },
+        "tuned": {
+          "image_sha256": "8d99566525579e4b0ec0d05e158207ab4730fe731693c1db89d083e694b7f4f2",
+          "elf_sha256": "6661dcc0a9e341475f9cf58449d156dbc8b3adb684e695e2ec90acdb6728835a",
+          "executable_bytes": 381184,
+          "window": {
+            "steps": 320582014,
+            "calls": 4179700,
+            "loads": 76479579,
+            "stores": 55260394,
+            "imiss": 1289896,
+            "dmiss_rd": 21665661
+          },
+          "steps_per_frame": 507250.0221518987,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 27383,
+              "instructions": 2823361,
+              "address": "0x15bd20",
+              "size": 1088,
+              "loads": 904123,
+              "stores": 109776,
+              "branches": 877098
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "instructions": 3103445
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "instructions": 5996412
+            },
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "instructions": 8142536
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "instructions": 7122438,
+              "address": "0x15c5b0",
+              "size": 304,
+              "loads": 2432052,
+              "stores": 347436,
+              "branches": 694872
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "instructions": 10040040,
+              "address": "0x15c6e0",
+              "size": 512,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 1490210
+            },
+            "R_MakeSpans": {
+              "entries": 337590,
+              "instructions": 5397025
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 61351,
+              "instructions": 7920154
+            },
+            "R_RenderSegLoop": {
+              "entries": 15525,
+              "instructions": 19495114
+            },
+            "V_DrawPatch": {
+              "entries": 15729,
+              "instructions": 6207372
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "2000": {
+      "frames_matched": 2000,
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "runs": {
+        "gcc20": {
+          "image_sha256": "693bc9d3acb611a1c805c22425b2731499c0a2e7e6df100c77a090f896520b20",
+          "elf_sha256": "62b1a7511f2ad68aa7a6101104438b76d7ce6a15cf726fbea5e352ed356e1d5f",
+          "executable_bytes": 382544,
+          "window": {
+            "steps": 777242415,
+            "calls": 8570768,
+            "loads": 167335172,
+            "stores": 161956737,
+            "imiss": 3111455,
+            "dmiss_rd": 54739641
+          },
+          "steps_per_frame": 390181.9352409639,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 158236,
+              "instructions": 14874184,
+              "address": "0x15be60",
+              "size": 1024,
+              "loads": 5380024,
+              "stores": 632944,
+              "branches": 3322956
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "instructions": 17797900
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "instructions": 39047590
+            },
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "instructions": 13193190
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "instructions": 10491000,
+              "address": "0x15c660",
+              "size": 320,
+              "loads": 2885025,
+              "stores": 524550,
+              "branches": 1049100
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "instructions": 15132826,
+              "address": "0x15c7a0",
+              "size": 512,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 2239228
+            },
+            "R_MakeSpans": {
+              "entries": 647540,
+              "instructions": 11203389
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 113340,
+              "instructions": 11912038
+            },
+            "R_RenderSegLoop": {
+              "entries": 33159,
+              "instructions": 36191688
+            },
+            "V_DrawPatch": {
+              "entries": 53917,
+              "instructions": 30944048
+            }
+          },
+          "elapsed_ns": [
+            19535858583,
+            19413697334,
+            19598743000
+          ],
+          "host_fps": [
+            101.96634007851735,
+            102.6079662070001,
+            101.63917145094459
+          ],
+          "median_host_fps": 101.96634007851735
+        },
+        "seven": {
+          "image_sha256": "272513686c553bcce933fcc88df5b1b8899c1d57658a4a599d3b2ba61b364e96",
+          "elf_sha256": "91f40492761d13c7b9750892b6c214fbcf35f2ab335580a2fe6f3500145d61d4",
+          "executable_bytes": 381136,
+          "window": {
+            "steps": 710344887,
+            "calls": 8570768,
+            "loads": 166879348,
+            "stores": 161956737,
+            "imiss": 2858960,
+            "dmiss_rd": 55248879
+          },
+          "steps_per_frame": 356598.8388554217,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 158236,
+              "instructions": 14874184,
+              "address": "0x15bd20",
+              "size": 1024,
+              "loads": 5380024,
+              "stores": 632944,
+              "branches": 3322956
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "instructions": 16636545
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "instructions": 34068506
+            },
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "instructions": 12564864
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "instructions": 10491000,
+              "address": "0x15c570",
+              "size": 320,
+              "loads": 2885025,
+              "stores": 524550,
+              "branches": 1049100
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "instructions": 15132826,
+              "address": "0x15c6b0",
+              "size": 512,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 2239228
+            },
+            "R_MakeSpans": {
+              "entries": 647540,
+              "instructions": 9610938
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 113340,
+              "instructions": 10738526
+            },
+            "R_RenderSegLoop": {
+              "entries": 33159,
+              "instructions": 34897484
+            },
+            "V_DrawPatch": {
+              "entries": 53917,
+              "instructions": 20431486
+            }
+          },
+          "elapsed_ns": [
+            18025265375,
+            18179680500,
+            18507587250
+          ],
+          "host_fps": [
+            110.51154912608325,
+            109.57288275775804,
+            107.63153365655482
+          ],
+          "median_host_fps": 109.57288275775804
+        },
+        "final": {
+          "image_sha256": "cf390ed5e9b0c84feca3161c57722e1df77a5b965c598e1d3dc53c80444f2380",
+          "elf_sha256": "4777dfc49f5fba3c5bcc139f14e1f7139dd0ff73e9db23e7d7eafe2d3cb2a58f",
+          "executable_bytes": 381104,
+          "window": {
+            "steps": 706557715,
+            "calls": 8570768,
+            "loads": 166721112,
+            "stores": 161956737,
+            "imiss": 2850562,
+            "dmiss_rd": 55177808
+          },
+          "steps_per_frame": 354697.6480923695,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 158236,
+              "instructions": 13608296,
+              "address": "0x15bd20",
+              "size": 1040,
+              "loads": 5221788,
+              "stores": 632944,
+              "branches": 3164720
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "instructions": 16636545
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "instructions": 34068506
+            },
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "instructions": 12564864
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "instructions": 8655075,
+              "address": "0x15c580",
+              "size": 288,
+              "loads": 2885025,
+              "stores": 524550,
+              "branches": 1049100
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "instructions": 14447467,
+              "address": "0x15c6a0",
+              "size": 496,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 1957172
+            },
+            "R_MakeSpans": {
+              "entries": 647540,
+              "instructions": 9610938
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 113340,
+              "instructions": 10738526
+            },
+            "R_RenderSegLoop": {
+              "entries": 33159,
+              "instructions": 34897484
+            },
+            "V_DrawPatch": {
+              "entries": 53917,
+              "instructions": 20431486
+            }
+          },
+          "elapsed_ns": [
+            18102982042,
+            18288024667,
+            18418206209
+          ],
+          "host_fps": [
+            110.03711959601137,
+            108.92373759723122,
+            108.15385479974783
+          ],
+          "median_host_fps": 108.92373759723122
+        },
+        "tuned": {
+          "image_sha256": "8d99566525579e4b0ec0d05e158207ab4730fe731693c1db89d083e694b7f4f2",
+          "elf_sha256": "6661dcc0a9e341475f9cf58449d156dbc8b3adb684e695e2ec90acdb6728835a",
+          "executable_bytes": 381184,
+          "window": {
+            "steps": 712152533,
+            "calls": 8570768,
+            "loads": 167507937,
+            "stores": 161956737,
+            "imiss": 2867087,
+            "dmiss_rd": 55289477
+          },
+          "steps_per_frame": 357506.2916666667,
+          "functions": {
+            "AM_clipMline": {
+              "entries": 158236,
+              "instructions": 16298308,
+              "address": "0x15bd20",
+              "size": 1088,
+              "loads": 5221788,
+              "stores": 632944,
+              "branches": 5063552
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "instructions": 16636545
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "instructions": 34068506
+            },
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "instructions": 12564864
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "instructions": 10753275,
+              "address": "0x15c5b0",
+              "size": 304,
+              "loads": 3671850,
+              "stores": 524550,
+              "branches": 1049100
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "instructions": 15254073,
+              "address": "0x15c6e0",
+              "size": 512,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 2239228
+            },
+            "R_MakeSpans": {
+              "entries": 647540,
+              "instructions": 9610938
+            },
+            "R_DrawMaskedColumn": {
+              "entries": 113340,
+              "instructions": 10738526
+            },
+            "R_RenderSegLoop": {
+              "entries": 33159,
+              "instructions": 34897484
+            },
+            "V_DrawPatch": {
+              "entries": 53917,
+              "instructions": 20431486
+            }
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    }
+  }
+}

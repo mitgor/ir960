@@ -9,6 +9,8 @@ for spec in "$@"; do
         168) key="$tools/keys.txt" ;;
         2000) key="$tools/keys3.txt" ;;
         512) key=experiments/tune/route.txt ;;
+        640) key=experiments/three/route.txt ;;
+        *) exit 2 ;;
         *) exit 2 ;;
     esac
     dst="$out/$spec"

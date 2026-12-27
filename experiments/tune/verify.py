@@ -21,6 +21,9 @@ assert run["wad_sha256"] == prior["wad_sha256"]
 assert sha(out / (v + ".o")) == run["image_sha256"]
 if v in ("gcc10", "gcc20", "ir20", "mix"):
     assert run["image_sha256"] == prior["doom"]["168"]["runs"][v]["image_sha256"]
+if v in ("seven", "tuned"):
+    prev = json.loads(Path("results/tune.json").read_text())
+    assert run["image_sha256"] == prev["doom"]["168"]["runs"][v]["image_sha256"]
 if v == "control":
     assert (
         run["image_sha256"]
@@ -33,8 +36,8 @@ assert (
     len(frames) == int(n)
     and sum(x["steps"] for x in frames[8:]) == run["window"]["steps"]
 )
-if n == "512":
-    ref = json.loads((out / "control.512.1.json").read_text())
+if n in ("512", "640"):
+    ref = json.loads((out / f"control.{n}.1.json").read_text())
     assert [x["hash"] for x in frames] == [x["hash"] for x in ref["per_frame"]]
 else:
     row = prior["doom"][n]

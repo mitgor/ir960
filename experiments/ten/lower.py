@@ -49,8 +49,20 @@ for u, names in units.items():
     for name in names:
         body = definition(text, name)
         abi, digest = reviewed[name]
-        tune = "--tune" in sys.argv and name in ("R_RenderSegLoop", "AM_drawFline")
-        asm = Module(tune=tune).compile(body, name, abi, digest, imports, symbols)
+        tune = ("--tune" in sys.argv or "--three" in sys.argv) and name in (
+            "R_RenderSegLoop",
+            "AM_drawFline",
+        )
+        compact = "--three" in sys.argv and name in (
+            "AM_clipMline",
+            "R_DrawSpanLow",
+            "R_MapPlane",
+        )
+        # Reviewed scalar definitions have separate storage in the v20 image.
+        words = ("_ds_x1", "_ds_x2", "_ds_y") if name == "R_DrawSpanLow" else ()
+        asm = Module(tune=tune, compact=compact, distinct_words=words).compile(
+            body, name, abi, digest, imports, symbols
+        )
         (out / (name + ".ir.s")).write_text(".text\n" + rename(asm) + "\n")
         # Extract the selected GCC definition and any referenced diagnostics.
         body = gcc.split("\t.globl _" + name + "\n")[1]

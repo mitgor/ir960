@@ -20,7 +20,7 @@ cp "$source_dir/ftlc-a64-linux" "$out/source/"
 front=(docker run --rm --pull never --platform linux/arm64 --network none -v "$out/source:/src"
        -v "$port:/port:ro" -w /src -e FTLC_NOCACHE=1 -e CXX=./ftlc-a64-linux alpine:3.22)
 "${front[@]}" sh /port/build-front.sh
-if [[ ${1:-} == --engine || ${1:-} == --top10 || ${1:-} == --tune ]]; then
+if [[ ${1:-} == --engine || ${1:-} == --top10 || ${1:-} == --tune || ${1:-} == --three ]]; then
     cd "$port"
     exec bash experiments/engine/study.sh "$out" "$work" "$1"
 fi

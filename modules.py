@@ -75,12 +75,78 @@ class Module:
         {**STORE, "Store.i16": "stos"},
     )
 
-    def __init__(self, *, tune=False):
-        self.tune = tune
+    def __init__(self, *, tune=False, compact=False, distinct_words=()):
+        self.distinct_words = frozenset(distinct_words)
+        self.compact = compact
+        self.tune = tune or compact
         self.addresses = {}
         self.values = {}
         self.frame = 0
         self.data = []
+
+    def forward_checked_words(self, parsed):
+        """Keep checked globals on the fast edge, reload after a diagnostic.
+
+        Only direct, non-aliasing ordinary words listed by the module driver
+        are eligible. The diagnostic may return and change any global.
+        """
+        blocks, ops, _, phi, edges, succ = parsed
+        parents = {b: [] for b in blocks}
+        for b, targets in succ.items():
+            for t in targets:
+                parents[t].append(b)
+        words = {}
+        for v, token in self.addresses.items():
+            _, symbol = self.values[token]
+            if symbol in self.distinct_words:
+                words[v] = symbol
+
+        fresh = max(int(v[1:]) for v in ops) + 1
+        available = {}
+        for b, body in blocks.items():
+            pred = parents[b]
+            seen = available.get(pred[0], {}).copy() if len(pred) == 1 else {}
+            pending = {}
+            if len(pred) == 2:
+                for fast, slow in (pred, pred[::-1]):
+                    if (
+                        succ[slow] == [b]
+                        and set(succ[fast]) == {slow, b}
+                        and len(blocks[slow]) >= 2
+                        and blocks[slow][-2][1] == "Call.ir_error3"
+                    ):
+                        # Both incoming edges end here. A direct global
+                        # address can be rematerialized on the slow edge.
+                        pending = available.get(fast, {}).copy()
+                        break
+            prefix = []
+            kept = []
+            for d, op, a in body:
+                symbol = words.get(a[0]) if a else None
+                if op.startswith("Call.") or op in self.tables[2]:
+                    if op == "Store.i32" and symbol:
+                        pending.pop(symbol, None)
+                        seen.pop(symbol, None)
+                    else:
+                        pending.clear()
+                        seen.clear()
+                if op in ("Load.si32", "Load.i32") and symbol:
+                    seen[symbol] = d
+                    if symbol in pending:
+                        v = pending.pop(symbol)
+                        reload = f"%{fresh}"
+                        fresh += 1
+                        blocks[slow].insert(-1, (reload, op, a))
+                        ops[reload] = ops[d]
+                        prefix.append((d, "Phi", []))
+                        ops[d] = ("Phi", [], "i32")
+                        phi[d] = [v, reload]
+                        edges[fast, b].append((d, v))
+                        edges[slow, b].append((d, reload))
+                        continue
+                kept.append((d, op, a))
+            blocks[b] = prefix + kept
+            available[b] = seen
 
     def repeated_loads(self, blocks, succ):
         """Forward ordinary loads along single-predecessor paths only.
@@ -108,8 +174,7 @@ class Module:
             available[b] = seen
         return aliases
 
-    @staticmethod
-    def layout(blocks, succ):
+    def layout(self, blocks, succ):
         """Place straight-line updates before their loop test.
 
         For [header, update, exit], enter once with a jump to header.
@@ -121,7 +186,47 @@ class Module:
             header, update, exit_block = order[i : i + 3]
             if succ[header] == [exit_block, update] and succ[update] == [header]:
                 order[i : i + 2] = [update, header]
+        if self.compact:
+            # A diamond whose false arm currently jumps over the true arm
+            # can fall through to the join. Keep the taken edge out of line.
+            cold = set()
+            for i in range(len(order) - 3):
+                head, fall, taken, join = order[i : i + 4]
+                if succ[head] == [taken, fall] and succ[fall] == succ[taken] == [join]:
+                    cold.add(taken)
+            order.sort(key=lambda b: b in cold)
         return order
+
+    @staticmethod
+    def combine_masks(blocks, ops, uses, skip):
+        """Recognize (x & ~mask) | (y & mask) before register allocation."""
+        for body in blocks.values():
+            for i, (d, op, a) in enumerate(body):
+                if op != "Or" or not all(v in ops and uses[v] == 1 for v in a):
+                    continue
+                (left, x, _), (right, y, _) = map(ops.get, a)
+                if (
+                    left != "And"
+                    or right != "And"
+                    or x[1].startswith("%")
+                    or y[1].startswith("%")
+                ):
+                    continue
+                if (int(x[1]) ^ int(y[1])) & 0xFFFFFFFF != 0xFFFFFFFF:
+                    continue
+                args = [x[0], y[0], y[1]]
+                skip.update(a)
+                body[i] = d, "Modify", args
+                ops[d] = "Modify", args, ops[d][2]
+
+    @staticmethod
+    def save_args(moves):
+        # The input globals and saved locals are disjoint. A movt starts
+        # on a quad boundary and a movl on a pair boundary.
+        for n, op in ((3, "movt"), (2, "movl")):
+            if moves[:n] == [(f"g{i}", f"r{i + 4}") for i in range(n)]:
+                return [f"{op} g0,r4"] + [f"mov {src},{dst}" for src, dst in moves[n:]]
+        return [f"mov {src},{dst}" for src, dst in moves]
 
     def literal(self, n):
         return self.token("ldconst", f"0x{n & 0xFFFFFFFF:x}")
@@ -261,4 +366,6 @@ class Module:
             *self.tables[1:],
             module=True,
         )
+        if self.compact and self.distinct_words:
+            self.forward_checked_words(parsed)
         return emit_registers(name, parsed, False, self)
