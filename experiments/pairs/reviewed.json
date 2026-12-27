@@ -1,0 +1,8 @@
+{
+  "R_DrawSpanLow": "a2516ee7c0214253a7b4f4bab118ff63da9ee673dd7b533149224257fc6cef33",
+  "R_DrawColumnLow": "2e8ca0efe01907be9c339cb31b0b6e97b5a73ff8604dadf731751daee5def397",
+  "doom_nl_memcpy": "fed6c0b885860bebb158baa776b3eb0557d1bb717460fe3c2ae8259910aa616e",
+  "AM_drawWalls": "40e7b2731465718bee5ddea7445dafdf5af4113931da07e14970c72f5404453e",
+  "AM_drawFline": "9a65027c8d54d86a8dbb81d942b009ce38d82a5c1fabc39c5a73d766d00ace21",
+  "R_MapPlane": "056e8b6c66d80cf6d8ea9796e27db5b04290369d63a3f4dcdfc02020e65f2d63"
+}

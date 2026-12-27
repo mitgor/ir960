@@ -1,0 +1,2325 @@
+{
+  "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27 -O2 -S --emit-ir",
+  "gcc": "3.3.6 patched3 -mrp -mold-align -O2 -funroll-loops -fno-strict-aliasing -ffreestanding -fno-builtin -fcommon -std=gnu99",
+  "profiler_sha256": {
+    "doomrun.py": "3ee20acc6be213dd500931bd5c5993d6aec3f038da430bc0f0844949113a0491",
+    "i960fast.py": "1d3208354dd8f6d77018e7d78885af412febcc6eb4662fec923345c03ba1c17f"
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "warm": 8,
+  "inputs": {
+    "m_fixed.h": "0928f51e77d3d9dadcd8593821e5c3788a82144e3d74ad40414e87d82cd28c70",
+    "m_fixed.c": "68bfc2b74be4adbd16abbb2539a39554a653a7098f0267220d1e80a72db4931f",
+    "span.h": "5fc9c1da50971aec701b13151838558b33b540b7ea7c57da61c30199052cd7c2",
+    "screen_copy.h": "a6cb0427efe9d01cd2c7c050f4568ef3a67f4ab82edfde69743a2cac224c11e1",
+    "m_bbox.h": "6290e396400b65a87c9c14eddb04c455c64381f116b9784870e5162cfb6d1857",
+    "m_bbox.c": "89b9abb5d7b112e1d49052a7936020503d884e7368729dbf079439d2efd2b900",
+    "p_maputl.c": "46b752624ae6686fffab2493c121f42eaa29816eb9bb487689ca6dd79a9373bc",
+    "r_defs.h": "ab5e553358945af3cc800eb05d5275eed5e678e7452b0d872b35d837c866d272",
+    "r_point_side.c": "241686d58b6ee88de4d85ce6b7a64085afae33d94c966ffcb117456a92fd2529",
+    "memset.c": "62dd1f3f0031bf687d565d14fec72deee0338b9d4e2f0f47b8723880b8ecb1d4",
+    "memcpy.c": "89ee5338c9b7afed59068cfb408769c0c46cefe0c59f979731a4520311e53990",
+    "column.c": "bb56b2e11392331da2001d3a3e82b252bb17448c7e79906c9b24a9f6a55b1510",
+    "column.h": "98fe0559669c9472baad0a7c0eb0c4a8686fea4245f7870eb7ccd0bb01a76e3f"
+  },
+  "prior_sha256": "842aaddd11e4e349c6710e6a09ce7b764061ae586ba63b7e631dd6317ceab120",
+  "i960": "86bc7e6f72d7a6342aad7630010fc2797691c8e9",
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "pypy": "Python 3.12.15 (332f95ac5277, Dec 03 2026, 17:40:56)\n[PyPy 8.1.1 with GCC Apple LLVM 21.0.0 (clang-2100.4.1.1)]",
+  "source_sha256": {
+    "bench.py": "351006516facd8d9761b0bc1c76ee6e681fb3cd982c32441c1a796337f3553f1",
+    "experiments/cross/direct.py": "bfa8da76419a43030b55b55fbdb7b379a26a406fb5ca122e1921a14f1e6642fa",
+    "experiments/cross/link.sh": "496a881683dc5319ce6ace07a50ea0bb8b79b44c0084b3e086311c400b20fe2c",
+    "experiments/cross/lower.py": "077ba98e1540cdd13c683f1512272852b64708ac13e32880c26bf6c32175fd34",
+    "experiments/cross/record.py": "3b1ddc852700552d4c2ead9fe33f5243784c5177ca4d557c554390aea0da3c5e",
+    "experiments/cross/reviewed.json": "279d7d8519e45747249378b6f8972d068e45b5bedfa8b69073552fa32802a206",
+    "experiments/cross/study.sh": "769241f83703112f11657118ead1daff3effd5aa34030288c06e1003f4494673",
+    "experiments/engine/check.py": "bc7cb1c9016a960825f14f1bbba34c984131171ddb5af314a378f34983fc15d8",
+    "experiments/engine/frontend.sh": "db3a8e6a91c889d4ab13c97e80c29a3ca0eab593de9a4e89830e7f0cafa75d11",
+    "experiments/engine/link.sh": "da6b01d6365d788596b3ab86983b9cd2befc3db3f0edef315916e3d4cdecd286",
+    "experiments/engine/lower.sh": "2606e73f996647f77a4ce8adf6f8566eadcb85f14f03a40cfae2f68e5e87b647",
+    "experiments/engine/objects.sh": "2c22c3e22f4b836df74ccc67cf8bce3709020e8666364af900806dbf4e6e8ccf",
+    "experiments/engine/profile.py": "f3f7ea713707a56a92fc206b4be2b98517f1351b37103d40722b12b2b4d3c1e7",
+    "experiments/engine/record.py": "c2e90a11b1dcd14df2e4f642d6beba7fc01f83e1110e9496c505c0a9ba0e8651",
+    "experiments/engine/redirect.py": "f0aa7823e964b1ce78a51d4fab84f65158354ece49b5aa573adedb8adab11be8",
+    "experiments/engine/replay.sh": "72cece7d061c2b69d5d6881d5b7544f3fa00d7bbc0ac0f78acdd9eb025d236c3",
+    "experiments/engine/report.py": "45fac27fe2af115a439780bb4fed390c98a601909b9821f742cc6831cd45bab8",
+    "experiments/engine/study.sh": "459edafb319c2f7308ad7682289f1fb94bb6a790cdfc4d82791d070dc4e9e70d",
+    "experiments/engine/units.py": "06b1cb18642a365317d68a1515ebb845bc0e08ee4c3790c7f4b7cd4e17686d8a",
+    "experiments/four/direct.py": "5229b873839788801d41f955aaa6703cec79dfb2b9856a94bea3c9648bebf853",
+    "experiments/four/link.sh": "968e83aaf6d12412a93b95d7b6892f6afd1de6014f565948cf06cc68735ca504",
+    "experiments/four/lower.py": "51e593f04b375a54932410d3862555383914efbd913fce21156f831d2996ee1e",
+    "experiments/four/reviewed.json": "17cecb319593ce1122d2ebc37414832e58a6bee2dc6b3d6e2e4e0ad1b95a541b",
+    "experiments/link-tool": "3c8d9b0cf7fad2e67d946705f0b3e853c4b3057a4cb7a7b3f2e547c2ac396317",
+    "experiments/next/direct.py": "b1a19fc468c303eb8e70ac80e943021e11bec9c70e3d1c3548c372debdd66e46",
+    "experiments/next/frontend.sh": "5cfa183e3ad2d0099cd1866e762c6c9e91586123760a9cfdc1c1a7064d07c3d2",
+    "experiments/next/gcc.sh": "9e1f09ce6012672e8e7f985a5f56c033c71d3ba8477bb1ae2bd5b3ae47fb52b0",
+    "experiments/next/link.sh": "6c3441ad423005c0fafb3e0bfaa47229091edd5fdf084adef6399ef67bb58ab0",
+    "experiments/next/lower.py": "1873aecb7be13eb49ad4f7476551e0bd043f37a577a9d0ea28b9d74e641c70cb",
+    "experiments/next/measure.sh": "8dc7308ee283ecdda98d361fa865d65e572c5a3661a25f53c5e4e783c132076c",
+    "experiments/next/pre.sh": "369b205a93d89dacc95d4efd91bed81db80484c3344d9cd22b5ed0b79077856a",
+    "experiments/next/prepare.py": "c63bd7e3be8d3c1905fa80af931f73a5019b65132acfa2f1db1b4c3bb0037a8a",
+    "experiments/next/rank.py": "6358bfa8feef6638be5297490fe4b76a57a3a597c12d42af9d49d8ea4946f207",
+    "experiments/next/record.py": "f0b9912d9d9fa0ebbfc0c8b9c4e07ac0fdf185a702ad442603955d3f7626658d",
+    "experiments/next/redirect.py": "ccd5b37161c978b042bfff35a497b5e74aa5a3550edf17e2746afd924a17f274",
+    "experiments/next/reviewed.json": "34d3ef7dcabdfd906c5ad5730edaa05b75e83d8fdbd12971f081236fd6605fed",
+    "experiments/next/study.sh": "9291c74972394fcaca878e633ed80bc9502c4dd59ca0fc220abd2f5ba2b80aaa",
+    "experiments/pairs/direct.py": "bf80c5504a3873225c5086bbf9d6a628c8bd47d64e6fefd9483b431403e3ef59",
+    "experiments/pairs/link.sh": "93bb1db13e3b32978fc2e5d7ff5c881c6823c25f2b20a1dfb627328e09be3e50",
+    "experiments/pairs/lower.py": "ab8929b2382d2e86e33d6c7b1ed80a8d17492739b03a32b87908a21c732fd318",
+    "experiments/pairs/paths.py": "c022040d6c9d05e487f40e127b60e6aff6b769adffcf2a6aef19380abba17d98",
+    "experiments/pairs/record.py": "9da3b04790686f41f6550c51426648052353b3e3122c5188abe8e0384e295190",
+    "experiments/pairs/reviewed.json": "1052cdeb00e4c66faf3acef872de2f613c2270105686cfe13ae4f6c1efe8b43e",
+    "experiments/pairs/study.sh": "15d3aa9e5d98e2594096564f7771c001658e30d0946c14fbde6dd9813dc03f32",
+    "experiments/pairs/walls.py": "14ba18694a252843031c32f191aa8c296bb4d625ae98aeddaa85204ae4a6e845",
+    "experiments/six/direct.py": "7525f4e5b46f51aeacdfdf4136f09277de793d9274ca8517537d9d4ee39a0eac",
+    "experiments/six/link.sh": "1e86ce67ebe22fcb17449d0ddcfd9f6a1bd586a66a2fc3450333b8b24c251c16",
+    "experiments/six/lower.py": "782f9f745d1ffbe43458f530c4db796f6d9e1d271c0fa72ee210d8b90c3a9b67",
+    "experiments/six/record.py": "e107d8f5979e8243bd09272b592c2af60752c2affe5168e0a7a74799d0307b86",
+    "experiments/six/reviewed.json": "0e6e88be01c191fc727659ccc9388f11995cb556bcdf10d4b4d0a7787b5e7e55",
+    "experiments/six/study.sh": "3467d7133f50b6eee06f0ad457d0b0ddbef425e0e8b0553094b68b0e981f9b40",
+    "experiments/ten/frontend.sh": "a37d5cccfee3a3c73c5eed30b00dc11893f9ad07b50ce3948fcaee432a8d8681",
+    "experiments/ten/gcc.sh": "0051c883b2fc68f374c45450ae86d47ca58a589c0e737465c20d0fc2cdb30b47",
+    "experiments/ten/link.sh": "b953cd38476b4dad98e0f8983a7f27c6447af48bf7623cead0a3640134fbcdfb",
+    "experiments/ten/lower.py": "9ed1e1a9078d42ba7fca3ac0bc2d5278ac3f2150cb6567b809ef4bae830dacf8",
+    "experiments/ten/mix.sh": "7850776d931ca9bd2049e0792a3d363094a9cf39fd8feb6133f818329a4d6f36",
+    "experiments/ten/module.patch": "69b262a38fcdfb3c8564856b946edd0d3cbe9487e5de62a4397035bc0f9e3ac8",
+    "experiments/ten/pre.sh": "3a1a3ec048f82f8b7ae4f25a9cd858472a9e6f7894acfb4b33581cd839ce4047",
+    "experiments/ten/prepare.py": "7e4b4749b4f30bbde8c512e4ec824c59d9887fcce20fc9f5c61ecbb945739872",
+    "experiments/ten/profile.py": "a67a0322a7dac4f3ce6f3e74e433305e42fb99e7b80d828e629775ca0679053d",
+    "experiments/ten/rank.py": "16b71b62fefa0f6ecc4c67f50196bc19a6fece4aabeec296909569ed6dd3de3b",
+    "experiments/ten/record.py": "621fadee05e3050f997374774fc17c5d453f2b6690c05767290e56ee894bc3d0",
+    "experiments/ten/redirect.py": "5895f52241b0ed502ce971971b12cabe3bc319b4edcca1d7f3fec47fec68d9a2",
+    "experiments/ten/reviewed.json": "703bb036955fb4b902bd505915b7068d93fe46605ade5b8c4eb8c1c658c67e02",
+    "experiments/ten/run.sh": "9a3da390201b03da8a171987ccd647373a18b2783da7aa5316faf779cde48221",
+    "experiments/ten/select_mix.py": "1c740aca3dc4cc180099190fbd1e6dd9513980b4f490466fb64020f9cd6818f2",
+    "experiments/ten/study.sh": "22bfd011f5e8d2d6d12f706033cbbbb407976c1139a3fec07cb5a69024c85f8b",
+    "experiments/ten/verify.py": "63d98a8e75699468e155d2b14c77b05f2d6f3f762198e60c9e298dc98eb5b42b",
+    "experiments/three/direct.py": "f5bf94ee82009b5aa2ec926fa7fb45645f8506e97842ec3814d1ab62e3d28a76",
+    "experiments/three/link.sh": "45d6276fa83f3716ab1b9bb5e3be229796428827b62077b217ad2daa56fd6028",
+    "experiments/three/record.py": "6aaedf88d067881ff2cae04fa0c186571188373b8028274a5205b2cd82833a6b",
+    "experiments/three/route.txt": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+    "experiments/three/study.sh": "1310a60452dc54d97277b3e826f5d03986c1bfe7b6fe2adf778daf5cd4e50bc8",
+    "experiments/tune/direct.py": "61bfe0b7c274bf93a0ab1f7b46393964c4d6958e4c872b43dcbbd6ba568737a7",
+    "experiments/tune/link.sh": "88814dc3e1a9bcbb7329cbc38cad59d57ab6839a6321f6883e5459bab9d7d9d3",
+    "experiments/tune/record.py": "c6cbdce53d2663f8752104c9a4985dacc268930790a2edd4c3d04c22500dcbea",
+    "experiments/tune/replay.sh": "8b54a03f18aad79191732845e6f30e8200cf593ee0b5049a4c2e6c5502898527",
+    "experiments/tune/route.txt": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+    "experiments/tune/study.sh": "6b423c3301cfd06600bf8a76657fcab7258dee1475d08d7c1e63a5878c2ddced",
+    "experiments/tune/verify.py": "91faf4d62b2000d8ceaa07afbcd35112b7eea233fc19887c7a761c32ff18df9f",
+    "i960fast.py": "d383d67c0bac1561325a942de9b66104f8545976a6e53d14fa24088b2e75718c",
+    "ir960.py": "aaf519cf06df8ea1ad049134d81561a5614adc740f63f912e531ee30c25a41b3",
+    "modules.py": "c91894464be09db0576bc0ac09b0a2ce959c242bbf629265c32189d5d8f02b67",
+    "run.sh": "39d5b09753b8d0d002f7e084be6419e8645c939491d3b4a8d69d288bceaf5c93",
+    "validate.py": "004f34e3da3399a442a8e3c2bc576d4be8ead8bbe370719934e1a4c8467a2e50",
+    "volatile.patch": "63a3c8acedca47e67f3e27da940916c2da37ff4d6a01787c2ea0f246d7c9236b"
+  },
+  "assembly_sha256": {
+    "R_DrawColumnLow": "ffbd3982563d3d1481bc1713550fd58631a3ecb2e9640191288ce2bc3bdedb08",
+    "R_DrawSpanLow": "d0784b43e98b272131a1ea48fb45afa9d1ebf0ce4dc5641abe16358c9cdbcb76",
+    "R_MapPlane": "c8448efcaff223ec4f0a6c222df35cfcd48ad8787cdef018a169cb8bad60c17e",
+    "doom_nl_memcpy": "71be72abadaeb6f48b57a3e766a09bdf3b150e8c79eb5c6785b8ab3d6c98d268",
+    "AM_drawWalls": "57523bdd703e37a1ca0b304878fb9a9f24183cdc47b9e6486283765faf824143",
+    "AM_drawFline": "5f1364cf12d34858b5751fbb1dc7af997ac99b1ffc13765a51112fa0ff9451f0"
+  },
+  "groups": {
+    "columns": [
+      "R_DrawColumnLow",
+      "doom_column_c"
+    ],
+    "spans": [
+      "R_MapPlane",
+      "R_DrawSpanLow",
+      "doom_span"
+    ],
+    "copy": [
+      "doom_nl_memcpy"
+    ],
+    "automap": [
+      "AM_drawWalls",
+      "AM_drawMline",
+      "AM_clipMline",
+      "AM_drawFline"
+    ]
+  },
+  "variants": {
+    "gcc30": "Optimized GCC for all 30 substitutions",
+    "cross": "Previous IR960 (3348211)",
+    "compiler": "IR960 with compiler changes only, untimed",
+    "pairs": "IR960 with compiler changes and automap wall cache"
+  },
+  "direct": {
+    "cases_per_compiler": {
+      "FixedMul": 4196,
+      "R_PointOnSide": 1536,
+      "P_AproxDistance": 1536,
+      "M_ClearBox": 1,
+      "M_AddToBox": 256,
+      "doom_span": 5136,
+      "doom_column_c": 135,
+      "doom_screen_copy": 64,
+      "doom_nl_memset": 304,
+      "doom_nl_memcpy": 304
+    },
+    "instructions": {
+      "pairs": {
+        "FixedMul": 33544,
+        "R_PointOnSide": 27666,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 6546544,
+        "doom_column_c": 55486,
+        "doom_screen_copy": 11674700,
+        "doom_nl_memset": 83259,
+        "doom_nl_memcpy": 1663736
+      },
+      "compiler": {
+        "FixedMul": 33544,
+        "R_PointOnSide": 27666,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 6546544,
+        "doom_column_c": 55486,
+        "doom_screen_copy": 11674700,
+        "doom_nl_memset": 83259,
+        "doom_nl_memcpy": 1663736
+      },
+      "cross": {
+        "FixedMul": 33544,
+        "R_PointOnSide": 27666,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 6546544,
+        "doom_column_c": 55486,
+        "doom_screen_copy": 11674700,
+        "doom_nl_memset": 83259,
+        "doom_nl_memcpy": 1662544
+      },
+      "gcc30": {
+        "FixedMul": 71332,
+        "R_PointOnSide": 38895,
+        "P_AproxDistance": 26174,
+        "M_ClearBox": 11,
+        "M_AddToBox": 3406,
+        "doom_span": 9213360,
+        "doom_column_c": 65467,
+        "doom_screen_copy": 11667268,
+        "doom_nl_memset": 972952,
+        "doom_nl_memcpy": 1664344
+      }
+    }
+  },
+  "renderer": {
+    "pairs": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    },
+    "compiler": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    },
+    "cross": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    },
+    "gcc30": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    }
+  },
+  "doom": {
+    "168": {
+      "frames_matched": 168,
+      "keys_sha256": "ddb33504f0134ab0b2cfee038d72b42524e7dc0041ba8889ff0ad7a7f1b1c27f",
+      "hashes_sha256": "6df520e38dad833328654a205f4d9c745931ccca478ebf2b2159b39a764d29b1",
+      "savings_vs_cross": {
+        "columns": 2530983,
+        "spans": 3488523,
+        "copy": 977366,
+        "automap": 0
+      },
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c540",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15c7a0",
+            "R_DrawSpanLow": "0x15c660",
+            "doom_span": "0x15b710",
+            "doom_nl_memcpy": "0x15bd20",
+            "AM_drawWalls": "0x15c3c0",
+            "AM_clipMline": "0x15be60",
+            "AM_drawFline": "0x15c260",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 121500104,
+            "calls": 1836435,
+            "loads": 26514206,
+            "stores": 14995921,
+            "imiss": 573472,
+            "dmiss_rd": 7470754
+          },
+          "steps_per_frame": 759375.65,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 1048727,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "insns": 3774360,
+              "loads": 1078280,
+              "stores": 718600,
+              "branches": 359490
+            },
+            "doom_column_c": {
+              "entries": 89825,
+              "insns": 20499811,
+              "loads": 5147700,
+              "stores": 4429100,
+              "branches": 1622490
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "insns": 5234676,
+              "loads": 1721970,
+              "stores": 895368,
+              "branches": 773088
+            },
+            "R_DrawSpanLow": {
+              "entries": 90630,
+              "insns": 3625200,
+              "loads": 996930,
+              "stores": 181260,
+              "branches": 362520
+            },
+            "doom_span": {
+              "entries": 90630,
+              "insns": 30918856,
+              "loads": 4711474,
+              "stores": 2473372,
+              "branches": 3781378
+            },
+            "doom_nl_memcpy": {
+              "entries": 20611,
+              "insns": 1813501,
+              "loads": 490630,
+              "stores": 490630,
+              "branches": 195082
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_clipMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "groups": {
+            "columns": 24274171,
+            "spans": 39778732,
+            "copy": 1813501,
+            "automap": 0
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "cross": {
+          "image_sha256": "5e14fd9e86bbcc45468c75a098f4fa6b941d8ca2422e88a88d5ef63d2df5b38a",
+          "elf_sha256": "c9a4c2099432f1a0584d4a2c2b3e9c18a20882266138fc3e02329084e97183f0",
+          "executable_bytes": 390640,
+          "text_sha256": "cee24f5354168e47e64600763b52434d861536c8915a4035b7da0570e9f6113c",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c7d0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15d240",
+            "R_DrawSpanLow": "0x15ce20",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c660",
+            "AM_clipMline": "0x15c0c0",
+            "AM_drawFline": "0x15c510",
+            "P_MobjThinker": "0x15ec70"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 89440420,
+            "calls": 1191548,
+            "loads": 24306005,
+            "stores": 12162716,
+            "imiss": 483908,
+            "dmiss_rd": 6765994
+          },
+          "steps_per_frame": 559002.625,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 782311,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "insns": 19398769,
+              "loads": 5687030,
+              "stores": 4429100,
+              "branches": 1917515
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "insns": 7049845,
+              "loads": 1721970,
+              "stores": 895368,
+              "branches": 1476264
+            },
+            "R_DrawSpanLow": {
+              "entries": 90630,
+              "insns": 23713982,
+              "loads": 5708404,
+              "stores": 2654632,
+              "branches": 1259705
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 20611,
+              "insns": 1554514,
+              "loads": 414550,
+              "stores": 414550,
+              "branches": 218722
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_clipMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "groups": {
+            "columns": 19398769,
+            "spans": 30763827,
+            "copy": 1554514,
+            "automap": 0
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "compiler": {
+          "image_sha256": "475c1b0da3efbc33ea1ac39523f1d061c86ed94a131107c403fc64a472664da9",
+          "elf_sha256": "45c7a6e907a3251b49919a76c787010e4b2ae9f79eacd34cf899e4092b03abcf",
+          "executable_bytes": 392880,
+          "text_sha256": "d640c2f05c321a6b7e162a432e800c9a2e8ca3249af9b5c097b1bcb44528af2d",
+          "addresses": {
+            "R_DrawColumnLow": "0x15ca40",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15da90",
+            "R_DrawSpanLow": "0x15d410",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c8d0",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15f530"
+          },
+          "bss_bytes": 400560,
+          "window": {
+            "steps": 82443548,
+            "calls": 1191548,
+            "loads": 23312953,
+            "stores": 9380622,
+            "imiss": 581844,
+            "dmiss_rd": 6714979
+          },
+          "steps_per_frame": 515272.175,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 725759,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "insns": 16867786,
+              "loads": 5597181,
+              "stores": 2214694,
+              "branches": 1440087
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "insns": 8644069,
+              "loads": 1993860,
+              "stores": 895368,
+              "branches": 1838784
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 18631235,
+              "loads": 4802104,
+              "stores": 2355737,
+              "branches": 562642
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 20611,
+              "insns": 577148,
+              "loads": 145757,
+              "stores": 145757,
+              "branches": 132373
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_clipMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "groups": {
+            "columns": 16867786,
+            "spans": 27275304,
+            "copy": 577148,
+            "automap": 0
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "pairs": {
+          "image_sha256": "a9dadcaf4682a6803c9d48e1226b9680461b94bec61e363ccdd16b531ac251b0",
+          "elf_sha256": "4653919bdafd05339b8a989adcecfd77575887f94fc0e5144d2153696077d24c",
+          "executable_bytes": 394800,
+          "text_sha256": "51d04a62bd99424b8c7fc9d880c4de0db746aa6eca27fd3cb2566d382ad2973e",
+          "addresses": {
+            "R_DrawColumnLow": "0x15d1c0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15e210",
+            "R_DrawSpanLow": "0x15db90",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c920",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15fcb0"
+          },
+          "bss_bytes": 445700,
+          "window": {
+            "steps": 82443548,
+            "calls": 1191548,
+            "loads": 23312953,
+            "stores": 9380622,
+            "imiss": 806259,
+            "dmiss_rd": 6603771
+          },
+          "steps_per_frame": 515272.175,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 725759,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 90015,
+              "insns": 16867786,
+              "loads": 5597181,
+              "stores": 2214694,
+              "branches": 1440087
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 90630,
+              "insns": 8644069,
+              "loads": 1993860,
+              "stores": 895368,
+              "branches": 1838784
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 18631235,
+              "loads": 4802104,
+              "stores": 2355737,
+              "branches": 562642
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 20611,
+              "insns": 577148,
+              "loads": 145757,
+              "stores": 145757,
+              "branches": 132373
+            },
+            "AM_drawWalls": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_clipMline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "AM_drawFline": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "groups": {
+            "columns": 16867786,
+            "spans": 27275304,
+            "copy": 577148,
+            "automap": 0
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "512": {
+      "frames_matched": 512,
+      "keys_sha256": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+      "hashes_sha256": "bb0ca5f1e24e78d80b404bd98e4fd47b9d6d563c70099442021a84a7ab584755",
+      "savings_vs_cross": {
+        "columns": 18796337,
+        "spans": 4237881,
+        "copy": 3018511,
+        "automap": 2539582
+      },
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c540",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15c7a0",
+            "R_DrawSpanLow": "0x15c660",
+            "doom_span": "0x15b710",
+            "doom_nl_memcpy": "0x15bd20",
+            "AM_drawWalls": "0x15c3c0",
+            "AM_clipMline": "0x15be60",
+            "AM_drawFline": "0x15c260",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 246902279,
+            "calls": 3154430,
+            "loads": 55354744,
+            "stores": 41839041,
+            "imiss": 1173431,
+            "dmiss_rd": 15246998
+          },
+          "steps_per_frame": 489885.47420634923,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 1043091,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "insns": 6501942,
+              "loads": 1857548,
+              "stores": 1238016,
+              "branches": 619270
+            },
+            "doom_column_c": {
+              "entries": 154752,
+              "insns": 63048081,
+              "loads": 15775334,
+              "stores": 14537318,
+              "branches": 3758555
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "insns": 6328804,
+              "loads": 2060778,
+              "stores": 1103624,
+              "branches": 917176
+            },
+            "R_DrawSpanLow": {
+              "entries": 108462,
+              "insns": 4338480,
+              "loads": 1193082,
+              "stores": 216924,
+              "branches": 433848
+            },
+            "doom_span": {
+              "entries": 108462,
+              "insns": 37234073,
+              "loads": 5667098,
+              "stores": 2925401,
+              "branches": 4539784
+            },
+            "doom_nl_memcpy": {
+              "entries": 56060,
+              "insns": 5137538,
+              "loads": 1400712,
+              "stores": 1400712,
+              "branches": 548337
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "insns": 4625740,
+              "loads": 2340916,
+              "stores": 695600,
+              "branches": 792096
+            },
+            "AM_drawMline": {
+              "entries": 17316,
+              "insns": 138528,
+              "loads": 0,
+              "stores": 0,
+              "branches": 17316
+            },
+            "AM_clipMline": {
+              "entries": 17316,
+              "insns": 1627704,
+              "loads": 588744,
+              "stores": 69264,
+              "branches": 363636
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "insns": 2035819,
+              "loads": 497133,
+              "stores": 136851,
+              "branches": 607897
+            }
+          },
+          "groups": {
+            "columns": 69550023,
+            "spans": 47901357,
+            "copy": 5137538,
+            "automap": 8427791
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "cross": {
+          "image_sha256": "5e14fd9e86bbcc45468c75a098f4fa6b941d8ca2422e88a88d5ef63d2df5b38a",
+          "elf_sha256": "c9a4c2099432f1a0584d4a2c2b3e9c18a20882266138fc3e02329084e97183f0",
+          "executable_bytes": 390640,
+          "text_sha256": "cee24f5354168e47e64600763b52434d861536c8915a4035b7da0570e9f6113c",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c7d0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15d240",
+            "R_DrawSpanLow": "0x15ce20",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c660",
+            "AM_clipMline": "0x15c0c0",
+            "AM_drawFline": "0x15c510",
+            "P_MobjThinker": "0x15ec70"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 174400210,
+            "calls": 2185627,
+            "loads": 48907688,
+            "stores": 28344838,
+            "imiss": 1049079,
+            "dmiss_rd": 12174772
+          },
+          "steps_per_frame": 346032.1626984127,
+          "frames_below_200k": 147,
+          "peak_frame_steps": 779107,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "insns": 55827308,
+              "loads": 16704370,
+              "stores": 14537318,
+              "branches": 3822212
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "insns": 8648948,
+              "loads": 2060778,
+              "stores": 1103624,
+              "branches": 1822880
+            },
+            "R_DrawSpanLow": {
+              "entries": 108462,
+              "insns": 28512838,
+              "loads": 6860180,
+              "stores": 3142325,
+              "branches": 1519107
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 56060,
+              "insns": 4487607,
+              "loads": 1208703,
+              "stores": 1208703,
+              "branches": 619334
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "insns": 2116696,
+              "loads": 703888,
+              "stores": 65712,
+              "branches": 949716
+            },
+            "AM_drawMline": {
+              "entries": 17316,
+              "insns": 138528,
+              "loads": 0,
+              "stores": 0,
+              "branches": 17316
+            },
+            "AM_clipMline": {
+              "entries": 17316,
+              "insns": 1696968,
+              "loads": 571428,
+              "stores": 69264,
+              "branches": 484848
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "insns": 1902548,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 491942
+            }
+          },
+          "groups": {
+            "columns": 55827308,
+            "spans": 37161786,
+            "copy": 4487607,
+            "automap": 5854740
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "compiler": {
+          "image_sha256": "475c1b0da3efbc33ea1ac39523f1d061c86ed94a131107c403fc64a472664da9",
+          "elf_sha256": "45c7a6e907a3251b49919a76c787010e4b2ae9f79eacd34cf899e4092b03abcf",
+          "executable_bytes": 392880,
+          "text_sha256": "d640c2f05c321a6b7e162a432e800c9a2e8ca3249af9b5c097b1bcb44528af2d",
+          "addresses": {
+            "R_DrawColumnLow": "0x15ca40",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15da90",
+            "R_DrawSpanLow": "0x15d410",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c8d0",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15f530"
+          },
+          "bss_bytes": 400560,
+          "window": {
+            "steps": 148347481,
+            "calls": 2185627,
+            "loads": 39792476,
+            "stores": 19963637,
+            "imiss": 1180315,
+            "dmiss_rd": 12092068
+          },
+          "steps_per_frame": 294340.2400793651,
+          "frames_below_200k": 278,
+          "peak_frame_steps": 722477,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "insns": 37030971,
+              "loads": 9152171,
+              "stores": 7268672,
+              "branches": 3865014
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "insns": 10532780,
+              "loads": 2386164,
+              "stores": 1103624,
+              "branches": 2256728
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 22391125,
+              "loads": 5775560,
+              "stores": 2833549,
+              "branches": 671324
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 56060,
+              "insns": 1469096,
+              "loads": 404924,
+              "stores": 404924,
+              "branches": 315115
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "insns": 2116696,
+              "loads": 703888,
+              "stores": 65712,
+              "branches": 949716
+            },
+            "AM_drawMline": {
+              "entries": 17316,
+              "insns": 138528,
+              "loads": 0,
+              "stores": 0,
+              "branches": 17316
+            },
+            "AM_clipMline": {
+              "entries": 17316,
+              "insns": 1696968,
+              "loads": 571428,
+              "stores": 69264,
+              "branches": 484848
+            },
+            "AM_drawFline": {
+              "entries": 17316,
+              "insns": 1902548,
+              "loads": 514449,
+              "stores": 136851,
+              "branches": 491942
+            }
+          },
+          "groups": {
+            "columns": 37030971,
+            "spans": 32923905,
+            "copy": 1469096,
+            "automap": 5854740
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "pairs": {
+          "image_sha256": "a9dadcaf4682a6803c9d48e1226b9680461b94bec61e363ccdd16b531ac251b0",
+          "elf_sha256": "4653919bdafd05339b8a989adcecfd77575887f94fc0e5144d2153696077d24c",
+          "executable_bytes": 394800,
+          "text_sha256": "51d04a62bd99424b8c7fc9d880c4de0db746aa6eca27fd3cb2566d382ad2973e",
+          "addresses": {
+            "R_DrawColumnLow": "0x15d1c0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15e210",
+            "R_DrawSpanLow": "0x15db90",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c920",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15fcb0"
+          },
+          "bss_bytes": 445700,
+          "window": {
+            "steps": 145807899,
+            "calls": 2165885,
+            "loads": 39051348,
+            "stores": 20021703,
+            "imiss": 1475806,
+            "dmiss_rd": 12059465
+          },
+          "steps_per_frame": 289301.3869047619,
+          "frames_below_200k": 278,
+          "peak_frame_steps": 722477,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 155014,
+              "insns": 37030971,
+              "loads": 9152171,
+              "stores": 7268672,
+              "branches": 3865014
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 108462,
+              "insns": 10532780,
+              "loads": 2386164,
+              "stores": 1103624,
+              "branches": 2256728
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 22391125,
+              "loads": 5775560,
+              "stores": 2833549,
+              "branches": 671324
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 56060,
+              "insns": 1469096,
+              "loads": 404924,
+              "stores": 404924,
+              "branches": 315115
+            },
+            "AM_drawWalls": {
+              "entries": 148,
+              "insns": 1464531,
+              "loads": 587684,
+              "stores": 132250,
+              "branches": 534092
+            },
+            "AM_drawMline": {
+              "entries": 7416,
+              "insns": 59328,
+              "loads": 0,
+              "stores": 0,
+              "branches": 7416
+            },
+            "AM_clipMline": {
+              "entries": 7416,
+              "insns": 726768,
+              "loads": 244728,
+              "stores": 29664,
+              "branches": 207648
+            },
+            "AM_drawFline": {
+              "entries": 7416,
+              "insns": 1064531,
+              "loads": 216225,
+              "stores": 167979,
+              "branches": 310709
+            }
+          },
+          "groups": {
+            "columns": 37030971,
+            "spans": 32923905,
+            "copy": 1469096,
+            "automap": 3315158
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "640": {
+      "frames_matched": 640,
+      "keys_sha256": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+      "hashes_sha256": "ee739140606e2a4216e35c2c53a85f22be32664c05b2057fc31d71dffacce4b8",
+      "savings_vs_cross": {
+        "columns": 15771901,
+        "spans": 6923889,
+        "copy": 3842176,
+        "automap": 4714926
+      },
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c540",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15c7a0",
+            "R_DrawSpanLow": "0x15c660",
+            "doom_span": "0x15b710",
+            "doom_nl_memcpy": "0x15bd20",
+            "AM_drawWalls": "0x15c3c0",
+            "AM_clipMline": "0x15be60",
+            "AM_drawFline": "0x15c260",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 341523457,
+            "calls": 4179700,
+            "loads": 74931462,
+            "stores": 55260638,
+            "imiss": 1456212,
+            "dmiss_rd": 21436342
+          },
+          "steps_per_frame": 540385.2167721519,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 1043091,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "insns": 8549871,
+              "loads": 2442622,
+              "stores": 1627952,
+              "branches": 814323
+            },
+            "doom_column_c": {
+              "entries": 203494,
+              "insns": 77743689,
+              "loads": 18546126,
+              "stores": 16918174,
+              "branches": 7443092
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "insns": 9966788,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 1490210
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "insns": 6948720,
+              "loads": 1910898,
+              "stores": 347436,
+              "branches": 694872
+            },
+            "doom_span": {
+              "entries": 173718,
+              "insns": 61858427,
+              "loads": 9419302,
+              "stores": 4766305,
+              "branches": 7486243
+            },
+            "doom_nl_memcpy": {
+              "entries": 69983,
+              "insns": 6703365,
+              "loads": 1845486,
+              "stores": 1845486,
+              "branches": 708412
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "insns": 6871126,
+              "loads": 3471619,
+              "stores": 1029300,
+              "branches": 1180774
+            },
+            "AM_drawMline": {
+              "entries": 27383,
+              "insns": 219064,
+              "loads": 0,
+              "stores": 0,
+              "branches": 27383
+            },
+            "AM_clipMline": {
+              "entries": 27383,
+              "insns": 2577780,
+              "loads": 931628,
+              "stores": 110020,
+              "branches": 576015
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "insns": 3325235,
+              "loads": 815404,
+              "stores": 226163,
+              "branches": 991207
+            }
+          },
+          "groups": {
+            "columns": 86293560,
+            "spans": 78773935,
+            "copy": 6703365,
+            "automap": 12993205
+          },
+          "elapsed_ns": [
+            9321482292,
+            9340851875,
+            9423001167,
+            9372036333,
+            9327949792,
+            9296789541
+          ],
+          "host_fps": [
+            67.80037554138819,
+            67.6597818333352,
+            67.0699269584416,
+            67.43465107733914,
+            67.75336639805104,
+            67.98045682467063
+          ],
+          "median_host_fps": 67.70657411569312
+        },
+        "cross": {
+          "image_sha256": "5e14fd9e86bbcc45468c75a098f4fa6b941d8ca2422e88a88d5ef63d2df5b38a",
+          "elf_sha256": "c9a4c2099432f1a0584d4a2c2b3e9c18a20882266138fc3e02329084e97183f0",
+          "executable_bytes": 390640,
+          "text_sha256": "cee24f5354168e47e64600763b52434d861536c8915a4035b7da0570e9f6113c",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c7d0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15d240",
+            "R_DrawSpanLow": "0x15ce20",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c660",
+            "AM_clipMline": "0x15c0c0",
+            "AM_drawFline": "0x15c510",
+            "P_MobjThinker": "0x15ec70"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 239314764,
+            "calls": 2826931,
+            "loads": 66208714,
+            "stores": 36602890,
+            "imiss": 1267516,
+            "dmiss_rd": 17074298
+          },
+          "steps_per_frame": 378662.60126582277,
+          "frames_below_200k": 218,
+          "peak_frame_steps": 779107,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "insns": 69562311,
+              "loads": 19767784,
+              "stores": 16918174,
+              "branches": 7750918
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "insns": 13265404,
+              "loads": 3300642,
+              "stores": 1682752,
+              "branches": 2771098
+            },
+            "R_DrawSpanLow": {
+              "entries": 173718,
+              "insns": 47088842,
+              "loads": 11330200,
+              "stores": 5113741,
+              "branches": 2449118
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 69983,
+              "insns": 5781353,
+              "loads": 1556003,
+              "stores": 1556003,
+              "branches": 795958
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "insns": 3169640,
+              "loads": 1059820,
+              "stores": 104276,
+              "branches": 1412249
+            },
+            "AM_drawMline": {
+              "entries": 27383,
+              "insns": 219064,
+              "loads": 0,
+              "stores": 0,
+              "branches": 27383
+            },
+            "AM_clipMline": {
+              "entries": 27383,
+              "insns": 2686702,
+              "loads": 904123,
+              "stores": 109776,
+              "branches": 767944
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "insns": 3103445,
+              "loads": 842787,
+              "stores": 226163,
+              "branches": 796800
+            }
+          },
+          "groups": {
+            "columns": 69562311,
+            "spans": 60354246,
+            "copy": 5781353,
+            "automap": 9178851
+          },
+          "elapsed_ns": [
+            7226295000,
+            7250172542,
+            7240448458,
+            7239466917,
+            7236414041,
+            7201871792
+          ],
+          "host_fps": [
+            87.458372513162,
+            87.17033923521761,
+            87.28741094782613,
+            87.2992455447117,
+            87.33607508072657,
+            87.75496402227539
+          ],
+          "median_host_fps": 87.31766031271914
+        },
+        "compiler": {
+          "image_sha256": "475c1b0da3efbc33ea1ac39523f1d061c86ed94a131107c403fc64a472664da9",
+          "elf_sha256": "45c7a6e907a3251b49919a76c787010e4b2ae9f79eacd34cf899e4092b03abcf",
+          "executable_bytes": 392880,
+          "text_sha256": "d640c2f05c321a6b7e162a432e800c9a2e8ca3249af9b5c097b1bcb44528af2d",
+          "addresses": {
+            "R_DrawColumnLow": "0x15ca40",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15da90",
+            "R_DrawSpanLow": "0x15d410",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c8d0",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15f530"
+          },
+          "bss_bytes": 400560,
+          "window": {
+            "steps": 212776798,
+            "calls": 2826931,
+            "loads": 61690175,
+            "stores": 26717031,
+            "imiss": 1456344,
+            "dmiss_rd": 17216033
+          },
+          "steps_per_frame": 336672.14873417723,
+          "frames_below_200k": 218,
+          "peak_frame_steps": 722477,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "insns": 53790410,
+              "loads": 17488212,
+              "stores": 8459346,
+              "branches": 3982855
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "insns": 16346290,
+              "loads": 3821796,
+              "stores": 1682752,
+              "branches": 3465970
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 37084067,
+              "loads": 9593020,
+              "stores": 4709651,
+              "branches": 1082640
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 69983,
+              "insns": 1939177,
+              "loads": 533062,
+              "stores": 533062,
+              "branches": 407037
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "insns": 3169640,
+              "loads": 1059820,
+              "stores": 104276,
+              "branches": 1412249
+            },
+            "AM_drawMline": {
+              "entries": 27383,
+              "insns": 219064,
+              "loads": 0,
+              "stores": 0,
+              "branches": 27383
+            },
+            "AM_clipMline": {
+              "entries": 27383,
+              "insns": 2686702,
+              "loads": 904123,
+              "stores": 109776,
+              "branches": 767944
+            },
+            "AM_drawFline": {
+              "entries": 27383,
+              "insns": 3103445,
+              "loads": 842787,
+              "stores": 226163,
+              "branches": 796800
+            }
+          },
+          "groups": {
+            "columns": 53790410,
+            "spans": 53430357,
+            "copy": 1939177,
+            "automap": 9178851
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "pairs": {
+          "image_sha256": "a9dadcaf4682a6803c9d48e1226b9680461b94bec61e363ccdd16b531ac251b0",
+          "elf_sha256": "4653919bdafd05339b8a989adcecfd77575887f94fc0e5144d2153696077d24c",
+          "executable_bytes": 394800,
+          "text_sha256": "51d04a62bd99424b8c7fc9d880c4de0db746aa6eca27fd3cb2566d382ad2973e",
+          "addresses": {
+            "R_DrawColumnLow": "0x15d1c0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15e210",
+            "R_DrawSpanLow": "0x15db90",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c920",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15fcb0"
+          },
+          "bss_bytes": 445700,
+          "window": {
+            "steps": 208061872,
+            "calls": 2791187,
+            "loads": 60328925,
+            "stores": 26747364,
+            "imiss": 1819068,
+            "dmiss_rd": 17052422
+          },
+          "steps_per_frame": 329211.82278481015,
+          "frames_below_200k": 218,
+          "peak_frame_steps": 722477,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 203841,
+              "insns": 53790410,
+              "loads": 17488212,
+              "stores": 8459346,
+              "branches": 3982855
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 173718,
+              "insns": 16346290,
+              "loads": 3821796,
+              "stores": 1682752,
+              "branches": 3465970
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 37084067,
+              "loads": 9593020,
+              "stores": 4709651,
+              "branches": 1082640
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 69983,
+              "insns": 1939177,
+              "loads": 533062,
+              "stores": 533062,
+              "branches": 407037
+            },
+            "AM_drawWalls": {
+              "entries": 219,
+              "insns": 2086686,
+              "loads": 853429,
+              "stores": 215902,
+              "branches": 741424
+            },
+            "AM_drawMline": {
+              "entries": 9477,
+              "insns": 75816,
+              "loads": 0,
+              "stores": 0,
+              "branches": 9477
+            },
+            "AM_clipMline": {
+              "entries": 9477,
+              "insns": 929808,
+              "loads": 312901,
+              "stores": 37990,
+              "branches": 265766
+            },
+            "AM_drawFline": {
+              "entries": 9477,
+              "insns": 1371615,
+              "loads": 279150,
+              "stores": 216656,
+              "branches": 400152
+            }
+          },
+          "groups": {
+            "columns": 53790410,
+            "spans": 53430357,
+            "copy": 1939177,
+            "automap": 4463925
+          },
+          "elapsed_ns": [
+            6644014125,
+            6656429084,
+            6674543834,
+            6695896125,
+            6698167208,
+            6618071792
+          ],
+          "host_fps": [
+            95.12321739683237,
+            94.94580232502331,
+            94.68811887646973,
+            94.38617149993497,
+            94.35416889043418,
+            95.49609310131218
+          ],
+          "median_host_fps": 94.81696060074651
+        }
+      },
+      "coverage": {
+        "counter_visits": {
+          "LR_DrawSpanLow_b5_packed": 173718,
+          "LR_DrawColumnLow_b5_pair_post": 82724,
+          "LR_DrawColumnLow_b5_pair_run": 144798,
+          "LR_DrawColumnLow_b5_pair_old": 16
+        },
+        "view": {
+          "frames": 413,
+          "gcc30": 288085668,
+          "cross": 215734828,
+          "compiler": 190486616,
+          "pairs": 190486616
+        },
+        "hit": {
+          "frames": 151,
+          "gcc30": 36649116,
+          "cross": 16097519,
+          "compiler": 15207920,
+          "pairs": 9881732
+        },
+        "miss": {
+          "frames": 68,
+          "gcc30": 16788673,
+          "cross": 7482417,
+          "compiler": 7082262,
+          "pairs": 7693524
+        },
+        "bypass": {
+          "frames": 0,
+          "gcc30": 0,
+          "cross": 0,
+          "compiler": 0,
+          "pairs": 0
+        },
+        "automap": {
+          "frames": 219,
+          "gcc30": 53437789,
+          "cross": 23579936,
+          "compiler": 22290182,
+          "pairs": 17575256
+        }
+      }
+    },
+    "2000": {
+      "frames_matched": 2000,
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "savings_vs_cross": {
+        "columns": 35097009,
+        "spans": 9765710,
+        "copy": 11976678,
+        "automap": 35812086
+      },
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c540",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15c7a0",
+            "R_DrawSpanLow": "0x15c660",
+            "doom_span": "0x15b710",
+            "doom_nl_memcpy": "0x15bd20",
+            "AM_drawWalls": "0x15c3c0",
+            "AM_clipMline": "0x15be60",
+            "AM_drawFline": "0x15c260",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 775735985,
+            "calls": 8570768,
+            "loads": 166137552,
+            "stores": 161956737,
+            "imiss": 3269004,
+            "dmiss_rd": 54188840
+          },
+          "steps_per_frame": 389425.6952811245,
+          "frames_below_200k": 0,
+          "peak_frame_steps": 1102123,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "insns": 13193190,
+              "loads": 3769404,
+              "stores": 2512752,
+              "branches": 1256514
+            },
+            "doom_column_c": {
+              "entries": 314094,
+              "insns": 138782390,
+              "loads": 34038988,
+              "stores": 31526236,
+              "branches": 9953016
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "insns": 15132826,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 2239228
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "insns": 10491000,
+              "loads": 2885025,
+              "stores": 524550,
+              "branches": 1049100
+            },
+            "doom_span": {
+              "entries": 262275,
+              "insns": 84928149,
+              "loads": 13025278,
+              "stores": 7950016,
+              "branches": 10904670
+            },
+            "doom_nl_memcpy": {
+              "entries": 214104,
+              "insns": 20204039,
+              "loads": 5542942,
+              "stores": 5542942,
+              "branches": 2142483
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "insns": 39047590,
+              "loads": 19708640,
+              "stores": 5837400,
+              "branches": 6728472
+            },
+            "AM_drawMline": {
+              "entries": 158236,
+              "insns": 1265888,
+              "loads": 0,
+              "stores": 0,
+              "branches": 158236
+            },
+            "AM_clipMline": {
+              "entries": 158236,
+              "insns": 14874184,
+              "loads": 5380024,
+              "stores": 632944,
+              "branches": 3322956
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "insns": 17797900,
+              "loads": 4325351,
+              "stores": 1178057,
+              "branches": 5345534
+            }
+          },
+          "groups": {
+            "columns": 151975580,
+            "spans": 110551975,
+            "copy": 20204039,
+            "automap": 72985562
+          },
+          "elapsed_ns": [
+            20026137750,
+            20022030875,
+            19813971083,
+            20064932333,
+            20088672000,
+            19990437416
+          ],
+          "host_fps": [
+            99.47000389528431,
+            99.49040696402382,
+            100.5351219932433,
+            99.27768342003509,
+            99.16036261630435,
+            99.64764444852206
+          ],
+          "median_host_fps": 99.48020542965406
+        },
+        "cross": {
+          "image_sha256": "5e14fd9e86bbcc45468c75a098f4fa6b941d8ca2422e88a88d5ef63d2df5b38a",
+          "elf_sha256": "c9a4c2099432f1a0584d4a2c2b3e9c18a20882266138fc3e02329084e97183f0",
+          "executable_bytes": 390640,
+          "text_sha256": "cee24f5354168e47e64600763b52434d861536c8915a4035b7da0570e9f6113c",
+          "addresses": {
+            "R_DrawColumnLow": "0x15c7d0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15d240",
+            "R_DrawSpanLow": "0x15ce20",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c660",
+            "AM_clipMline": "0x15c0c0",
+            "AM_drawFline": "0x15c510",
+            "P_MobjThinker": "0x15ec70"
+          },
+          "bss_bytes": 384160,
+          "window": {
+            "steps": 488502374,
+            "calls": 5952644,
+            "loads": 136907945,
+            "stores": 77820163,
+            "imiss": 2938204,
+            "dmiss_rd": 37890015
+          },
+          "steps_per_frame": 245232.1154618474,
+          "frames_below_200k": 1241,
+          "peak_frame_steps": 838772,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "insns": 122190744,
+              "loads": 35923828,
+              "stores": 31526236,
+              "branches": 10000634
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "insns": 20453059,
+              "loads": 4983225,
+              "stores": 2583188,
+              "branches": 4258304
+            },
+            "R_DrawSpanLow": {
+              "entries": 262275,
+              "insns": 66089116,
+              "loads": 15910303,
+              "stores": 8474566,
+              "branches": 3624329
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 214104,
+              "insns": 17641054,
+              "loads": 4763179,
+              "stores": 4763179,
+              "branches": 2419268
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "insns": 18066630,
+              "loads": 6051678,
+              "stores": 603136,
+              "branches": 8038280
+            },
+            "AM_drawMline": {
+              "entries": 158236,
+              "insns": 1265888,
+              "loads": 0,
+              "stores": 0,
+              "branches": 158236
+            },
+            "AM_clipMline": {
+              "entries": 158236,
+              "insns": 15507128,
+              "loads": 5221788,
+              "stores": 632944,
+              "branches": 4430608
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "insns": 16636545,
+              "loads": 4483587,
+              "stores": 1178057,
+              "branches": 4342415
+            }
+          },
+          "groups": {
+            "columns": 122190744,
+            "spans": 86542175,
+            "copy": 17641054,
+            "automap": 51476191
+          },
+          "elapsed_ns": [
+            14039851875,
+            14033459334,
+            13991183292,
+            14025758750,
+            14025930000,
+            13960386917
+          ],
+          "host_fps": [
+            141.88183876405748,
+            141.9464689774545,
+            142.37537729485703,
+            142.02440206666182,
+            142.02266801559682,
+            142.68945494442417
+          ],
+          "median_host_fps": 142.02353504112932
+        },
+        "compiler": {
+          "image_sha256": "475c1b0da3efbc33ea1ac39523f1d061c86ed94a131107c403fc64a472664da9",
+          "elf_sha256": "45c7a6e907a3251b49919a76c787010e4b2ae9f79eacd34cf899e4092b03abcf",
+          "executable_bytes": 392880,
+          "text_sha256": "d640c2f05c321a6b7e162a432e800c9a2e8ca3249af9b5c097b1bcb44528af2d",
+          "addresses": {
+            "R_DrawColumnLow": "0x15ca40",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15da90",
+            "R_DrawSpanLow": "0x15d410",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c8d0",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15f530"
+          },
+          "bss_bytes": 400560,
+          "window": {
+            "steps": 431662977,
+            "calls": 5952644,
+            "loads": 121294004,
+            "stores": 56927064,
+            "imiss": 3285708,
+            "dmiss_rd": 37899419
+          },
+          "steps_per_frame": 216698.281626506,
+          "frames_below_200k": 1365,
+          "peak_frame_steps": 755632,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "insns": 87093735,
+              "loads": 25314170,
+              "stores": 15763422,
+              "branches": 7262191
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "insns": 25072543,
+              "loads": 5770050,
+              "stores": 2583188,
+              "branches": 5307404
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 51703922,
+              "loads": 13287553,
+              "stores": 6512639,
+              "branches": 1601358
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 214104,
+              "insns": 5664376,
+              "loads": 1594821,
+              "stores": 1594821,
+              "branches": 1180699
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "insns": 18066630,
+              "loads": 6051678,
+              "stores": 603136,
+              "branches": 8038280
+            },
+            "AM_drawMline": {
+              "entries": 158236,
+              "insns": 1265888,
+              "loads": 0,
+              "stores": 0,
+              "branches": 158236
+            },
+            "AM_clipMline": {
+              "entries": 158236,
+              "insns": 15507128,
+              "loads": 5221788,
+              "stores": 632944,
+              "branches": 4430608
+            },
+            "AM_drawFline": {
+              "entries": 158236,
+              "insns": 16636545,
+              "loads": 4483587,
+              "stores": 1178057,
+              "branches": 4342415
+            }
+          },
+          "groups": {
+            "columns": 87093735,
+            "spans": 76776465,
+            "copy": 5664376,
+            "automap": 51476191
+          },
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "pairs": {
+          "image_sha256": "a9dadcaf4682a6803c9d48e1226b9680461b94bec61e363ccdd16b531ac251b0",
+          "elf_sha256": "4653919bdafd05339b8a989adcecfd77575887f94fc0e5144d2153696077d24c",
+          "executable_bytes": 394800,
+          "text_sha256": "51d04a62bd99424b8c7fc9d880c4de0db746aa6eca27fd3cb2566d382ad2973e",
+          "addresses": {
+            "R_DrawColumnLow": "0x15d1c0",
+            "doom_column_c": "0x15b170",
+            "R_MapPlane": "0x15e210",
+            "R_DrawSpanLow": "0x15db90",
+            "doom_span": "0x15b700",
+            "doom_nl_memcpy": "0x15bf00",
+            "AM_drawWalls": "0x15c920",
+            "AM_clipMline": "0x15c330",
+            "AM_drawFline": "0x15c780",
+            "P_MobjThinker": "0x15fcb0"
+          },
+          "bss_bytes": 445700,
+          "window": {
+            "steps": 395850891,
+            "calls": 5696812,
+            "loads": 111018391,
+            "stores": 56326772,
+            "imiss": 4081056,
+            "dmiss_rd": 37923058
+          },
+          "steps_per_frame": 198720.3268072289,
+          "frames_below_200k": 1365,
+          "peak_frame_steps": 755632,
+          "functions": {
+            "R_DrawColumnLow": {
+              "entries": 314232,
+              "insns": 87093735,
+              "loads": 25314170,
+              "stores": 15763422,
+              "branches": 7262191
+            },
+            "doom_column_c": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "R_MapPlane": {
+              "entries": 262275,
+              "insns": 25072543,
+              "loads": 5770050,
+              "stores": 2583188,
+              "branches": 5307404
+            },
+            "R_DrawSpanLow": {
+              "entries": 0,
+              "insns": 51703922,
+              "loads": 13287553,
+              "stores": 6512639,
+              "branches": 1601358
+            },
+            "doom_span": {
+              "entries": 0,
+              "insns": 0,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            },
+            "doom_nl_memcpy": {
+              "entries": 214104,
+              "insns": 5664376,
+              "loads": 1594821,
+              "stores": 1594821,
+              "branches": 1180699
+            },
+            "AM_drawWalls": {
+              "entries": 1242,
+              "insns": 8819626,
+              "loads": 3733599,
+              "stores": 1156158,
+              "branches": 2968669
+            },
+            "AM_drawMline": {
+              "entries": 30236,
+              "insns": 241888,
+              "loads": 0,
+              "stores": 0,
+              "branches": 30236
+            },
+            "AM_clipMline": {
+              "entries": 30236,
+              "insns": 2963128,
+              "loads": 997788,
+              "stores": 120944,
+              "branches": 846608
+            },
+            "AM_drawFline": {
+              "entries": 30236,
+              "insns": 3639463,
+              "loads": 750053,
+              "stores": 536743,
+              "branches": 1081293
+            }
+          },
+          "groups": {
+            "columns": 87093735,
+            "spans": 76776465,
+            "copy": 5664376,
+            "automap": 15664105
+          },
+          "elapsed_ns": [
+            12004694708,
+            12118419375,
+            12038998500,
+            12097894625,
+            12052312000,
+            12012185625
+          ],
+          "host_fps": [
+            165.93508193694583,
+            164.37787291876091,
+            165.46226831077354,
+            164.65674910769857,
+            165.27949160293892,
+            165.83160318919897
+          ],
+          "median_host_fps": 165.37087995685624
+        }
+      },
+      "coverage": {
+        "counter_visits": {
+          "LR_DrawSpanLow_b5_packed": 262275,
+          "LR_DrawColumnLow_b5_pair_post": 111155,
+          "LR_DrawColumnLow_b5_pair_run": 670574,
+          "LR_DrawColumnLow_b5_pair_old": 24
+        },
+        "view": {
+          "frames": 750,
+          "gcc30": 484656002,
+          "cross": 365855373,
+          "compiler": 316329472,
+          "pairs": 316329472
+        },
+        "hit": {
+          "frames": 1074,
+          "gcc30": 250855683,
+          "cross": 105455413,
+          "compiler": 99128971,
+          "pairs": 62014232
+        },
+        "miss": {
+          "frames": 168,
+          "gcc30": 40224300,
+          "cross": 17191588,
+          "compiler": 16204534,
+          "pairs": 17507187
+        },
+        "bypass": {
+          "frames": 0,
+          "gcc30": 0,
+          "cross": 0,
+          "compiler": 0,
+          "pairs": 0
+        },
+        "automap": {
+          "frames": 1242,
+          "gcc30": 291079983,
+          "cross": 122647001,
+          "compiler": 115333505,
+          "pairs": 79521419
+        }
+      }
+    }
+  }
+}

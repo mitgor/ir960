@@ -21,6 +21,8 @@ The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475c
 
 ## Doom on the i960 emulator
 
+Run `./run.sh --pairs` for the [paired-pixel renderer and automap benchmark](results/pairs.md). The combined build averages **198,720** i960 instructions per frame on the 2,000-frame route and **329,212** on the 640-frame route. The [measurements](results/pairs.json) isolate the compiler changes from the optional engine cache and include six emulator FPS trials per route for the combined build, prior IR960 and optimized GCC.
+
 Run `./run.sh --cross` for the [next six optimizations and emulator FPS](results/cross.md). The [six trials per build and route](results/cross.json) compare the new build, the previous IR960 build and optimized GCC for the same 30 substitutions. The measurement combines each inlined function with its callers. These passes require the reviewed v20 compiler output.
 
 Run `./run.sh --six` for the [six hot functions and emulator FPS](results/six.md). The [recorded trials](results/six.json) compare the same 30 substitutions using the previous IR960 build, the new passes, GCC for just these six and optimized GCC for all 30. The changes are opt-in and tied to reviewed compiler output for the offline v20 engine.

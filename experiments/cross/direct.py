@@ -13,17 +13,28 @@ from experiments.three.direct import lines, planes, put, signed, spans
 from experiments.tune.direct import walls
 
 
-def copies(p, trace):
+def copies(p, trace, extra=()):
     src, dst = BASE + 512, BASE + 2048
     data = bytes(i % 251 for i in range(512))
     p.mem[src : src + 512] = data
     accesses = []
     if trace:
         p.cpu.trace_memory = lambda op, addr: accesses.append((op, addr))
-    widths = {0x80: 1, 0x82: 1, 0x90: 4, 0x92: 4, 0x98: 8, 0x9A: 8, 0xB0: 16, 0xB2: 16}
+    widths = {
+        0x80: 1,
+        0x82: 1,
+        0x88: 2,
+        0x8A: 2,
+        0x90: 4,
+        0x92: 4,
+        0x98: 8,
+        0x9A: 8,
+        0xB0: 16,
+        0xB2: 16,
+    }
     cases = 0
     for a, b, n in itertools.product(
-        range(16), range(16), [*range(34), 63, 64, 65, 127, 128, 129]
+        range(16), range(16), [*range(34), *extra, 63, 64, 65, 127, 128, 129]
     ):
         p.mem[dst - 16 : dst + 176] = b"\xa5" * 192
         assert p.result("doom_nl_memcpy", dst + a, src + b, n) == dst + a
@@ -180,7 +191,7 @@ def automap(p):
     return cases
 
 
-def verify(elf, trace):
+def verify(elf, trace, extra=()):
     result = check(elf)
     for name, test in (
         ("AM_clipMline", lines),
@@ -195,7 +206,7 @@ def verify(elf, trace):
         ("V_DrawPatch", patches),
     ):
         result[name] = test(Probe(elf))
-    result["doom_nl_memcpy"] = copies(Probe(elf), trace)
+    result["doom_nl_memcpy"] = copies(Probe(elf), trace, extra)
     return result
 
 
