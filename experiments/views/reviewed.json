@@ -1,0 +1,12 @@
+{
+  "R_MakeSpans.ir.s": "ff9be59a48ea8e5a8d70502a7c750bd0a7a905b07a408333c6a9c7fdc1360d5a",
+  "R_DrawMaskedColumn.ir.s": "364a21664a671cd78d2e3f9ceb277909c711c754ccd2979ea6873d0347fe18ee",
+  "cross/R_RenderSegLoop.cross.s": "6be4b2f97656a7b61df4514b62afbe35380855adfffb4cc8648ef875461e29d7",
+  "pairs/R_DrawColumnLow.pair.s": "ffbd3982563d3d1481bc1713550fd58631a3ecb2e9640191288ce2bc3bdedb08",
+  "next/W_CacheLumpNum.ir.s": "3cd267897eba97d35ad130777c4b2279f9c1a0e3ca52eef5e595d22b04d9945f",
+  "next/R_PointToAngle.four.s": "a1d8c7d23094a6572cda2e59074d8d036d6543faf2761521baeae09d34ee667a",
+  "next/R_GetColumn.ir.s": "20f697b7cd24fba1dfad4bd3d38e552689934d2c0e365d7e35136faab1dff432",
+  "next/SlopeDiv.ir.s": "742ed0e3df02954af71aa296fad936383247e149280931457a458dc113004b41",
+  "next/Z_ChangeTag2.ir.s": "40c94f2a16f743b6bd9084c5886dc023863a351c53c4c5cbc9f13ebfb7583472",
+  "pairs/pairs.o": "a9dadcaf4682a6803c9d48e1226b9680461b94bec61e363ccdd16b531ac251b0"
+}

@@ -24,7 +24,7 @@ docker run --rm --pull never --network none --platform linux/amd64 "${mounts[@]}
     'bash /port/experiments/engine/objects.sh; bash /port/experiments/engine/link.sh'
 PYTHONPATH=. pypy3 experiments/engine/check.py "$out"
 case ${3:-} in
-    --top10|--tune|--three|--next|--four|--six|--cross|--pairs)
+    --top10|--tune|--three|--next|--four|--six|--cross|--pairs|--views)
         exec bash experiments/ten/study.sh "$out" "$3"
         ;;
 esac

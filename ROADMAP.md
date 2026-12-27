@@ -45,6 +45,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 - [x] [Optimize six hot functions in the 30-function engine](results/six.md). Specialize column addressing, span loops, wall state, fixed multiply, memory fills and screen copies. Validate exact accesses and compare both the previous IR960 build and optimized GCC controls.
 - [x] [Optimize memory copies, columns, fixed multiplication, spans, automap walls and patch drawing](results/cross.md). Account for inlined work across callers and callees. Rebuild both controls and measure each order of the three emulator builds.
 - [x] [Test paired pixels, texture reuse, post bounds, spans, short copies and cached automap walls](results/pairs.md). Beat 200,000 instructions per frame on the long replay. Separate the compiler-only profile and compare 3D views with automap frames.
+- [x] [Optimize the 3D renderer](results/views.md). Measure renderer and complete-frame instructions and FPS separately. Both routes average below 400,000 instructions in the renderer.
+- [ ] Bring complete 3D frames on the 640-frame route below 400,000 instructions on average. Profile per-pixel texture lookups and repeated plane calculations.
 - [ ] Reduce the instruction-cache cost of the new loops. Test the compiler-only path against the same 200,000 target, including a separate route dominated by 3D views.
 - [ ] Generalize the reviewed passes for other compiler schedules. Prove alignment, aliasing and register liveness before applying them to new inputs. Check the effect of wide memory operations and extra branches on hardware.
 - [ ] Review the remaining angle argument moves and the data read misses of the 30-function image before selecting functions for card tests.
