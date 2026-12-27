@@ -10,7 +10,7 @@ from pathlib import Path
 from bench import DST, LIGHT, MASK, SRC, Image, blank, light, source
 
 out = Path(sys.argv[1])
-images = [Image(tool, out) for tool in ("gcc", "ir")]
+images = [Image(tool, out) for tool in (sys.argv[2:] or ("gcc", "ir"))]
 tests = Counter()
 steps = {im.tool: Counter() for im in images}
 rng = random.Random(960)

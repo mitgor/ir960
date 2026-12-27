@@ -6,12 +6,8 @@ import struct
 import sys
 from pathlib import Path
 
-out = Path(sys.argv[1])
-prev = json.loads(Path("results/three.json").read_text())["doom"]["2000"]["runs"]
-for v in ("final", "gcc20"):
-    data = bytearray((out / (v + ".o")).read_bytes())
-    assert hashlib.sha256(data).hexdigest() == prev[v]["image_sha256"]
 
+def redirect(data):
     def section(i):
         (start,) = struct.unpack_from("<I", data, 32)
         return struct.unpack_from("<10I", data, start + 40 * i)
@@ -38,4 +34,13 @@ for v in ("final", "gcc20"):
     assert struct.unpack_from("<II", data, addr - 4) == (0x8CA03000, value)
     struct.pack_into("<I", data, addr, 0)
     struct.pack_into("<I", data, at + 4, (target << 8) | 2)
-    (out / (v + ".named")).write_bytes(data)
+    return data
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    prev = json.loads(Path("results/three.json").read_text())["doom"]["2000"]["runs"]
+    for v in ("final", "gcc20"):
+        data = bytearray((out / (v + ".o")).read_bytes())
+        assert hashlib.sha256(data).hexdigest() == prev[v]["image_sha256"]
+        (out / (v + ".named")).write_bytes(redirect(data))

@@ -6,15 +6,10 @@ import struct
 import sys
 from pathlib import Path
 
-from prepare import names
+from experiments.ten.prepare import names
 
-out = Path(sys.argv[1])
-prev = json.loads(Path("results/engine.json").read_text())["doom"]["2000"]["runs"]
-(out / "targets").write_text("\n".join(names) + "\n")
-for v in ("full", "hot"):
-    data = bytearray((out / (v + ".o")).read_bytes())
-    assert hashlib.sha256(data).hexdigest() == prev[v]["image_sha256"]
 
+def redirect(data):
     def section(index):
         start = struct.unpack_from("<I", data, 32)[0]
         return struct.unpack_from("<10I", data, start + index * 40)
@@ -49,4 +44,14 @@ for v in ("full", "hot"):
             struct.pack_into("<I", data, at + 4, (target << 8) | 2)
             sites.append(offset)
     assert sorted(sites) == sorted(targets)
-    (out / (v + ".named")).write_bytes(data)
+    return data
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    prev = json.loads(Path("results/engine.json").read_text())["doom"]["2000"]["runs"]
+    (out / "targets").write_text("\n".join(names) + "\n")
+    for v in ("full", "hot"):
+        data = bytearray((out / (v + ".o")).read_bytes())
+        assert hashlib.sha256(data).hexdigest() == prev[v]["image_sha256"]
+        (out / (v + ".named")).write_bytes(redirect(data))

@@ -21,7 +21,9 @@ The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475c
 
 ## Doom on the i960 emulator
 
-Run `./run.sh --four` for the [latest renderer optimizations and emulator FPS](results/four.md). All ten functions in the second batch now execute fewer instructions than optimized GCC on both timed routes. The [measurements](results/four.json) isolate the four tuned functions and compare all thirty substitutions with GCC.
+Run `./run.sh --six` for the [six hot functions and emulator FPS](results/six.md). The [recorded trials](results/six.json) compare the same 30 substitutions using the previous IR960 build, the new passes, GCC for just these six and optimized GCC for all 30. The changes are opt-in and tied to reviewed compiler output for the offline v20 engine.
+
+Run `./run.sh --four` for the [four renderer optimizations and emulator FPS](results/four.md). All ten functions in the second batch now execute fewer instructions than optimized GCC on both timed routes. The [measurements](results/four.json) isolate the four tuned functions and compare all thirty substitutions with GCC.
 
 Run `./run.sh --next` to [profile and compile the second batch of ten](results/next.md). This comparison covers 28 engine functions and two newlib routines. It measures the incremental effect of the newest ten and the cumulative comparison with optimized GCC. The [full ranking and samples](results/next.json) include the 168- and 2,000-frame profile and timing trials on two routes.
 

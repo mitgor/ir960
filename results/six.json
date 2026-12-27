@@ -1,0 +1,1650 @@
+{
+  "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27 -O2 -S --emit-ir",
+  "gcc": "3.3.6 patched3 -mrp -mold-align -O2 -funroll-loops -fno-strict-aliasing -ffreestanding -fno-builtin -fcommon -std=gnu99",
+  "profiler_sha256": {
+    "doomrun.py": "3ee20acc6be213dd500931bd5c5993d6aec3f038da430bc0f0844949113a0491",
+    "i960fast.py": "1d3208354dd8f6d77018e7d78885af412febcc6eb4662fec923345c03ba1c17f"
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "warm": 8,
+  "prior_sha256": "2d6db1d8fe206d949993e58d0280a9b5924bb92315dccc21a2083fca5d521fe0",
+  "i960": "86bc7e6f72d7a6342aad7630010fc2797691c8e9",
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "pypy": "Python 3.12.15 (332f95ac5277, Dec 03 2026, 17:40:56)\n[PyPy 8.1.1 with GCC Apple LLVM 21.0.0 (clang-2100.4.1.1)]",
+  "source_sha256": {
+    "bench.py": "351006516facd8d9761b0bc1c76ee6e681fb3cd982c32441c1a796337f3553f1",
+    "experiments/engine/check.py": "bc7cb1c9016a960825f14f1bbba34c984131171ddb5af314a378f34983fc15d8",
+    "experiments/engine/frontend.sh": "db3a8e6a91c889d4ab13c97e80c29a3ca0eab593de9a4e89830e7f0cafa75d11",
+    "experiments/engine/link.sh": "da6b01d6365d788596b3ab86983b9cd2befc3db3f0edef315916e3d4cdecd286",
+    "experiments/engine/lower.sh": "2606e73f996647f77a4ce8adf6f8566eadcb85f14f03a40cfae2f68e5e87b647",
+    "experiments/engine/objects.sh": "2c22c3e22f4b836df74ccc67cf8bce3709020e8666364af900806dbf4e6e8ccf",
+    "experiments/engine/profile.py": "f3f7ea713707a56a92fc206b4be2b98517f1351b37103d40722b12b2b4d3c1e7",
+    "experiments/engine/record.py": "c2e90a11b1dcd14df2e4f642d6beba7fc01f83e1110e9496c505c0a9ba0e8651",
+    "experiments/engine/redirect.py": "f0aa7823e964b1ce78a51d4fab84f65158354ece49b5aa573adedb8adab11be8",
+    "experiments/engine/replay.sh": "72cece7d061c2b69d5d6881d5b7544f3fa00d7bbc0ac0f78acdd9eb025d236c3",
+    "experiments/engine/report.py": "45fac27fe2af115a439780bb4fed390c98a601909b9821f742cc6831cd45bab8",
+    "experiments/engine/study.sh": "4069d40900932a648b02d6a983370f5959fe6eedb25d0eff6abed138d5823ad7",
+    "experiments/engine/units.py": "06b1cb18642a365317d68a1515ebb845bc0e08ee4c3790c7f4b7cd4e17686d8a",
+    "experiments/four/direct.py": "5229b873839788801d41f955aaa6703cec79dfb2b9856a94bea3c9648bebf853",
+    "experiments/four/link.sh": "968e83aaf6d12412a93b95d7b6892f6afd1de6014f565948cf06cc68735ca504",
+    "experiments/four/lower.py": "51e593f04b375a54932410d3862555383914efbd913fce21156f831d2996ee1e",
+    "experiments/four/reviewed.json": "17cecb319593ce1122d2ebc37414832e58a6bee2dc6b3d6e2e4e0ad1b95a541b",
+    "experiments/link-tool": "3c8d9b0cf7fad2e67d946705f0b3e853c4b3057a4cb7a7b3f2e547c2ac396317",
+    "experiments/next/direct.py": "b1a19fc468c303eb8e70ac80e943021e11bec9c70e3d1c3548c372debdd66e46",
+    "experiments/next/frontend.sh": "5cfa183e3ad2d0099cd1866e762c6c9e91586123760a9cfdc1c1a7064d07c3d2",
+    "experiments/next/gcc.sh": "9e1f09ce6012672e8e7f985a5f56c033c71d3ba8477bb1ae2bd5b3ae47fb52b0",
+    "experiments/next/link.sh": "6c3441ad423005c0fafb3e0bfaa47229091edd5fdf084adef6399ef67bb58ab0",
+    "experiments/next/lower.py": "1873aecb7be13eb49ad4f7476551e0bd043f37a577a9d0ea28b9d74e641c70cb",
+    "experiments/next/measure.sh": "8dc7308ee283ecdda98d361fa865d65e572c5a3661a25f53c5e4e783c132076c",
+    "experiments/next/pre.sh": "369b205a93d89dacc95d4efd91bed81db80484c3344d9cd22b5ed0b79077856a",
+    "experiments/next/prepare.py": "c63bd7e3be8d3c1905fa80af931f73a5019b65132acfa2f1db1b4c3bb0037a8a",
+    "experiments/next/rank.py": "6358bfa8feef6638be5297490fe4b76a57a3a597c12d42af9d49d8ea4946f207",
+    "experiments/next/record.py": "f0b9912d9d9fa0ebbfc0c8b9c4e07ac0fdf185a702ad442603955d3f7626658d",
+    "experiments/next/redirect.py": "ccd5b37161c978b042bfff35a497b5e74aa5a3550edf17e2746afd924a17f274",
+    "experiments/next/reviewed.json": "34d3ef7dcabdfd906c5ad5730edaa05b75e83d8fdbd12971f081236fd6605fed",
+    "experiments/next/study.sh": "541de79d3d06895c2f3bd44d6fdb2ab1985fcffcca8e7fa3a173fe9414c1c321",
+    "experiments/six/direct.py": "7525f4e5b46f51aeacdfdf4136f09277de793d9274ca8517537d9d4ee39a0eac",
+    "experiments/six/link.sh": "1e86ce67ebe22fcb17449d0ddcfd9f6a1bd586a66a2fc3450333b8b24c251c16",
+    "experiments/six/lower.py": "782f9f745d1ffbe43458f530c4db796f6d9e1d271c0fa72ee210d8b90c3a9b67",
+    "experiments/six/record.py": "69e9ea413fdc509e45718d9c4c3a64123d475888794b6c690a1f712442c11d42",
+    "experiments/six/reviewed.json": "0e6e88be01c191fc727659ccc9388f11995cb556bcdf10d4b4d0a7787b5e7e55",
+    "experiments/six/study.sh": "a2d9847e13b9f1980446c06437da3336371bebc0c2d65c4faac446588ddab185",
+    "experiments/ten/frontend.sh": "a37d5cccfee3a3c73c5eed30b00dc11893f9ad07b50ce3948fcaee432a8d8681",
+    "experiments/ten/gcc.sh": "0051c883b2fc68f374c45450ae86d47ca58a589c0e737465c20d0fc2cdb30b47",
+    "experiments/ten/link.sh": "b953cd38476b4dad98e0f8983a7f27c6447af48bf7623cead0a3640134fbcdfb",
+    "experiments/ten/lower.py": "9ed1e1a9078d42ba7fca3ac0bc2d5278ac3f2150cb6567b809ef4bae830dacf8",
+    "experiments/ten/mix.sh": "7850776d931ca9bd2049e0792a3d363094a9cf39fd8feb6133f818329a4d6f36",
+    "experiments/ten/module.patch": "69b262a38fcdfb3c8564856b946edd0d3cbe9487e5de62a4397035bc0f9e3ac8",
+    "experiments/ten/pre.sh": "3a1a3ec048f82f8b7ae4f25a9cd858472a9e6f7894acfb4b33581cd839ce4047",
+    "experiments/ten/prepare.py": "7e4b4749b4f30bbde8c512e4ec824c59d9887fcce20fc9f5c61ecbb945739872",
+    "experiments/ten/profile.py": "a67a0322a7dac4f3ce6f3e74e433305e42fb99e7b80d828e629775ca0679053d",
+    "experiments/ten/rank.py": "16b71b62fefa0f6ecc4c67f50196bc19a6fece4aabeec296909569ed6dd3de3b",
+    "experiments/ten/record.py": "621fadee05e3050f997374774fc17c5d453f2b6690c05767290e56ee894bc3d0",
+    "experiments/ten/redirect.py": "5895f52241b0ed502ce971971b12cabe3bc319b4edcca1d7f3fec47fec68d9a2",
+    "experiments/ten/reviewed.json": "703bb036955fb4b902bd505915b7068d93fe46605ade5b8c4eb8c1c658c67e02",
+    "experiments/ten/run.sh": "9a3da390201b03da8a171987ccd647373a18b2783da7aa5316faf779cde48221",
+    "experiments/ten/select_mix.py": "1c740aca3dc4cc180099190fbd1e6dd9513980b4f490466fb64020f9cd6818f2",
+    "experiments/ten/study.sh": "d1fecf250927134d19e6539050aa0d85d01ca04eaa4076c363c563c38e193ffc",
+    "experiments/ten/verify.py": "63d98a8e75699468e155d2b14c77b05f2d6f3f762198e60c9e298dc98eb5b42b",
+    "experiments/three/direct.py": "f5bf94ee82009b5aa2ec926fa7fb45645f8506e97842ec3814d1ab62e3d28a76",
+    "experiments/three/link.sh": "45d6276fa83f3716ab1b9bb5e3be229796428827b62077b217ad2daa56fd6028",
+    "experiments/three/record.py": "6aaedf88d067881ff2cae04fa0c186571188373b8028274a5205b2cd82833a6b",
+    "experiments/three/route.txt": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+    "experiments/three/study.sh": "1310a60452dc54d97277b3e826f5d03986c1bfe7b6fe2adf778daf5cd4e50bc8",
+    "experiments/tune/direct.py": "61bfe0b7c274bf93a0ab1f7b46393964c4d6958e4c872b43dcbbd6ba568737a7",
+    "experiments/tune/link.sh": "88814dc3e1a9bcbb7329cbc38cad59d57ab6839a6321f6883e5459bab9d7d9d3",
+    "experiments/tune/record.py": "c6cbdce53d2663f8752104c9a4985dacc268930790a2edd4c3d04c22500dcbea",
+    "experiments/tune/replay.sh": "8b54a03f18aad79191732845e6f30e8200cf593ee0b5049a4c2e6c5502898527",
+    "experiments/tune/route.txt": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+    "experiments/tune/study.sh": "6b423c3301cfd06600bf8a76657fcab7258dee1475d08d7c1e63a5878c2ddced",
+    "experiments/tune/verify.py": "91faf4d62b2000d8ceaa07afbcd35112b7eea233fc19887c7a761c32ff18df9f",
+    "i960fast.py": "d383d67c0bac1561325a942de9b66104f8545976a6e53d14fa24088b2e75718c",
+    "ir960.py": "aaf519cf06df8ea1ad049134d81561a5614adc740f63f912e531ee30c25a41b3",
+    "modules.py": "c91894464be09db0576bc0ac09b0a2ce959c242bbf629265c32189d5d8f02b67",
+    "run.sh": "ea98e3c5cc9395497beab87463a68ea306e3bce035e5f811ee5eca773931e2b0",
+    "validate.py": "004f34e3da3399a442a8e3c2bc576d4be8ead8bbe370719934e1a4c8467a2e50",
+    "volatile.patch": "63a3c8acedca47e67f3e27da940916c2da37ff4d6a01787c2ea0f246d7c9236b"
+  },
+  "assembly_sha256": {
+    "doom_column_c": "d006ae5522d23a9e9376be3b7c839dc5bcff43ecf71c9ab2a1690103441b365c",
+    "doom_nl_memset": "6a2fb55ed438b11c9717509c8174b617c4ece83c5ac90d03a55ced17385fcdf8",
+    "doom_span": "eb315b5cc5939dc393052dbcb4cd73f918838f939639f6dd0310f9de4cbc1e9d",
+    "doom_screen_copy": "32849fffa5266658c3d71e471a1b6c3c8110db78928aebba900af3ce54611110",
+    "R_RenderSegLoop": "42d5c0ba7939a366412e0debcc851504045ab33873f05933385e048a3cf48583",
+    "FixedMul": "9535f118d38042bcd1a81a28b9331baf2a67e5e72c9f5c674fc012721a36ece9"
+  },
+  "inputs": {
+    "m_fixed.h": "0928f51e77d3d9dadcd8593821e5c3788a82144e3d74ad40414e87d82cd28c70",
+    "m_fixed.c": "68bfc2b74be4adbd16abbb2539a39554a653a7098f0267220d1e80a72db4931f",
+    "span.h": "5fc9c1da50971aec701b13151838558b33b540b7ea7c57da61c30199052cd7c2",
+    "screen_copy.h": "a6cb0427efe9d01cd2c7c050f4568ef3a67f4ab82edfde69743a2cac224c11e1",
+    "m_bbox.h": "6290e396400b65a87c9c14eddb04c455c64381f116b9784870e5162cfb6d1857",
+    "m_bbox.c": "89b9abb5d7b112e1d49052a7936020503d884e7368729dbf079439d2efd2b900",
+    "p_maputl.c": "46b752624ae6686fffab2493c121f42eaa29816eb9bb487689ca6dd79a9373bc",
+    "r_defs.h": "ab5e553358945af3cc800eb05d5275eed5e678e7452b0d872b35d837c866d272",
+    "r_point_side.c": "241686d58b6ee88de4d85ce6b7a64085afae33d94c966ffcb117456a92fd2529",
+    "memset.c": "62dd1f3f0031bf687d565d14fec72deee0338b9d4e2f0f47b8723880b8ecb1d4",
+    "memcpy.c": "89ee5338c9b7afed59068cfb408769c0c46cefe0c59f979731a4520311e53990",
+    "column.c": "bb56b2e11392331da2001d3a3e82b252bb17448c7e79906c9b24a9f6a55b1510",
+    "column.h": "98fe0559669c9472baad0a7c0eb0c4a8686fea4245f7870eb7ccd0bb01a76e3f"
+  },
+  "wall_source_sha256": "455172c8660464e5da46226e35c39388b6f63b1f6b69041c5a779d0f53543e8e",
+  "selected": [
+    "doom_column_c",
+    "doom_nl_memset",
+    "doom_span",
+    "doom_screen_copy",
+    "R_RenderSegLoop",
+    "FixedMul"
+  ],
+  "variants": {
+    "gcc30": "Optimized GCC for all 30",
+    "sixcc": "Optimized GCC for six, prior IR960 for the other 24",
+    "previous": "IR960 before tuning the six",
+    "candidate": "IR960 with all six passes"
+  },
+  "direct": {
+    "cases_per_compiler": {
+      "FixedMul": 4196,
+      "R_PointOnSide": 1536,
+      "P_AproxDistance": 1536,
+      "M_ClearBox": 1,
+      "M_AddToBox": 256,
+      "doom_span": 5136,
+      "doom_column_c": 135,
+      "doom_screen_copy": 64,
+      "doom_nl_memset": 304,
+      "doom_nl_memcpy": 304
+    },
+    "instructions": {
+      "candidate": {
+        "FixedMul": 33544,
+        "R_PointOnSide": 30382,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 7368304,
+        "doom_column_c": 55486,
+        "doom_screen_copy": 11674700,
+        "doom_nl_memset": 83259,
+        "doom_nl_memcpy": 1663256
+      },
+      "gcc30": {
+        "FixedMul": 71332,
+        "R_PointOnSide": 38895,
+        "P_AproxDistance": 26174,
+        "M_ClearBox": 11,
+        "M_AddToBox": 3406,
+        "doom_span": 9213360,
+        "doom_column_c": 65467,
+        "doom_screen_copy": 11667268,
+        "doom_nl_memset": 972952,
+        "doom_nl_memcpy": 1664344
+      },
+      "previous": {
+        "FixedMul": 46156,
+        "R_PointOnSide": 32768,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 8819320,
+        "doom_column_c": 66005,
+        "doom_screen_copy": 11688697,
+        "doom_nl_memset": 765768,
+        "doom_nl_memcpy": 1663256
+      },
+      "sixcc": {
+        "FixedMul": 71332,
+        "R_PointOnSide": 37424,
+        "P_AproxDistance": 18413,
+        "M_ClearBox": 7,
+        "M_AddToBox": 2696,
+        "doom_span": 9213360,
+        "doom_column_c": 65467,
+        "doom_screen_copy": 11667268,
+        "doom_nl_memset": 972952,
+        "doom_nl_memcpy": 1663256
+      }
+    }
+  },
+  "renderer": {
+    "candidate": {
+      "walls": {
+        "cases": 512,
+        "instructions": 2788318
+      },
+      "renderer": {
+        "R_StoreWallRange": 5,
+        "R_DrawSprite": 16,
+        "P_MobjThinker": 48,
+        "R_DrawPlanes": 20,
+        "W_CacheLumpNum": 4,
+        "Z_ChangeTag2": 16,
+        "R_PointToAngle": 225,
+        "R_GetColumn": 16,
+        "SlopeDiv": 633,
+        "P_RunThinkers": 27,
+        "span_widths": 320,
+        "masked_sprites": 5,
+        "two_sided": 16
+      },
+      "memory": {
+        "fills": 2320,
+        "copies": 16
+      }
+    },
+    "previous": {
+      "walls": {
+        "cases": 512,
+        "instructions": 3231898
+      },
+      "renderer": {
+        "R_StoreWallRange": 5,
+        "R_DrawSprite": 16,
+        "P_MobjThinker": 48,
+        "R_DrawPlanes": 20,
+        "W_CacheLumpNum": 4,
+        "Z_ChangeTag2": 16,
+        "R_PointToAngle": 225,
+        "R_GetColumn": 16,
+        "SlopeDiv": 633,
+        "P_RunThinkers": 27,
+        "span_widths": 320,
+        "masked_sprites": 5,
+        "two_sided": 16
+      },
+      "memory": {
+        "fills": 2320,
+        "copies": 16
+      }
+    },
+    "gcc30": {
+      "walls": {
+        "cases": 512,
+        "instructions": 3427036
+      },
+      "renderer": {
+        "R_StoreWallRange": 5,
+        "R_DrawSprite": 16,
+        "P_MobjThinker": 48,
+        "R_DrawPlanes": 20,
+        "W_CacheLumpNum": 4,
+        "Z_ChangeTag2": 16,
+        "R_PointToAngle": 225,
+        "R_GetColumn": 16,
+        "SlopeDiv": 633,
+        "P_RunThinkers": 27,
+        "span_widths": 320,
+        "masked_sprites": 5,
+        "two_sided": 16
+      },
+      "memory": {
+        "fills": 2320,
+        "copies": 16
+      }
+    },
+    "sixcc": {
+      "walls": {
+        "cases": 512,
+        "instructions": 3427036
+      },
+      "renderer": {
+        "R_StoreWallRange": 5,
+        "R_DrawSprite": 16,
+        "P_MobjThinker": 48,
+        "R_DrawPlanes": 20,
+        "W_CacheLumpNum": 4,
+        "Z_ChangeTag2": 16,
+        "R_PointToAngle": 225,
+        "R_GetColumn": 16,
+        "SlopeDiv": 633,
+        "P_RunThinkers": 27,
+        "span_widths": 320,
+        "masked_sprites": 5,
+        "two_sided": 16
+      },
+      "memory": {
+        "fills": 2320,
+        "copies": 16
+      }
+    }
+  },
+  "doom": {
+    "168": {
+      "frames_matched": 168,
+      "keys_sha256": "ddb33504f0134ab0b2cfee038d72b42524e7dc0041ba8889ff0ad7a7f1b1c27f",
+      "hashes_sha256": "6df520e38dad833328654a205f4d9c745931ccca478ebf2b2159b39a764d29b1",
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bdd0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cea0",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 20499811,
+              "entries": 89825,
+              "size": 1440,
+              "loads": 5147700,
+              "stores": 4429100,
+              "branches": 1622490
+            },
+            "doom_nl_memset": {
+              "instructions": 2800101,
+              "entries": 4953,
+              "size": 144,
+              "loads": 0,
+              "stores": 1563264,
+              "branches": 400722
+            },
+            "doom_span": {
+              "instructions": 30918856,
+              "entries": 90630,
+              "size": 528,
+              "loads": 4711474,
+              "stores": 2473372,
+              "branches": 3781378
+            },
+            "doom_screen_copy": {
+              "instructions": 3329920,
+              "entries": 160,
+              "size": 528,
+              "loads": 1280000,
+              "stores": 1280000,
+              "branches": 64160
+            },
+            "R_RenderSegLoop": {
+              "instructions": 8914852,
+              "entries": 10334,
+              "size": 1088,
+              "loads": 3404991,
+              "stores": 1207831,
+              "branches": 1756701
+            },
+            "FixedMul": {
+              "instructions": 10321635,
+              "entries": 607155,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 76785175,
+          "window": {
+            "steps": 121500104,
+            "calls": 1836435,
+            "loads": 26514206,
+            "stores": 14995921,
+            "imiss": 573472,
+            "dmiss_rd": 7470754
+          },
+          "steps_per_frame": 759375.65,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "sixcc": {
+          "image_sha256": "6beaafcdceb9fbcda153e1fa6d0bbc5914483a4e83fcb5e88b413809a233aecb",
+          "elf_sha256": "58c7581202b26dbaeb8e6e11d1382225eee62e41c1d9a377f8a5ba6104364bb4",
+          "executable_bytes": 387584,
+          "text_sha256": "88be1152ced6815315935f206dc42a7875a30bbdaae12a31052ca21b8b8007e8",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bda0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cb90",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e080"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 20499811,
+              "entries": 89825,
+              "size": 1440,
+              "loads": 5147700,
+              "stores": 4429100,
+              "branches": 1622490
+            },
+            "doom_nl_memset": {
+              "instructions": 2800101,
+              "entries": 4953,
+              "size": 144,
+              "loads": 0,
+              "stores": 1563264,
+              "branches": 400722
+            },
+            "doom_span": {
+              "instructions": 30918856,
+              "entries": 90630,
+              "size": 528,
+              "loads": 4711474,
+              "stores": 2473372,
+              "branches": 3781378
+            },
+            "doom_screen_copy": {
+              "instructions": 3329920,
+              "entries": 160,
+              "size": 528,
+              "loads": 1280000,
+              "stores": 1280000,
+              "branches": 64160
+            },
+            "R_RenderSegLoop": {
+              "instructions": 8914852,
+              "entries": 10334,
+              "size": 1088,
+              "loads": 3404991,
+              "stores": 1207831,
+              "branches": 1756701
+            },
+            "FixedMul": {
+              "instructions": 10321635,
+              "entries": 607155,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 76785175,
+          "window": {
+            "steps": 117120243,
+            "calls": 1821828,
+            "loads": 26557308,
+            "stores": 14995921,
+            "imiss": 569129,
+            "dmiss_rd": 7492570
+          },
+          "steps_per_frame": 732001.51875,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "previous": {
+          "image_sha256": "52c3cd0cc56c957abfbc04ba37a97aadb24f1e924b49093c46e3a0a4f1aefd95",
+          "elf_sha256": "3b0aaadab942f0c3612a035fbb41bc93ab5d988406d771a108fef2b1bce950fb",
+          "executable_bytes": 387328,
+          "text_sha256": "5fcf319d5ee296dfdab96b31de538681f30cceae67035f5b09225766d5f7db05",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bcb0",
+            "doom_span": "0x15b860",
+            "doom_screen_copy": "0x15b970",
+            "R_RenderSegLoop": "0x15ca80",
+            "FixedMul": "0x15ba60",
+            "P_MobjThinker": "0x15df80"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 20605623,
+              "entries": 89825,
+              "size": 1776,
+              "loads": 5147700,
+              "stores": 4429100,
+              "branches": 2096975
+            },
+            "doom_nl_memset": {
+              "instructions": 2199018,
+              "entries": 4953,
+              "size": 112,
+              "loads": 0,
+              "stores": 1563264,
+              "branches": 215220
+            },
+            "doom_span": {
+              "instructions": 28060950,
+              "entries": 90630,
+              "size": 272,
+              "loads": 4711474,
+              "stores": 2473372,
+              "branches": 3080004
+            },
+            "doom_screen_copy": {
+              "instructions": 3841120,
+              "entries": 160,
+              "size": 240,
+              "loads": 1280000,
+              "stores": 1280000,
+              "branches": 320160
+            },
+            "R_RenderSegLoop": {
+              "instructions": 8557628,
+              "entries": 10334,
+              "size": 1104,
+              "loads": 3681929,
+              "stores": 1207831,
+              "branches": 1651597
+            },
+            "FixedMul": {
+              "instructions": 6678705,
+              "entries": 607155,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 69943044,
+          "window": {
+            "steps": 110278112,
+            "calls": 1821828,
+            "loads": 26834246,
+            "stores": 14995921,
+            "imiss": 605138,
+            "dmiss_rd": 7536762
+          },
+          "steps_per_frame": 689238.2,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "candidate": {
+          "image_sha256": "1cdfede07d9d2fbefa3d91aba0d3a0cb18dd5fcfba019370a521b32b03706d3c",
+          "elf_sha256": "d733f934fd80fd3c75fcb89cfdbe6dc6223775e2dc3ef093e8bb79ecd40e0dbc",
+          "executable_bytes": 388128,
+          "text_sha256": "b04fde2b1aaae450297af0f44642e1dfe3203916091fdec42a67e681edac435d",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bfe0",
+            "doom_span": "0x15b700",
+            "doom_screen_copy": "0x15bbe0",
+            "R_RenderSegLoop": "0x15ce30",
+            "FixedMul": "0x15bd90",
+            "P_MobjThinker": "0x15e2a0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 17600939,
+              "entries": 89825,
+              "size": 1424,
+              "loads": 5147700,
+              "stores": 4429100,
+              "branches": 1558025
+            },
+            "doom_nl_memset": {
+              "instructions": 607567,
+              "entries": 4953,
+              "size": 240,
+              "loads": 0,
+              "stores": 164739,
+              "branches": 161783
+            },
+            "doom_span": {
+              "instructions": 23397544,
+              "entries": 90630,
+              "size": 1248,
+              "loads": 4711474,
+              "stores": 2473372,
+              "branches": 1034540
+            },
+            "doom_screen_copy": {
+              "instructions": 1601600,
+              "entries": 160,
+              "size": 432,
+              "loads": 640000,
+              "stores": 640000,
+              "branches": 80320
+            },
+            "R_RenderSegLoop": {
+              "instructions": 7491783,
+              "entries": 10334,
+              "size": 960,
+              "loads": 2616084,
+              "stores": 1207831,
+              "branches": 1651597
+            },
+            "FixedMul": {
+              "instructions": 4383111,
+              "entries": 607155,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 1214310
+            }
+          },
+          "six_instructions": 55082544,
+          "window": {
+            "steps": 95417612,
+            "calls": 1821828,
+            "loads": 25128401,
+            "stores": 12957396,
+            "imiss": 465550,
+            "dmiss_rd": 6841278
+          },
+          "steps_per_frame": 596360.075,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "512": {
+      "frames_matched": 512,
+      "keys_sha256": "38ae7f86fb5032dc6de453532503368a1ba301419e167f631a03bb386d72504a",
+      "hashes_sha256": "bb0ca5f1e24e78d80b404bd98e4fd47b9d6d563c70099442021a84a7ab584755",
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bdd0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cea0",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 63048081,
+              "entries": 154752,
+              "size": 1440,
+              "loads": 15775334,
+              "stores": 14537318,
+              "branches": 3758555
+            },
+            "doom_nl_memset": {
+              "instructions": 17842477,
+              "entries": 7432,
+              "size": 144,
+              "loads": 0,
+              "stores": 10140492,
+              "branches": 2549987
+            },
+            "doom_span": {
+              "instructions": 37234073,
+              "entries": 108462,
+              "size": 528,
+              "loads": 5667098,
+              "stores": 2925401,
+              "branches": 4539784
+            },
+            "doom_screen_copy": {
+              "instructions": 10489248,
+              "entries": 504,
+              "size": 528,
+              "loads": 4032000,
+              "stores": 4032000,
+              "branches": 202104
+            },
+            "R_RenderSegLoop": {
+              "instructions": 14502465,
+              "entries": 13143,
+              "size": 1088,
+              "loads": 5423277,
+              "stores": 1978438,
+              "branches": 2764032
+            },
+            "FixedMul": {
+              "instructions": 15655555,
+              "entries": 920915,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 158771899,
+          "window": {
+            "steps": 246902279,
+            "calls": 3154430,
+            "loads": 55354744,
+            "stores": 41839041,
+            "imiss": 1173431,
+            "dmiss_rd": 15246998
+          },
+          "steps_per_frame": 489885.47420634923,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "sixcc": {
+          "image_sha256": "6beaafcdceb9fbcda153e1fa6d0bbc5914483a4e83fcb5e88b413809a233aecb",
+          "elf_sha256": "58c7581202b26dbaeb8e6e11d1382225eee62e41c1d9a377f8a5ba6104364bb4",
+          "executable_bytes": 387584,
+          "text_sha256": "88be1152ced6815315935f206dc42a7875a30bbdaae12a31052ca21b8b8007e8",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bda0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cb90",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e080"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 63048081,
+              "entries": 154752,
+              "size": 1440,
+              "loads": 15775334,
+              "stores": 14537318,
+              "branches": 3758555
+            },
+            "doom_nl_memset": {
+              "instructions": 17842477,
+              "entries": 7432,
+              "size": 144,
+              "loads": 0,
+              "stores": 10140492,
+              "branches": 2549987
+            },
+            "doom_span": {
+              "instructions": 37234073,
+              "entries": 108462,
+              "size": 528,
+              "loads": 5667098,
+              "stores": 2925401,
+              "branches": 4539784
+            },
+            "doom_screen_copy": {
+              "instructions": 10489248,
+              "entries": 504,
+              "size": 528,
+              "loads": 4032000,
+              "stores": 4032000,
+              "branches": 202104
+            },
+            "R_RenderSegLoop": {
+              "instructions": 14502465,
+              "entries": 13143,
+              "size": 1088,
+              "loads": 5423277,
+              "stores": 1978438,
+              "branches": 2764032
+            },
+            "FixedMul": {
+              "instructions": 15655555,
+              "entries": 920915,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 158771899,
+          "window": {
+            "steps": 237975921,
+            "calls": 3135741,
+            "loads": 55131270,
+            "stores": 41839041,
+            "imiss": 1141357,
+            "dmiss_rd": 15429043
+          },
+          "steps_per_frame": 472174.4464285714,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "previous": {
+          "image_sha256": "52c3cd0cc56c957abfbc04ba37a97aadb24f1e924b49093c46e3a0a4f1aefd95",
+          "elf_sha256": "3b0aaadab942f0c3612a035fbb41bc93ab5d988406d771a108fef2b1bce950fb",
+          "executable_bytes": 387328,
+          "text_sha256": "5fcf319d5ee296dfdab96b31de538681f30cceae67035f5b09225766d5f7db05",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bcb0",
+            "doom_span": "0x15b860",
+            "doom_screen_copy": "0x15b970",
+            "R_RenderSegLoop": "0x15ca80",
+            "FixedMul": "0x15ba60",
+            "P_MobjThinker": "0x15df80"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 61553079,
+              "entries": 154752,
+              "size": 1776,
+              "loads": 15775334,
+              "stores": 14537318,
+              "branches": 4268795
+            },
+            "doom_nl_memset": {
+              "instructions": 14017544,
+              "entries": 7432,
+              "size": 112,
+              "loads": 0,
+              "stores": 10140492,
+              "branches": 1297302
+            },
+            "doom_span": {
+              "instructions": 33737685,
+              "entries": 108462,
+              "size": 272,
+              "loads": 5667098,
+              "stores": 2925401,
+              "branches": 3688260
+            },
+            "doom_screen_copy": {
+              "instructions": 12099528,
+              "entries": 504,
+              "size": 240,
+              "loads": 4032000,
+              "stores": 4032000,
+              "branches": 1008504
+            },
+            "R_RenderSegLoop": {
+              "instructions": 13838485,
+              "entries": 13143,
+              "size": 1104,
+              "loads": 5881714,
+              "stores": 1978438,
+              "branches": 2550996
+            },
+            "FixedMul": {
+              "instructions": 10130065,
+              "entries": 920915,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 145376386,
+          "window": {
+            "steps": 224580408,
+            "calls": 3135741,
+            "loads": 55589707,
+            "stores": 41839041,
+            "imiss": 1198748,
+            "dmiss_rd": 15461496
+          },
+          "steps_per_frame": 445596.04761904763,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        },
+        "candidate": {
+          "image_sha256": "1cdfede07d9d2fbefa3d91aba0d3a0cb18dd5fcfba019370a521b32b03706d3c",
+          "elf_sha256": "d733f934fd80fd3c75fcb89cfdbe6dc6223775e2dc3ef093e8bb79ecd40e0dbc",
+          "executable_bytes": 388128,
+          "text_sha256": "b04fde2b1aaae450297af0f44642e1dfe3203916091fdec42a67e681edac435d",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bfe0",
+            "doom_span": "0x15b700",
+            "doom_screen_copy": "0x15bbe0",
+            "R_RenderSegLoop": "0x15ce30",
+            "FixedMul": "0x15bd90",
+            "P_MobjThinker": "0x15e2a0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 52730434,
+              "entries": 154752,
+              "size": 1424,
+              "loads": 15775334,
+              "stores": 14537318,
+              "branches": 3202942
+            },
+            "doom_nl_memset": {
+              "instructions": 1707946,
+              "entries": 7432,
+              "size": 240,
+              "loads": 0,
+              "stores": 722202,
+              "branches": 348449
+            },
+            "doom_span": {
+              "instructions": 28147202,
+              "entries": 108462,
+              "size": 1248,
+              "loads": 5667098,
+              "stores": 2925401,
+              "branches": 1248396
+            },
+            "doom_screen_copy": {
+              "instructions": 5045040,
+              "entries": 504,
+              "size": 432,
+              "loads": 2016000,
+              "stores": 2016000,
+              "branches": 253008
+            },
+            "R_RenderSegLoop": {
+              "instructions": 12166399,
+              "entries": 13143,
+              "size": 960,
+              "loads": 4209628,
+              "stores": 1978438,
+              "branches": 2550996
+            },
+            "FixedMul": {
+              "instructions": 6669680,
+              "entries": 920915,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 1841830
+            }
+          },
+          "six_instructions": 106466701,
+          "window": {
+            "steps": 185670723,
+            "calls": 3135741,
+            "loads": 51901621,
+            "stores": 30404751,
+            "imiss": 1017487,
+            "dmiss_rd": 13486603
+          },
+          "steps_per_frame": 368394.2916666667,
+          "elapsed_ns": [],
+          "host_fps": [],
+          "median_host_fps": null
+        }
+      }
+    },
+    "640": {
+      "frames_matched": 640,
+      "keys_sha256": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+      "hashes_sha256": "ee739140606e2a4216e35c2c53a85f22be32664c05b2057fc31d71dffacce4b8",
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bdd0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cea0",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 77743689,
+              "entries": 203494,
+              "size": 1440,
+              "loads": 18546126,
+              "stores": 16918174,
+              "branches": 7443092
+            },
+            "doom_nl_memset": {
+              "instructions": 25104738,
+              "entries": 8693,
+              "size": 144,
+              "loads": 0,
+              "stores": 14280988,
+              "branches": 3587633
+            },
+            "doom_span": {
+              "instructions": 61858427,
+              "entries": 173718,
+              "size": 528,
+              "loads": 9419302,
+              "stores": 4766305,
+              "branches": 7486243
+            },
+            "doom_screen_copy": {
+              "instructions": 13153184,
+              "entries": 632,
+              "size": 528,
+              "loads": 5056000,
+              "stores": 5056000,
+              "branches": 253432
+            },
+            "R_RenderSegLoop": {
+              "instructions": 20368003,
+              "entries": 15525,
+              "size": 1088,
+              "loads": 7715138,
+              "stores": 2735245,
+              "branches": 3988839
+            },
+            "FixedMul": {
+              "instructions": 21895184,
+              "entries": 1287952,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 220123225,
+          "window": {
+            "steps": 341523457,
+            "calls": 4179700,
+            "loads": 74931462,
+            "stores": 55260638,
+            "imiss": 1456212,
+            "dmiss_rd": 21436342
+          },
+          "steps_per_frame": 540385.2167721519,
+          "elapsed_ns": [
+            10615265833,
+            21430359958,
+            11398994125,
+            9701504625
+          ],
+          "host_fps": [
+            59.53689808080758,
+            29.490871886361994,
+            55.44348852798448,
+            65.1445342170313
+          ],
+          "median_host_fps": 57.49019330439603
+        },
+        "sixcc": {
+          "image_sha256": "6beaafcdceb9fbcda153e1fa6d0bbc5914483a4e83fcb5e88b413809a233aecb",
+          "elf_sha256": "58c7581202b26dbaeb8e6e11d1382225eee62e41c1d9a377f8a5ba6104364bb4",
+          "executable_bytes": 387584,
+          "text_sha256": "88be1152ced6815315935f206dc42a7875a30bbdaae12a31052ca21b8b8007e8",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bda0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cb90",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e080"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 77743689,
+              "entries": 203494,
+              "size": 1440,
+              "loads": 18546126,
+              "stores": 16918174,
+              "branches": 7443092
+            },
+            "doom_nl_memset": {
+              "instructions": 25104738,
+              "entries": 8693,
+              "size": 144,
+              "loads": 0,
+              "stores": 14280988,
+              "branches": 3587633
+            },
+            "doom_span": {
+              "instructions": 61858427,
+              "entries": 173718,
+              "size": 528,
+              "loads": 9419302,
+              "stores": 4766305,
+              "branches": 7486243
+            },
+            "doom_screen_copy": {
+              "instructions": 13153184,
+              "entries": 632,
+              "size": 528,
+              "loads": 5056000,
+              "stores": 5056000,
+              "branches": 253432
+            },
+            "R_RenderSegLoop": {
+              "instructions": 20368003,
+              "entries": 15525,
+              "size": 1088,
+              "loads": 7715138,
+              "stores": 2735245,
+              "branches": 3988839
+            },
+            "FixedMul": {
+              "instructions": 21895184,
+              "entries": 1287952,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 220123225,
+          "window": {
+            "steps": 328822519,
+            "calls": 4157717,
+            "loads": 74726685,
+            "stores": 55260394,
+            "imiss": 1375097,
+            "dmiss_rd": 21577724
+          },
+          "steps_per_frame": 520288.79588607594,
+          "elapsed_ns": [
+            11060220459,
+            14560219542,
+            12338322459,
+            10563338625
+          ],
+          "host_fps": [
+            57.14171813688619,
+            43.405938913005436,
+            51.22252251877218,
+            59.829569271239755
+          ],
+          "median_host_fps": 54.18212032782918
+        },
+        "previous": {
+          "image_sha256": "52c3cd0cc56c957abfbc04ba37a97aadb24f1e924b49093c46e3a0a4f1aefd95",
+          "elf_sha256": "3b0aaadab942f0c3612a035fbb41bc93ab5d988406d771a108fef2b1bce950fb",
+          "executable_bytes": 387328,
+          "text_sha256": "5fcf319d5ee296dfdab96b31de538681f30cceae67035f5b09225766d5f7db05",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bcb0",
+            "doom_span": "0x15b860",
+            "doom_screen_copy": "0x15b970",
+            "R_RenderSegLoop": "0x15ca80",
+            "FixedMul": "0x15ba60",
+            "P_MobjThinker": "0x15df80"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 80112937,
+              "entries": 203494,
+              "size": 1776,
+              "loads": 18546126,
+              "stores": 16918174,
+              "branches": 11071175
+            },
+            "doom_nl_memset": {
+              "instructions": 19723298,
+              "entries": 8693,
+              "size": 112,
+              "loads": 0,
+              "stores": 14280988,
+              "branches": 1819898
+            },
+            "doom_span": {
+              "instructions": 55980593,
+              "entries": 173718,
+              "size": 272,
+              "loads": 9419302,
+              "stores": 4766305,
+              "branches": 6068113
+            },
+            "doom_screen_copy": {
+              "instructions": 15172424,
+              "entries": 632,
+              "size": 240,
+              "loads": 5056000,
+              "stores": 5056000,
+              "branches": 1264632
+            },
+            "R_RenderSegLoop": {
+              "instructions": 19495114,
+              "entries": 15525,
+              "size": 1104,
+              "loads": 8361114,
+              "stores": 2735245,
+              "branches": 3709655
+            },
+            "FixedMul": {
+              "instructions": 14167472,
+              "entries": 1287952,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 204651838,
+          "window": {
+            "steps": 313351132,
+            "calls": 4157717,
+            "loads": 75372661,
+            "stores": 55260394,
+            "imiss": 1467019,
+            "dmiss_rd": 21688362
+          },
+          "steps_per_frame": 495808.753164557,
+          "elapsed_ns": [
+            13806748833,
+            20510977708,
+            10080312209,
+            11964746000
+          ],
+          "host_fps": [
+            45.77471551372285,
+            30.812768118484076,
+            62.69647079340774,
+            52.82184845378247
+          ],
+          "median_host_fps": 49.29828198375266
+        },
+        "candidate": {
+          "image_sha256": "1cdfede07d9d2fbefa3d91aba0d3a0cb18dd5fcfba019370a521b32b03706d3c",
+          "elf_sha256": "d733f934fd80fd3c75fcb89cfdbe6dc6223775e2dc3ef093e8bb79ecd40e0dbc",
+          "executable_bytes": 388128,
+          "text_sha256": "b04fde2b1aaae450297af0f44642e1dfe3203916091fdec42a67e681edac435d",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bfe0",
+            "doom_span": "0x15b700",
+            "doom_screen_copy": "0x15bbe0",
+            "R_RenderSegLoop": "0x15ce30",
+            "FixedMul": "0x15bd90",
+            "P_MobjThinker": "0x15e2a0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 65490002,
+              "entries": 203494,
+              "size": 1424,
+              "loads": 18546126,
+              "stores": 16918174,
+              "branches": 6936595
+            },
+            "doom_nl_memset": {
+              "instructions": 2252577,
+              "entries": 8693,
+              "size": 240,
+              "loads": 0,
+              "stores": 993943,
+              "branches": 442538
+            },
+            "doom_span": {
+              "instructions": 46680444,
+              "entries": 173718,
+              "size": 1248,
+              "loads": 9419302,
+              "stores": 4766305,
+              "branches": 2021455
+            },
+            "doom_screen_copy": {
+              "instructions": 6326320,
+              "entries": 632,
+              "size": 432,
+              "loads": 2528000,
+              "stores": 2528000,
+              "branches": 317264
+            },
+            "R_RenderSegLoop": {
+              "instructions": 17061406,
+              "entries": 15525,
+              "size": 960,
+              "loads": 5927406,
+              "stores": 2735245,
+              "branches": 3709655
+            },
+            "FixedMul": {
+              "instructions": 9271546,
+              "entries": 1287952,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 2575904
+            }
+          },
+          "six_instructions": 147082295,
+          "window": {
+            "steps": 255781589,
+            "calls": 4157717,
+            "loads": 70410953,
+            "stores": 39445349,
+            "imiss": 1236163,
+            "dmiss_rd": 19142422
+          },
+          "steps_per_frame": 404717.70411392406,
+          "elapsed_ns": [
+            8747906000,
+            11787843833,
+            7832114084,
+            10020519166
+          ],
+          "host_fps": [
+            72.24586089516737,
+            53.61455487141081,
+            80.69341090052488,
+            63.07058442085515
+          ],
+          "median_host_fps": 67.65822265801125
+        }
+      }
+    },
+    "2000": {
+      "frames_matched": 2000,
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "runs": {
+        "gcc30": {
+          "image_sha256": "fec3103f4173a8e4ce9e84b1a8def471ffb6f5adf13dd0034fdaf17941ece147",
+          "elf_sha256": "bc1c673546eeb38d64fc1c3fc686d3eb84bd3a78568ac7efa6373a5aa0075f30",
+          "executable_bytes": 389632,
+          "text_sha256": "24ae2294ba3c5b901680f73cc8cce68d602c6210333df5922152e8e462b0c25f",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bdd0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cea0",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e7f0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 138782390,
+              "entries": 314094,
+              "size": 1440,
+              "loads": 34038988,
+              "stores": 31526236,
+              "branches": 9953016
+            },
+            "doom_nl_memset": {
+              "instructions": 126984033,
+              "entries": 21727,
+              "size": 144,
+              "loads": 0,
+              "stores": 72400904,
+              "branches": 18143680
+            },
+            "doom_span": {
+              "instructions": 84928149,
+              "entries": 262275,
+              "size": 528,
+              "loads": 13025278,
+              "stores": 7950016,
+              "branches": 10904670
+            },
+            "doom_screen_copy": {
+              "instructions": 41457504,
+              "entries": 1992,
+              "size": 528,
+              "loads": 15936000,
+              "stores": 15936000,
+              "branches": 798792
+            },
+            "R_RenderSegLoop": {
+              "instructions": 36191688,
+              "entries": 33159,
+              "size": 1088,
+              "loads": 13510446,
+              "stores": 4713241,
+              "branches": 7378071
+            },
+            "FixedMul": {
+              "instructions": 44814635,
+              "entries": 2636155,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 473158399,
+          "window": {
+            "steps": 775735985,
+            "calls": 8570768,
+            "loads": 166137552,
+            "stores": 161956737,
+            "imiss": 3269004,
+            "dmiss_rd": 54188840
+          },
+          "steps_per_frame": 389425.6952811245,
+          "elapsed_ns": [
+            24830730542,
+            43236248666,
+            22245835375,
+            19994727209
+          ],
+          "host_fps": [
+            80.2231733226949,
+            46.07245220065688,
+            89.54485036954922,
+            99.6262654237845
+          ],
+          "median_host_fps": 84.88401184612206
+        },
+        "sixcc": {
+          "image_sha256": "6beaafcdceb9fbcda153e1fa6d0bbc5914483a4e83fcb5e88b413809a233aecb",
+          "elf_sha256": "58c7581202b26dbaeb8e6e11d1382225eee62e41c1d9a377f8a5ba6104364bb4",
+          "executable_bytes": 387584,
+          "text_sha256": "88be1152ced6815315935f206dc42a7875a30bbdaae12a31052ca21b8b8007e8",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bda0",
+            "doom_span": "0x15b710",
+            "doom_screen_copy": "0x15b920",
+            "R_RenderSegLoop": "0x15cb90",
+            "FixedMul": "0x15bb30",
+            "P_MobjThinker": "0x15e080"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 138782390,
+              "entries": 314094,
+              "size": 1440,
+              "loads": 34038988,
+              "stores": 31526236,
+              "branches": 9953016
+            },
+            "doom_nl_memset": {
+              "instructions": 126984033,
+              "entries": 21727,
+              "size": 144,
+              "loads": 0,
+              "stores": 72400904,
+              "branches": 18143680
+            },
+            "doom_span": {
+              "instructions": 84928149,
+              "entries": 262275,
+              "size": 528,
+              "loads": 13025278,
+              "stores": 7950016,
+              "branches": 10904670
+            },
+            "doom_screen_copy": {
+              "instructions": 41457504,
+              "entries": 1992,
+              "size": 528,
+              "loads": 15936000,
+              "stores": 15936000,
+              "branches": 798792
+            },
+            "R_RenderSegLoop": {
+              "instructions": 36191688,
+              "entries": 33159,
+              "size": 1088,
+              "loads": 13510446,
+              "stores": 4713241,
+              "branches": 7378071
+            },
+            "FixedMul": {
+              "instructions": 44814635,
+              "entries": 2636155,
+              "size": 80,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 473158399,
+          "window": {
+            "steps": 742643664,
+            "calls": 8523609,
+            "loads": 163854820,
+            "stores": 161956737,
+            "imiss": 3161561,
+            "dmiss_rd": 55830829
+          },
+          "steps_per_frame": 372813.0843373494,
+          "elapsed_ns": [
+            24495912625,
+            25960461334,
+            25563912958,
+            22395616042
+          ],
+          "host_fps": [
+            81.31968914548658,
+            76.7320724532391,
+            77.92234323723204,
+            88.94597926059586
+          ],
+          "median_host_fps": 79.6210161913593
+        },
+        "previous": {
+          "image_sha256": "52c3cd0cc56c957abfbc04ba37a97aadb24f1e924b49093c46e3a0a4f1aefd95",
+          "elf_sha256": "3b0aaadab942f0c3612a035fbb41bc93ab5d988406d771a108fef2b1bce950fb",
+          "executable_bytes": 387328,
+          "text_sha256": "5fcf319d5ee296dfdab96b31de538681f30cceae67035f5b09225766d5f7db05",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bcb0",
+            "doom_span": "0x15b860",
+            "doom_screen_copy": "0x15b970",
+            "R_RenderSegLoop": "0x15ca80",
+            "FixedMul": "0x15ba60",
+            "P_MobjThinker": "0x15df80"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 137926503,
+              "entries": 314094,
+              "size": 1776,
+              "loads": 34038988,
+              "stores": 31526236,
+              "branches": 12975610
+            },
+            "doom_nl_memset": {
+              "instructions": 99768798,
+              "entries": 21727,
+              "size": 112,
+              "loads": 0,
+              "stores": 72400904,
+              "branches": 9137096
+            },
+            "doom_span": {
+              "instructions": 77984054,
+              "entries": 262275,
+              "size": 272,
+              "loads": 13025278,
+              "stores": 7950016,
+              "branches": 8911032
+            },
+            "doom_screen_copy": {
+              "instructions": 47821944,
+              "entries": 1992,
+              "size": 240,
+              "loads": 15936000,
+              "stores": 15936000,
+              "branches": 3985992
+            },
+            "R_RenderSegLoop": {
+              "instructions": 34897484,
+              "entries": 33159,
+              "size": 1104,
+              "loads": 14766289,
+              "stores": 4713241,
+              "branches": 6989628
+            },
+            "FixedMul": {
+              "instructions": 28997705,
+              "entries": 2636155,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 0
+            }
+          },
+          "six_instructions": 427396488,
+          "window": {
+            "steps": 696881753,
+            "calls": 8523609,
+            "loads": 165110663,
+            "stores": 161956737,
+            "imiss": 3260980,
+            "dmiss_rd": 55724974
+          },
+          "steps_per_frame": 349840.2374497992,
+          "elapsed_ns": [
+            19632739958,
+            70778931000,
+            27188454708,
+            20964329667
+          ],
+          "host_fps": [
+            101.463168373923,
+            28.14396843603077,
+            73.2663927168273,
+            95.01854014133406
+          ],
+          "median_host_fps": 84.14246642908068
+        },
+        "candidate": {
+          "image_sha256": "1cdfede07d9d2fbefa3d91aba0d3a0cb18dd5fcfba019370a521b32b03706d3c",
+          "elf_sha256": "d733f934fd80fd3c75fcb89cfdbe6dc6223775e2dc3ef093e8bb79ecd40e0dbc",
+          "executable_bytes": 388128,
+          "text_sha256": "b04fde2b1aaae450297af0f44642e1dfe3203916091fdec42a67e681edac435d",
+          "addresses": {
+            "doom_column_c": "0x15b170",
+            "doom_nl_memset": "0x15bfe0",
+            "doom_span": "0x15b700",
+            "doom_screen_copy": "0x15bbe0",
+            "R_RenderSegLoop": "0x15ce30",
+            "FixedMul": "0x15bd90",
+            "P_MobjThinker": "0x15e2a0"
+          },
+          "functions": {
+            "doom_column_c": {
+              "instructions": 115907898,
+              "entries": 314094,
+              "size": 1424,
+              "loads": 34038988,
+              "stores": 31526236,
+              "branches": 8744120
+            },
+            "doom_nl_memset": {
+              "instructions": 9547293,
+              "entries": 21727,
+              "size": 240,
+              "loads": 0,
+              "stores": 4759109,
+              "branches": 1650673
+            },
+            "doom_span": {
+              "instructions": 64877020,
+              "entries": 262275,
+              "size": 1248,
+              "loads": 13025278,
+              "stores": 7950016,
+              "branches": 2981019
+            },
+            "doom_screen_copy": {
+              "instructions": 19939920,
+              "entries": 1992,
+              "size": 432,
+              "loads": 7968000,
+              "stores": 7968000,
+              "branches": 999984
+            },
+            "R_RenderSegLoop": {
+              "instructions": 30602838,
+              "entries": 33159,
+              "size": 960,
+              "loads": 10471643,
+              "stores": 4713241,
+              "branches": 6989628
+            },
+            "FixedMul": {
+              "instructions": 19113525,
+              "entries": 2636155,
+              "size": 48,
+              "loads": 0,
+              "stores": 0,
+              "branches": 5272310
+            }
+          },
+          "six_instructions": 259988494,
+          "window": {
+            "steps": 529473759,
+            "calls": 8523609,
+            "loads": 152848017,
+            "stores": 86346942,
+            "imiss": 2880793,
+            "dmiss_rd": 47836087
+          },
+          "steps_per_frame": 265800.0798192771,
+          "elapsed_ns": [
+            18815389958,
+            28558409500,
+            15842901542,
+            17144665250
+          ],
+          "host_fps": [
+            105.87077942293902,
+            69.75178362086307,
+            125.73454393560101,
+            116.1877453396181
+          ],
+          "median_host_fps": 111.02926238127856
+        }
+      }
+    }
+  }
+}
