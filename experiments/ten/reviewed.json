@@ -1,0 +1,42 @@
+{
+  "AM_clipMline": [
+    "pp",
+    "a0442c6420dc21d2a0e387cf90f80d334523d560f768c8b7f88fb3d57f9279ae"
+  ],
+  "AM_drawFline": [
+    "pi",
+    "fe5112fb329f2610b1daffca7d67931b3d024ab3ee882ae322496c5aa171d8d0"
+  ],
+  "AM_drawWalls": [
+    "",
+    "d467a92bea4d4efd4581e89577d90f5be8a11a953017c4e3849ef74416ed372f"
+  ],
+  "R_DrawColumnLow": [
+    "",
+    "ea4763a9ff1fa29752775ed33db41cdb718ded8eb8faf67f9b0a1f355f6e4828"
+  ],
+  "R_DrawSpanLow": [
+    "",
+    "fe3c24e86aac2f7fa3a58e867e4d05da7650300ae7b73650850aed9a81ef75d3"
+  ],
+  "R_MapPlane": [
+    "iii",
+    "6904182fcf04429bb833613ad3611aa317ccfcca8ebb587e0f30b59cbb8a29e3"
+  ],
+  "R_MakeSpans": [
+    "iiiii",
+    "ef4fe5d278810508c43a8ca98ee17ed9a54606e76459a00e7de3614dc5fd98cb"
+  ],
+  "R_DrawMaskedColumn": [
+    "p",
+    "8c50b84be2ae1d467e497988dfa114d2e715fad0f832a5226d3aea2a31e5e58e"
+  ],
+  "R_RenderSegLoop": [
+    "",
+    "db4f9687369bd19f66ed3e70d76266154a9c884f6aeff8ab84928977a0d406a1"
+  ],
+  "V_DrawPatch": [
+    "iip",
+    "777c49f541cff02148638309ac709222957dbd1251689ab589262761cdaaf403"
+  ]
+}

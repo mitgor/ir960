@@ -78,13 +78,16 @@ class Pressure(Exception):
     pass
 
 
-def emit_registers(name, parsed, schedule):
+def emit_registers(name, parsed, schedule, module=None):
+    alu, loads, stores = ALU, LOAD, STORE
+    if module:
+        alu, loads, stores = module.tables
     blocks, ops, args, phi, edges, succ = parsed
     # On a word-only ABI, extension/truncation pairs are register aliases.
     alias = {
         d: a[0]
         for d, (op, a, _) in ops.items()
-        if op in ("ZExt", "SExt", "Trunc") and var(a[0])
+        if op in ("ZExt", "SExt", "Trunc", "Copy") and var(a[0])
     }
 
     def canonical(v):
@@ -109,6 +112,8 @@ def emit_registers(name, parsed, schedule):
     # Only remove address nodes when all uses have been folded.
     skip, addr, cond = set(alias), {}, {}
     bits = {}
+    if module:
+        skip.update(module.addresses)
 
     def address(p):
         displacement, scale = 0, 1
@@ -128,7 +133,7 @@ def emit_registers(name, parsed, schedule):
 
     for body in blocks.values():
         for d, op, a in body:
-            if op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
+            if op in loads or op in stores or op in ("LoadPair", "StorePair"):
                 require(var(a[0]), a)
                 addr[a[0]] = address(a[0])
             if op in ("CondBr", "Select"):
@@ -166,7 +171,7 @@ def emit_registers(name, parsed, schedule):
                 skip.add(test)
 
     def inputs(op, a):
-        if op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
+        if op in loads or op in stores or op in ("LoadPair", "StorePair"):
             return addr[a[0]][0] + a[1:]
         if op == "Select":
             return cond[a[0]] + a[1:]
@@ -200,7 +205,9 @@ def emit_registers(name, parsed, schedule):
     # A call changes the global argument registers and opens a new local
     # register frame. Locals in this frame survive the return.
     across = set()
-    nonleaf = any(op.startswith("Call.") for op, _, _ in ops.values())
+    nonleaf = any(
+        op.startswith("Call.") for body in blocks.values() for _, op, _ in body
+    )
     changed = True
     while changed:
         changed = False
@@ -214,11 +221,11 @@ def emit_registers(name, parsed, schedule):
                     continue
                 if d:
                     now.discard(d)
-                    if op.startswith("Call."):
-                        across.update(now)
                     for x in now:
                         graph[x].add(d)
                         graph[d].add(x)
+                if op.startswith("Call."):
+                    across.update(now)
                 now.update(v for v in inputs(op, a) if var(v))
             if live[b] != now:
                 live[b] = now
@@ -243,13 +250,28 @@ def emit_registers(name, parsed, schedule):
         if op in ("ZExt", "SExt", "Trunc"):
             merge(d, a[0])
     regs = dict(args)
+    if module:
+        regs.update(module.addresses)
     # Reserve an even local pair for ldl/stl or emul and one correction word.
     wide = any(
         op in ("SMulShift", "LoadPair") for body in blocks.values() for _, op, _ in body
     )
     pool = ["g" + str(i) for i in range(8)] + [
-        "r" + str(i) for i in range(4, 12 if wide else 16)
+        "r" + str(i) for i in range(4, 12 if wide or module else 16)
     ]
+
+    # Prefer the destination of the next ABI move when interference allows.
+    hints = {}
+    if module:
+        for body in blocks.values():
+            for d, op, a in body:
+                if op.startswith("Call."):
+                    passed = a[1:] if op.startswith("Call.ir_indirect") else a
+                    for i, value in enumerate(passed):
+                        if var(value):
+                            hints.setdefault(value, f"g{i}")
+                    if d:
+                        hints.setdefault(d, "g0")
 
     def assign(v):
         web = group[v]
@@ -260,14 +282,16 @@ def emit_registers(name, parsed, schedule):
                 (r for r in pool if r.startswith("r") and r not in forbidden), None
             )
         elif not color:
-            color = next((r for r in pool if r not in forbidden), None)
+            color = hints.get(v)
+            if not color or color in forbidden:
+                color = next((r for r in pool if r not in forbidden), None)
         if not color or color in forbidden:
             raise Pressure()
         regs.update(dict.fromkeys(web, color))
 
     for v in args:
         assign(v)
-    for v in sorted(group, key=lambda x: -len(graph[x])):
+    for v in sorted(group, key=lambda x: (x not in hints, -len(graph[x]))):
         if v not in regs:
             assign(v)
     # Hoisted constants must also survive calls. A parallel-copy scratch
@@ -275,9 +299,9 @@ def emit_registers(name, parsed, schedule):
     pool = [
         r for r in pool if r not in regs.values() and (not nonleaf or r.startswith("r"))
     ]
-    if not pool:
+    if not pool and not module:
         raise Pressure()
-    tmp = pool.pop()
+    tmp = "r12" if module else pool.pop()
     constants = {}
 
     def reg(x):
@@ -288,6 +312,8 @@ def emit_registers(name, parsed, schedule):
             return str(n)
         if n not in constants:
             if not pool:
+                if module:
+                    return module.literal(n)
                 raise Pressure()
             constants[n] = pool.pop()
         return constants[n]
@@ -316,6 +342,8 @@ def emit_registers(name, parsed, schedule):
     def emit(s):
         body.append(s)
 
+    if module and module.frame:
+        emit(f"lda {module.frame}(sp),sp")
     for v, incoming in args.items():
         if regs[v] != incoming:
             emit(f"mov {incoming},{regs[v]}")
@@ -328,9 +356,17 @@ def emit_registers(name, parsed, schedule):
                 continue
             dst = regs.get(d)
             if op.startswith("Call."):
+                target = "_" + op[5:]
+                if module and op[5:] in ("ir_indirect0", "ir_indirect3"):
+                    ptr, *a = a
+                    if a:
+                        emit(f"mov {reg(ptr)},r13")
+                        target = "(r13)"
+                    else:
+                        target = f"({reg(ptr)})"
                 body.extend(parallel((f"g{i}", reg(v)) for i, v in enumerate(a)))
-                emit(f"callx _{op[5:]}")
-                if dst != "g0":
+                emit(f"callx {target}")
+                if dst and dst != "g0":
                     emit(f"mov g0,{dst}")
             elif op == "SMulShift":
                 x, y = map(reg, a[:2])
@@ -350,34 +386,37 @@ def emit_registers(name, parsed, schedule):
                 prefix = "cmpi" if op.startswith("S") else "cmpo"
                 emit(f"{prefix} {x},{y}")
                 emit(f"test{CMP[op]} {dst}")
-            elif op in ALU:
+            elif op in alu:
                 x, y = a
                 if op == "Add" and not var(y) and -31 <= int(y) < 0:
                     emit(f"subo {-int(y)},{reg(x)},{dst}")
                 elif op == "Add" and var(x) and not var(y) and 32 <= int(y) <= 4095:
                     emit(f"lda {y}({reg(x)}),{dst}")
                 else:
-                    emit(f"{ALU[op]} {reg(y)},{reg(x)},{dst}")
+                    emit(f"{alu[op]} {reg(y)},{reg(x)},{dst}")
             elif op in ("ZExt", "SExt", "Trunc"):
                 if dst != reg(a[0]):
                     emit(f"mov {reg(a[0])},{dst}")
-            elif op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
+            elif op in loads or op in stores or op in ("LoadPair", "StorePair"):
                 p, scale, disp = addr[a[0]]
-                ref = (str(disp) if disp else "") + "(" + reg(p[0]) + ")"
+                if module and p[0] in module.addresses:
+                    ref = module.reference(p[0], disp)
+                else:
+                    ref = (str(disp) if disp else "") + "(" + reg(p[0]) + ")"
                 if len(p) == 2:
                     ref += "[" + reg(p[1]) + "*" + str(scale) + "]"
                 if op == "LoadPair":
                     emit(f"ldl {ref},r12")
                 elif op == "StorePair":
                     emit(f"stl r12,{ref}")
-                elif op in LOAD:
-                    emit(f"{LOAD[op]} {ref},{dst}")
+                elif op in loads:
+                    emit(f"{loads[op]} {ref},{dst}")
                 else:
                     val = reg(a[1])
                     if val.isdigit():
                         emit(f"mov {val},{tmp}")
                         val = tmp
-                    emit(f"{STORE[op]} {val},{ref}")
+                    emit(f"{stores[op]} {val},{ref}")
             elif op == "Select":
                 test, yes, no = a
                 mode, pair, _ = ops[test]
@@ -388,6 +427,14 @@ def emit_registers(name, parsed, schedule):
                 require(not y.isdigit(), pair)
                 take = label("select" + d[1:])
                 prefix = "cmpib" if mode.startswith("S") else "cmpob"
+                if module and dst in (reg(yes), reg(no)):
+                    if dst == reg(no):
+                        suffix = module.inverse[suffix]
+                        yes, no = no, yes
+                    emit(f"{prefix}{suffix} {x},{y},{take}")
+                    emit(f"mov {reg(no)},{dst}")
+                    emit(take + ":")
+                    continue
                 emit(f"{prefix}{suffix} {x},{y},{take}")
                 emit(f"mov {reg(no)},{dst}")
                 emit(f"b {take}_done")
@@ -403,6 +450,15 @@ def emit_registers(name, parsed, schedule):
                     if y.isdigit():
                         x, y, suffix = y, x, SWAP[suffix]
                     require(not y.isdigit(), pair)
+                    flip = (
+                        module
+                        and t == order[i + 1]
+                        and not copies((b, t))
+                        and not copies((b, f))
+                    )
+                    if flip:
+                        t, f = f, t
+                        suffix = module.inverse[suffix]
                     patch = copies((b, t))
                     target = label(t)
                     if patch:
@@ -410,11 +466,12 @@ def emit_registers(name, parsed, schedule):
                         extra.extend([target + ":", *patch, "b " + label(t)])
                     prefix = "cmpib" if mode.startswith("S") else "cmpob"
                     if test in bits:
-                        opbit = "bbc" if mode == "Eq" else "bbs"
+                        opbit = "bbc" if suffix == "e" else "bbs"
                         emit(f"{opbit} {bits[test]},{y},{target}")
                     else:
                         emit(f"{prefix}{suffix} {x},{y},{target}")
-                f = a[-1]
+                else:
+                    f = a[-1]
                 body.extend(copies((b, f)))
                 if f != order[i + 1]:
                     emit("b " + label(f))
@@ -425,6 +482,9 @@ def emit_registers(name, parsed, schedule):
             else:
                 raise ValueError("unsupported operation " + op)
     init = [f"ldconst 0x{v & 0xFFFFFFFF:x},{r}" for v, r in constants.items()]
+    if module:
+        body = module.finish(body + extra)
+        extra = []
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
     )

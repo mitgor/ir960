@@ -13,7 +13,7 @@ def var(x):
     return x.startswith("%")
 
 
-def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
+def parse(text, name, abi, internal, imports, alu, cmp, loads, stores, *, module=False):
     ptr_return = abi.endswith("->p")
     if ptr_return:
         abi = abi[:-3]
@@ -103,21 +103,30 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
                 "SExt": 1,
                 "Select": 3,
             }
+            if module:
+                arity.update(Address=0, Copy=1)
             if op in alu or op in cmp or op in stores:
                 arity[op] = 2
             if op == "Store.i64":
                 arity[op] = 2
             if op in loads or op == "Load.i64":
                 arity[op] = 1
+            ret = "i32"
             if op.startswith("Call."):
                 sig = imports[op[5:]]
-                require(re.fullmatch(r"[pi]{0,8}", sig) and ty == "i32", ctx)
+                if module:
+                    sig, ret = sig
+                    require(ty == ret, ctx)
+                else:
+                    require(re.fullmatch(r"[pi]{0,8}", sig) and ty == "i32", ctx)
                 arity[op] = len(sig)
             require(arity.get(op) == len(a), ctx)
             require(
                 bool(d)
                 == (
-                    op not in stores and op not in ("Br", "CondBr", "Ret", "Store.i64")
+                    op not in stores
+                    and op not in ("Br", "CondBr", "Ret", "Store.i64")
+                    and not (module and op.startswith("Call.") and ret is None)
                 ),
                 ctx,
             )
@@ -284,7 +293,9 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
                 require(
                     all(
                         not var(v) or wide(v) == (t == "p")
-                        for v, t in zip(a, imports[op[5:]])
+                        for v, t in zip(
+                            a, imports[op[5:]][0] if module else imports[op[5:]]
+                        )
                     ),
                     ctx,
                 )
@@ -293,7 +304,7 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
             if op in ("CondBr", "Select"):
                 require(var(a[0]) and ops[a[0]][0] in cmp, ctx)
             if op in loads or op in stores or op in ("Load.i64", "Store.i64"):
-                require(wide(a[0]), ctx)
+                require(wide(a[0]) != module, ctx)
     combine_wide(blocks, ops, phi)
     return blocks, ops, args, phi, edges, succ
 
