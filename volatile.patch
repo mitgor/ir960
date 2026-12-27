@@ -1,0 +1,18 @@
+diff --git a/src/ir/print.cpp b/src/ir/print.cpp
+index 5c66f52..ab14def 100644
+--- a/src/ir/print.cpp
++++ b/src/ir/print.cpp
+@@ -49,6 +49,13 @@ void print(const Function& f, FILE* out) {
+             if (i->ty != Ty::None) std::fprintf(out, "%%%d:%s = ", i->id, ty_name(i->ty));
+             std::fprintf(out, "%s", op_name(i->op));
+             if (i->op == Op::Load || i->op == Op::Store) std::fprintf(out, ".%s%s", i->mem_signed && i->op == Op::Load ? "s" : "", ty_name(i->mem));
++            // Preserve the width and kind of volatile accesses for IR960.
++            if (i->op == Op::Syscall) {
++                if (asm_kind(i) == AsmOp::AtomicLoad)
++                    std::fprintf(out, ".read%d", int(asm_arg(i)));
++                else if (asm_kind(i) == AsmOp::AtomicStore)
++                    std::fprintf(out, ".write%d", int(asm_arg(i)));
++            }
+             if (i->tbaa) std::fprintf(out, "!t%d", i->tbaa);
+             if (i->op == Op::Call) std::fprintf(out, " @%s", i->callee->name.c_str());
+             if (i->op == Op::Arg || i->op == Op::Alloca || i->op == Op::GlobalAddr || i->op == Op::StrAddr
