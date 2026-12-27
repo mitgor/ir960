@@ -11,7 +11,6 @@ for spec in "$@"; do
         512) key=experiments/tune/route.txt ;;
         640) key=experiments/three/route.txt ;;
         *) exit 2 ;;
-        *) exit 2 ;;
     esac
     dst="$out/$spec"
     echo "Replaying $spec"

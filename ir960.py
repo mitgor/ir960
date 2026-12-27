@@ -92,6 +92,7 @@ def emit_registers(name, parsed, schedule, module=None):
 
     tune = module is not None and module.tune
     compact = tune and module.compact
+    extended = compact and module.extended
     if tune:
         alias.update(module.repeated_loads(blocks, succ))
 
@@ -126,7 +127,12 @@ def emit_registers(name, parsed, schedule, module=None):
     def address(p):
         displacement, scale = 0, 1
         op, a, _ = ops[p]
-        if op == "Add" and var(a[0]) and not var(a[1]) and 0 <= int(a[1]) <= 4095:
+        if (
+            op == "Add"
+            and var(a[0])
+            and not var(a[1])
+            and (-4095 if extended else 0) <= int(a[1]) <= 4095
+        ):
             displacement = int(a[1])
             p = a[0]
             op, a, _ = ops[p]
@@ -359,6 +365,11 @@ def emit_registers(name, parsed, schedule, module=None):
         n = int(x)
         if 0 <= n < 32:
             return str(n)
+        if extended:
+            # Rematerialize a one-off literal only on its chosen path.
+            if uses[x] == 1 and n & 0xFFFFFFFF != 0xFFFFFFFF:
+                return module.literal(n)
+            n &= 0xFFFFFFFF
         if n not in constants:
             if not pool:
                 if module:
@@ -395,6 +406,11 @@ def emit_registers(name, parsed, schedule, module=None):
         x, y = a
         if op == "Add" and not var(y) and -31 <= int(y) < 0:
             return f"subo {-int(y)},{reg(x)},{dst}"
+        if extended and op == "Add" and var(x) and not var(y) and not 0 <= int(y) < 32:
+            if x in module.addresses:
+                return f"lda {module.reference(x, int(y))},{dst}"
+            disp = ((int(y) + 2**31) & 0xFFFFFFFF) - 2**31
+            return f"lda {disp}({reg(x)}),{dst}"
         if op == "Add" and var(x) and not var(y) and 32 <= int(y) <= 4095:
             return f"lda {y}({reg(x)}),{dst}"
         return f"{alu[op]} {reg(y)},{reg(x)},{dst}"
@@ -418,7 +434,11 @@ def emit_registers(name, parsed, schedule, module=None):
             dst = regs.get(d)
             if op.startswith("Call."):
                 target = "_" + op[5:]
-                if module and op[5:] in ("ir_indirect0", "ir_indirect3"):
+                if module and op[5:] in (
+                    "ir_indirect0",
+                    "ir_indirect1",
+                    "ir_indirect3",
+                ):
                     ptr, *a = a
                     if a:
                         emit(f"mov {reg(ptr)},r13")

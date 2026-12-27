@@ -75,10 +75,11 @@ class Module:
         {**STORE, "Store.i16": "stos"},
     )
 
-    def __init__(self, *, tune=False, compact=False, distinct_words=()):
+    def __init__(self, *, tune=False, compact=False, extended=False, distinct_words=()):
         self.distinct_words = frozenset(distinct_words)
-        self.compact = compact
-        self.tune = tune or compact
+        self.extended = extended
+        self.compact = compact or extended
+        self.tune = tune or self.compact
         self.addresses = {}
         self.values = {}
         self.frame = 0
@@ -194,6 +195,13 @@ class Module:
                 head, fall, taken, join = order[i : i + 4]
                 if succ[head] == [taken, fall] and succ[fall] == succ[taken] == [join]:
                     cold.add(taken)
+                if (
+                    self.extended
+                    and len(succ[head]) == 2
+                    and set(succ[head]) == {fall, join}
+                    and succ[fall] == succ[taken] == [join]
+                ):
+                    cold.add(taken)
             order.sort(key=lambda b: b in cold)
         return order
 
@@ -240,12 +248,25 @@ class Module:
         _, ref = self.values[self.addresses[key]]
         if ref.endswith("(fp)"):
             return f"{int(ref[:-4]) + disp}(fp)"
-        return f"{ref}+{disp}" if disp else ref
+        return f"{ref}{disp:+d}" if disp else ref
 
     def finish(self, lines):
         # Rematerialize a relocation or a large constant at its use. In
         # particular, edge copies must execute only on the chosen edge.
         result = []
+        if self.extended:
+            # Cache a repeated symbol operand (such as the list sentinel)
+            # in r3, outside the allocator and the copy scratch registers.
+            tokens = Counter(
+                t
+                for line in lines
+                for t in re.findall(r"@\d+", line)
+                if self.values[t][0] == "lda"
+            )
+            if tokens and tokens.most_common(1)[0][1] > 1:
+                key = tokens.most_common(1)[0][0]
+                result.append(f"lda {self.values[key][1]},r3")
+                lines = [re.sub(key + r"\b", "r3", line) for line in lines]
         for line in lines:
             if (
                 not self.frame

@@ -134,7 +134,11 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores, *, module
                 succ[b] = a[1:] if op == "CondBr" else a if op == "Br" else []
                 require(len(set(succ[b])) == len(succ[b]), ctx)
             if op in ("Shl", "Shr", "Sar"):
-                require(a[1].isdigit() and 0 <= int(a[1]) < 32, ctx)
+                require(
+                    (module and op == "Sar" and var(a[1]))
+                    or (a[1].isdigit() and 0 <= int(a[1]) < 32),
+                    ctx,
+                )
             if op == "Load.i64":
                 require(ty == "i64", ctx)
             if ty == "i64" and op == "Mul":

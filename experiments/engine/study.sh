@@ -23,7 +23,7 @@ docker run --rm --pull never --network none --platform linux/amd64 "${mounts[@]}
     -v "$I960_WORK/tc:/work/tc:ro" i960-repro-toolchain:22.04 bash -ec \
     'bash /port/experiments/engine/objects.sh; bash /port/experiments/engine/link.sh'
 PYTHONPATH=. pypy3 experiments/engine/check.py "$out"
-if [[ ${3:-} == --top10 || ${3:-} == --tune || ${3:-} == --three ]]; then
+if [[ ${3:-} == --top10 || ${3:-} == --tune || ${3:-} == --three || ${3:-} == --next ]]; then
     exec bash experiments/ten/study.sh "$out" "$3"
 fi
 bash experiments/engine/replay.sh "$out"

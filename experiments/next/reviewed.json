@@ -1,0 +1,12 @@
+{
+  "R_StoreWallRange": "82b7ba4d4daf43cfdc06be8230d696889b1c751c8fcb8ff5cbc0471fd7657902",
+  "R_DrawSprite": "c294e780c56943e12dbfc0c5fcafc4dd559264753c6e60a29a6fab6837cecbe7",
+  "P_MobjThinker": "fa295c3113fe35cb92bb193a555ff28c364102491e0972311fb7861b9d90b58e",
+  "R_DrawPlanes": "fb8c3f63107bcf16ebf8feadad4e9762ff004399e57b04021b87e038ae33ce77",
+  "W_CacheLumpNum": "e4c5bef73bbdc5a87010ffeabc80621d298beefa78d560aa3f1d1f978d02999f",
+  "Z_ChangeTag2": "3d5083347271aa708ef8a8bf1d9ce105cffd59b530c252180d063a30b6eeb7f9",
+  "R_PointToAngle": "4d342674925fbb5a2cf604c6bf06d51afa6f506bdbffab4f45cfeff1094fb746",
+  "R_GetColumn": "bc0f8a91ed538ccebf4733ceca099311bd7827a41a73835d36e0e4e066702877",
+  "SlopeDiv": "019679dc309379ef746cd839d2529dfbf73fe7a914712c0a74a4b5ea33044216",
+  "P_RunThinkers": "1c5b3a6a482ff84f8e8938633d901a67f34c8a76715e9e955a3178738026e2be"
+}
