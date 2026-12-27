@@ -1,18 +1,42 @@
-diff --git a/src/ir/print.cpp b/src/ir/print.cpp
-index 5c66f52..ab14def 100644
+--- a/src/ir/lower.cpp
++++ b/src/ir/lower.cpp
+@@ -868,7 +868,7 @@
+         return (t->atomic || t->vol || vol) && (t->is_integer() || t->is_ptr() || t->is_float()) && t->size <= 8;
+     }
+     static u32 access_width(const Type* t) {
+-        return u32(t->size) | (arch_info.arch == Arch::A64 && !t->atomic ? asm_plain_access : 0);
++        return u32(t->size) | (!t->atomic ? asm_plain_access : 0);
+     }
+     static bool atomic_word_struct(const Type* t) {
+         return t->atomic && t->is_struct() && t->size <= 8 && std::has_single_bit(t->size);
 --- a/src/ir/print.cpp
 +++ b/src/ir/print.cpp
-@@ -49,6 +49,13 @@ void print(const Function& f, FILE* out) {
+@@ -49,6 +49,13 @@
              if (i->ty != Ty::None) std::fprintf(out, "%%%d:%s = ", i->id, ty_name(i->ty));
              std::fprintf(out, "%s", op_name(i->op));
              if (i->op == Op::Load || i->op == Op::Store) std::fprintf(out, ".%s%s", i->mem_signed && i->op == Op::Load ? "s" : "", ty_name(i->mem));
-+            // Preserve the width and kind of volatile accesses for IR960.
-+            if (i->op == Op::Syscall) {
++            // Only scalar volatile loads/stores carry the plain-access flag.
++            if (i->op == Op::Syscall && (asm_arg(i) & asm_plain_access)) {
 +                if (asm_kind(i) == AsmOp::AtomicLoad)
-+                    std::fprintf(out, ".read%d", int(asm_arg(i)));
++                    std::fprintf(out, ".volatile_read%d", int(asm_arg(i) & ~asm_plain_access));
 +                else if (asm_kind(i) == AsmOp::AtomicStore)
-+                    std::fprintf(out, ".write%d", int(asm_arg(i)));
++                    std::fprintf(out, ".volatile_write%d", int(asm_arg(i) & ~asm_plain_access));
 +            }
              if (i->tbaa) std::fprintf(out, "!t%d", i->tbaa);
              if (i->op == Op::Call) std::fprintf(out, " @%s", i->callee->name.c_str());
              if (i->op == Op::Arg || i->op == Op::Alloca || i->op == Op::GlobalAddr || i->op == Op::StrAddr
+--- a/src/ir/unroll.cpp
++++ b/src/ir/unroll.cpp
+@@ -348,6 +348,12 @@
+         Inst* trip = counts_down_by_one ? gb.make(Op::Sub, iv_ty, {start, bound})
+                           : gb.make(Op::Sub, uns ? iv_ty : Ty::I64, {b64, s64});
+         int factor = n <= max_body_x8 ? 2 * base_unroll_factor : n <= max_body_x4 || rotation ? base_unroll_factor : 2;
++        // Trade loop overhead against code size for IR960. Never retune
++        // loops that the normal pass already expands by four or eight.
++        if (const char* n = std::getenv("IR960_UNROLL"); factor == 2 && n &&
++            n[0] == 'a' && !n[1]) factor = counts_down_by_one ? 8 : 4;
++        if (const char* n = std::getenv("IR960_UNROLL"); factor == 2 && n &&
++            (*n == '4' || *n == '8') && !n[1]) factor = *n - '0';
+         Inst* enough;
+         if (counts_down_by_one) {
+             enough = gb.make(Op::Uge, Ty::I32, {trip, ib_.entry_const(iv_ty, factor)});

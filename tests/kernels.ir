@@ -11,11 +11,11 @@ b2:  ; preds b1 b2
   %65:i32 = Phi [b1: %3], [b2: %108]
   %66:i64 = Shl %64, 2
   %67:i64 = Add %2, %66
-  %68:i64 = Syscall.read4 0, %67
+  %68:i64 = Syscall.volatile_read4 0, %67
   %69:i32 = Trunc %68
   %70:i64 = Add %1, %66
   %71:i64 = ZExt %69
-  %72:i64 = Syscall.write4 0, %70, %71
+  %72:i64 = Syscall.volatile_write4 0, %70, %71
   %73:i32 = And %69, 255
   %74:i32 = Xor %65, %73
   %76:i32 = Shr %69, 8
@@ -30,11 +30,11 @@ b2:  ; preds b1 b2
   %84:i32 = Shr %69, 24
   %85:i32 = Xor %83, %84
   %89:i64 = Add %67, 4
-  %90:i64 = Syscall.read4 0, %89
+  %90:i64 = Syscall.volatile_read4 0, %89
   %91:i32 = Trunc %90
   %92:i64 = Add %70, 4
   %93:i64 = ZExt %91
-  %94:i64 = Syscall.write4 0, %92, %93
+  %94:i64 = Syscall.volatile_write4 0, %92, %93
   %86:i32 = Mul %85, 16777619
   %95:i32 = And %91, 255
   %96:i32 = Xor %86, %95
@@ -63,11 +63,11 @@ b5:  ; preds b5 b4
   %7:i32 = Phi [b5: %46], [b4: %108]
   %11:i64 = Shl %54, 2
   %12:i64 = Add %2, %11
-  %14:i64 = Syscall.read4 0, %12
+  %14:i64 = Syscall.volatile_read4 0, %12
   %15:i32 = Trunc %14
   %19:i64 = Add %1, %11
   %20:i64 = ZExt %15
-  %22:i64 = Syscall.write4 0, %19, %20
+  %22:i64 = Syscall.volatile_write4 0, %19, %20
   %24:i32 = And %15, 255
   %25:i32 = Xor %7, %24
   %29:i32 = Shr %15, 8
@@ -170,17 +170,17 @@ b2:  ; preds b1 b2
   %38:i64 = Phi [b1: 0], [b2: %54]
   %39:i64 = Shl %38, 2
   %40:i64 = Add %2, %39
-  %41:i64 = Syscall.read4 0, %40
+  %41:i64 = Syscall.volatile_read4 0, %40
   %43:i64 = Add %1, %39
   %42:i32 = Trunc %41
   %44:i64 = ZExt %42
-  %45:i64 = Syscall.write4 0, %43, %44
+  %45:i64 = Syscall.volatile_write4 0, %43, %44
   %48:i64 = Add %40, 4
-  %49:i64 = Syscall.read4 0, %48
+  %49:i64 = Syscall.volatile_read4 0, %48
   %50:i32 = Trunc %49
   %51:i64 = Add %43, 4
   %52:i64 = ZExt %50
-  %53:i64 = Syscall.write4 0, %51, %52
+  %53:i64 = Syscall.volatile_write4 0, %51, %52
   %54:i64 = Add %38, 2
   %55:i32 = Slt %54, 1023
   CondBr %55, b2, b3
@@ -193,11 +193,11 @@ b5:  ; preds b5 b4
   %28:i64 = Phi [b5: %30], [b4: %54]
   %9:i64 = Shl %28, 2
   %10:i64 = Add %2, %9
-  %12:i64 = Syscall.read4 0, %10
+  %12:i64 = Syscall.volatile_read4 0, %10
   %13:i32 = Trunc %12
   %17:i64 = Add %1, %9
   %18:i64 = ZExt %13
-  %20:i64 = Syscall.write4 0, %17, %18
+  %20:i64 = Syscall.volatile_write4 0, %17, %18
   %30:i64 = Add %28, 1
   %24:i32 = Slt %30, 1024
   CondBr %24, b5, b6
