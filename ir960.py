@@ -61,6 +61,14 @@ def compile_one(text, name, abi, internal=False, imports=None, schedule=False):
     try:
         return emit_registers(name, parsed, schedule)
     except Pressure:
+        require(
+            not any(
+                op in ("SMulShift", "LoadPair")
+                for body in parsed[0].values()
+                for _, op, _ in body
+            ),
+            "wide operations cannot spill",
+        )
         # The fast path mutates its SSA graph while folding aliases.
         parsed = parse(text, name, abi, internal, imports or {}, ALU, CMP, LOAD, STORE)
     return emit_stack(name, parsed, ALU, CMP, LOAD, STORE)
@@ -120,7 +128,7 @@ def emit_registers(name, parsed, schedule):
 
     for body in blocks.values():
         for d, op, a in body:
-            if op in LOAD or op in STORE:
+            if op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
                 require(var(a[0]), a)
                 addr[a[0]] = address(a[0])
             if op in ("CondBr", "Select"):
@@ -158,7 +166,7 @@ def emit_registers(name, parsed, schedule):
                 skip.add(test)
 
     def inputs(op, a):
-        if op in LOAD or op in STORE:
+        if op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
             return addr[a[0]][0] + a[1:]
         if op == "Select":
             return cond[a[0]] + a[1:]
@@ -235,7 +243,13 @@ def emit_registers(name, parsed, schedule):
         if op in ("ZExt", "SExt", "Trunc"):
             merge(d, a[0])
     regs = dict(args)
-    pool = ["g" + str(i) for i in range(8)] + ["r" + str(i) for i in range(4, 16)]
+    # Reserve an even local pair for ldl/stl or emul and one correction word.
+    wide = any(
+        op in ("SMulShift", "LoadPair") for body in blocks.values() for _, op, _ in body
+    )
+    pool = ["g" + str(i) for i in range(8)] + [
+        "r" + str(i) for i in range(4, 12 if wide else 16)
+    ]
 
     def assign(v):
         web = group[v]
@@ -318,6 +332,24 @@ def emit_registers(name, parsed, schedule):
                 emit(f"callx _{op[5:]}")
                 if dst != "g0":
                     emit(f"mov g0,{dst}")
+            elif op == "SMulShift":
+                x, y = map(reg, a[:2])
+                shift = int(a[2])
+                # emul is unsigned. Subtract the other operand from the
+                # high half for each negative input, then extract bits k..k+31.
+                emit(f"emul {x},{y},r12")
+                for lhs, rhs in ((x, y), (y, x)):
+                    emit(f"shri 31,{lhs},r14")
+                    emit(f"and {rhs},r14,r14")
+                    emit("subo r14,r13,r13")
+                emit(f"shlo {32 - shift},r13,r13")
+                emit(f"shro {shift},r12,r12")
+                emit(f"or r12,r13,{dst}")
+            elif op in CMP:
+                x, y = map(reg, a)
+                prefix = "cmpi" if op.startswith("S") else "cmpo"
+                emit(f"{prefix} {x},{y}")
+                emit(f"test{CMP[op]} {dst}")
             elif op in ALU:
                 x, y = a
                 if op == "Add" and not var(y) and -31 <= int(y) < 0:
@@ -329,12 +361,16 @@ def emit_registers(name, parsed, schedule):
             elif op in ("ZExt", "SExt", "Trunc"):
                 if dst != reg(a[0]):
                     emit(f"mov {reg(a[0])},{dst}")
-            elif op in LOAD or op in STORE:
+            elif op in LOAD or op in STORE or op in ("LoadPair", "StorePair"):
                 p, scale, disp = addr[a[0]]
                 ref = (str(disp) if disp else "") + "(" + reg(p[0]) + ")"
                 if len(p) == 2:
                     ref += "[" + reg(p[1]) + "*" + str(scale) + "]"
-                if op in LOAD:
+                if op == "LoadPair":
+                    emit(f"ldl {ref},r12")
+                elif op == "StorePair":
+                    emit(f"stl r12,{ref}")
+                elif op in LOAD:
                     emit(f"{LOAD[op]} {ref},{dst}")
                 else:
                     val = reg(a[1])
@@ -398,7 +434,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ir", type=Path)
     parser.add_argument(
-        "exports", nargs="+", help="name:signature where p=pointer, i=32-bit word"
+        "exports",
+        nargs="+",
+        help="name:signature where p=pointer, i=32-bit word, optional ->p returns a pointer argument",
     )
     parser.add_argument(
         "--internal",

@@ -17,9 +17,13 @@ cp "$source_dir/ftlc-a64-linux" "$out/source/"
     chmod +x ftlc-a64-linux
     patch -p1 < "$port/volatile.patch" >&2
 )
-front=(docker run --rm --platform linux/arm64 --network none -v "$out/source:/src"
+front=(docker run --rm --pull never --platform linux/arm64 --network none -v "$out/source:/src"
        -v "$port:/port:ro" -w /src -e FTLC_NOCACHE=1 -e CXX=./ftlc-a64-linux alpine:3.22)
 "${front[@]}" sh /port/build-front.sh
+if [[ ${1:-} == --engine ]]; then
+    cd "$port"
+    exec bash experiments/engine/study.sh "$out" "$work"
+fi
 if [[ ${1:-} == --study ]]; then
     cd "$port"
     exec bash experiments/study.sh "$out" "$work"
@@ -29,6 +33,6 @@ flags=()
 for spec in "${exports[@]}"; do flags+=("-Wl,--export=${spec%:*}"); done
 "${front[@]}" env IR960_UNROLL="${IR960_UNROLL:-a}" ./cross/ir960-front -O2 --emit-ir -mexec-model=reactor "${flags[@]}" /port/kernels.c > "$out/input.ir"
 python3 "$port/ir960.py" "$out/input.ir" "${exports[@]}" > "$out/ir960.s"
-docker run --rm --platform linux/amd64 --network none -v "$work/tc:/work/tc:ro" \
+docker run --rm --pull never --platform linux/amd64 --network none -v "$work/tc:/work/tc:ro" \
     -v "$port:/port:ro" -v "$out:/out" i960-repro-toolchain:22.04 sh /port/assemble.sh
 pypy3 "$port/bench.py" "$out" | tee "$out/results.json"

@@ -1,7 +1,7 @@
 """Validate the small FTLC dialect before discarding operand widths."""
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 
 def require(ok, what):
@@ -14,6 +14,9 @@ def var(x):
 
 
 def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
+    ptr_return = abi.endswith("->p")
+    if ptr_return:
+        abi = abi[:-3]
     require(
         re.fullmatch(r"[a-zA-Z_]\w*", name) and re.fullmatch("[pi]{0,8}", abi), name
     )
@@ -26,7 +29,7 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
     require(len(matches) == 1, f"expected one definition of {symbol}")
     params, result, body = matches[0]
     require(
-        result in ("i32", "void")
+        (result == "i64" if ptr_return else result in ("i32", "void"))
         and params == ", ".join("i64" if t == "p" else "i32" for t in abi),
         f"{name} signature {abi}",
     )
@@ -94,7 +97,7 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
             arity = {
                 "Br": 1,
                 "CondBr": 3,
-                "Ret": int(result == "i32"),
+                "Ret": int(result != "void"),
                 "Trunc": 1,
                 "ZExt": 1,
                 "SExt": 1,
@@ -102,7 +105,9 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
             }
             if op in alu or op in cmp or op in stores:
                 arity[op] = 2
-            if op in loads:
+            if op == "Store.i64":
+                arity[op] = 2
+            if op in loads or op == "Load.i64":
                 arity[op] = 1
             if op.startswith("Call."):
                 sig = imports[op[5:]]
@@ -110,17 +115,30 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
                 arity[op] = len(sig)
             require(arity.get(op) == len(a), ctx)
             require(
-                bool(d) == (op not in stores and op not in ("Br", "CondBr", "Ret")), ctx
+                bool(d)
+                == (
+                    op not in stores and op not in ("Br", "CondBr", "Ret", "Store.i64")
+                ),
+                ctx,
             )
             if op in ("CondBr", "Br", "Ret"):
                 succ[b] = a[1:] if op == "CondBr" else a if op == "Br" else []
                 require(len(set(succ[b])) == len(succ[b]), ctx)
             if op in ("Shl", "Shr", "Sar"):
                 require(a[1].isdigit() and 0 <= int(a[1]) < 32, ctx)
+            if op == "Load.i64":
+                require(ty == "i64", ctx)
+            if ty == "i64" and op == "Mul":
+                require(all(ops.get(v, ("",))[0] == "SExt" for v in a), ctx)
             if ty == "i64":
                 require(
                     op
                     in (
+                        "And",
+                        "Or",
+                        "Load.i64",
+                        "Mul",
+                        "Sar",
                         "Add",
                         "Shl",
                         "ZExt",
@@ -179,6 +197,9 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
     for d, (op, a, ty) in ops.items():
         if ty != "i64":
             continue
+        if op == "And" and a[1].isdigit() and int(a[1]) < 1 << 31:
+            signed.add(d)
+            unsigned.add(d)
         if op in ("SExt", "Load.si32"):
             signed.add(d)
         if op in ("ZExt", "Load.i32", "Load.i8", "Arg"):
@@ -254,7 +275,11 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
                     ctx,
                 )
             elif op == "Ret" and a:
-                require(not wide(a[0]), ctx)
+                # A pointer result needs an explicit ABI and must return an
+                # original pointer unchanged. Other i64 results stay forbidden.
+                require(
+                    a[0] in args and wide(a[0]) if ptr_return else not wide(a[0]), ctx
+                )
             elif op.startswith("Call."):
                 require(
                     all(
@@ -267,6 +292,65 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores):
                 require(all(not var(v) or wide(v) == wide(d) for v in a[1:]), ctx)
             if op in ("CondBr", "Select"):
                 require(var(a[0]) and ops[a[0]][0] in cmp, ctx)
-            if op in loads or op in stores:
+            if op in loads or op in stores or op in ("Load.i64", "Store.i64"):
                 require(wide(a[0]), ctx)
+    combine_wide(blocks, ops, phi)
     return blocks, ops, args, phi, edges, succ
+
+
+def combine_wide(blocks, ops, phi):
+    """Preserve both words only in proved, single-use, adjacent operations.
+
+    Never pass a true wide SSA definition on to the low-word allocator.
+    Check operands and dominance on the original IR before combining.
+    """
+    uses = Counter(v for body in blocks.values() for _, _, a in body for v in a)
+    uses.update(v for values in phi.values() for v in values)
+    for b, body in blocks.items():
+        out = []
+        i = 0
+        while i < len(body):
+            d, op, a = body[i]
+            ctx = f"{b}: {d} {op} requires a single-use wide pattern"
+            if op == "Load.i64":
+                require(uses[d] == 1 and i + 1 < len(body), ctx)
+                # Address computation may sit between the two accesses.
+                # Preserve the load position and forbid any intervening memory
+                # operation or other use of the reserved register pair.
+                j = i + 1
+                while j < len(body) and body[j][1] == "Add":
+                    j += 1
+                require(j < len(body), ctx)
+                _, store, pair = body[j]
+                require(store == "Store.i64" and pair[1] == d, ctx)
+                out.append((None, "LoadPair", a))
+                out.extend(body[i + 1 : j])
+                out.append((None, "StorePair", [pair[0]]))
+                del ops[d]
+                i = j + 1
+            elif op == "Mul" and ops[d][2] == "i64":
+                require(uses[d] == 1 and i + 2 < len(body), ctx)
+                mid, shift, s = body[i + 1]
+                dest, trunc, t = body[i + 2]
+                require(
+                    shift == "Sar"
+                    and ops[mid][2] == "i64"
+                    and s[0] == d
+                    and 0 < int(s[1]) < 32
+                    and uses[mid] == 1
+                    and trunc == "Trunc"
+                    and t == [mid],
+                    ctx,
+                )
+                operands = [*a, s[1]]
+                out.append((dest, "SMulShift", operands))
+                ops[dest] = ("SMulShift", operands, "i32")
+                del ops[d], ops[mid]
+                i += 3
+            else:
+                require(
+                    op != "Store.i64" and not (op == "Sar" and ops[d][2] == "i64"), ctx
+                )
+                out.append(body[i])
+                i += 1
+        blocks[b] = out
