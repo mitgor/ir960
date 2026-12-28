@@ -1,10 +1,12 @@
 # IR960
 
-**[i960 / RTEMS development branch](ports/rtems/README.md)** · [RTEMS kernel benchmarks](ports/rtems/nine/README.md) · [Gzip benchmark](ports/rtems/gzip/README.md) · [Self-hosting native C subset](ports/rtems/selfhost/README.md)
-
 IR960 is an experimental compiler for selected freestanding C functions on Intel i960 processors. It takes optimized [FTLC](https://github.com/rysana-os/ftlc) intermediate representation, validates the requested functions and emits native i960 assembly. Its first target is the **80960RS** in the Mylex AcceleRAID 160.
 
 [Documentation](docs/README.md) · [Compiler](docs/compiler.md) · [i960 architecture](docs/i960/architecture.md) · [Assembler](docs/i960/assembler.md) · [Optimization history](docs/improvements.md) · [Roadmap](ROADMAP.md)
+
+IR960 builds freestanding code without an RTEMS checkout, headers or runtime. [RTEMS](ports/rtems/README.md) is an optional port and a test environment for [kernel functions](ports/rtems/nine/README.md), [gzip](ports/rtems/gzip/README.md) and the [self-hosted subset](ports/rtems/selfhost/README.md).
+
+**Current development** · [80960JT optimization roadmap](ROADMAP.md#80960jt-speed-mode) · [Intel manual findings](docs/i960/optimization.md) · [Six gzip experiments](ports/rtems/gzip/study/README.md)
 
 ## Try the backend
 
@@ -29,6 +31,8 @@ docker pull alpine:3.22
 ./tools/build-frontend.sh
 python3 tools/compile-c.py kernels.c ring_space:iii > build/ring.s
 cat build/ring.s
+# Optional, with i960-elf-as on PATH
+tools/ir960-cc -o build/ring.o kernels.c ring_space:iii
 ```
 
 See the [compiler guide](docs/compiler.md) for native Linux, offline use, signatures, unsupported inputs and debugging. [Check FTLC for changes](docs/upstream.md) with `python3 tools/check-ftlc.py`. The check leaves the pinned version untouched.
@@ -42,7 +46,7 @@ The [seven standalone kernels](results/README.md) test the general backend. The 
 | Long route | 324,697 | 692,174.5 | 101.28 | 58.17 |
 | Short route | 316,142 | 701,602 | 87.09 | 52.45 |
 
-The [latest study](results/swift.md) trained its lighting profile on both timed routes. FPS measures host interpreter throughput. Physical card performance remains unverified. Patched GCC remains the production compiler. See [reproduction requirements](docs/benchmarks.md) and [raw measurements](results/swift.json).
+The GCC reference is patched3 GCC 3.3.6 at `-O2 -funroll-loops`. The [latest Doom study](results/swift.md) trained its lighting profile on both timed routes. FPS measures host interpreter throughput. Physical card performance remains unverified. Patched GCC remains the production compiler. See [reproduction requirements](docs/benchmarks.md) and [raw measurements](results/swift.json).
 
 ## Find your way around
 

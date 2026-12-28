@@ -11,7 +11,7 @@
 
 ## Platform support
 
-[Build i960 ELF objects and test the RTEMS 4.6.6 kernel](../ports/rtems/README.md) using the dedicated branch driver.
+[Build freestanding ELF objects](../tools/ir960-cc) or [test the optional RTEMS 4.6.6 port](../ports/rtems/README.md). See the [JT roadmap](../ROADMAP.md#80960jt-speed-mode) for current work.
 
 ## Reference
 

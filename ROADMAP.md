@@ -2,6 +2,32 @@
 
 [Project home](README.md) · [Documentation](docs/README.md) · [All studies](docs/improvements.md)
 
+## 80960JT speed mode
+
+IR960 owns its frontend interface, validation, instruction selection, register allocation and ELF driver. The core must keep working in a fresh checkout with no external RTEMS tree. Platform startup, kernel archives, RTEMS tests and board-specific workloads belong under [ports/rtems](ports/rtems/README.md). This keeps the compiler usable for bare metal and other operating systems.
+
+**Goal** — offer an explicit JT speed mode while retaining the default assembly and its recorded hashes. The target is the 80960JT core integrated in the 80960RS. [Intel manual findings](docs/i960/optimization.md) motivate the work. The [gzip probes](ports/rtems/gzip/study/README.md) saved 20.35% of guest instructions using codec-specific rewrites. Track those separately from compiler-wide results.
+
+| Work item | First implementation | Evidence required before wider use |
+|---|---|---|
+| 1. Addressing | Recognize zero-based repeated streams and use advancing pointers with short displacements. | Compare addresses, access widths and order, short tails, spills and code size. |
+| 2. Scheduling | Fill load and multiply dependency gaps with independent arithmetic inside a basic block. | Exercise aliasing, calls, labels, condition codes, volatile operations and multiply chains. |
+| 3. Conditional selection | Use JT conditional select for word booleans and simple value choices. | Test signed and unsigned boundaries, both outcomes, identical inputs and spill fallback. |
+| 4. Branch layout | Use edge counts to pick fall-through successors. | Verify true and false paths with phi copies, bit branches and loops. Profile a separate workload before tuning real code. |
+| 5. Instruction costs | Avoid expensive microcoded register moves and mask merges where simple instructions fit. | Compare linked size, instruction cache pressure and real timing before adopting a default. |
+| 6. Register allocation | Prefer safe globals for multiply results and avoid r3 for long operations. | Preserve ABI, test recursion, argument windows and pressure, measure deep calls and interrupt latency on hardware. |
+
+### Evaluation and release
+
+- [x] Publish the independent compiler and [object driver](tools/ir960-cc) with RTEMS as an optional consumer.
+- [ ] Expose the six initial policies as opt-in switches through the IR and C paths. Preserve old commands and hashes.
+- [ ] Compare the seven standalone kernels against the default and optimized GCC. Record instruction counts and linked spans. Separate executed work from modeled latency.
+- [ ] Rebuild the reviewed gzip module with general policies, verify every stream and measure it separately from the six hand-specialized probes.
+- [ ] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Retain pixel and palette hashes on both routes, add unrolled GCC -O3 alongside -O2 and measure complete-frame medians, cache events, memory and FPS.
+- [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
+
+## Earlier milestones
+
 **First release goal** — Link one IR960-compiled function into a GCC-built i960 application, reproduce its outputs exactly, and measure the effect on the whole application. Keep GCC as the default and make each substitution reversible at link time.
 
 ## 0. Baseline established on 2026-12-27

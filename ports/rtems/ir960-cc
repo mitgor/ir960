@@ -1,25 +1,4 @@
 #!/usr/bin/env bash
-# Assemble selected freestanding C exports into one i960 ELF relocatable.
+# Compatibility entry point for existing RTEMS scripts.
 set -euo pipefail
-if [[ $# -lt 4 || $1 != -o || $2 != *.o ]]; then
-    echo "Usage: $0 -o output.o input.c name:signature [...]" >&2
-    exit 2
-fi
-root=$(cd "$(dirname "$0")/../.." && pwd)
-output=$2
-shift 2
-tmp=$(mktemp -d "$(dirname "$output")/.ir960.XXXXXXXX")
-trap 'rm -rf "$tmp"' EXIT
-tmp=$(cd "$tmp" && pwd)
-flags=()
-if [[ ${IR960_NATIVE:-0} == 1 ]]; then flags+=(--native); fi
-if [[ -n ${IR960_SAVE_IR:-} ]]; then flags+=(--save-ir "$IR960_SAVE_IR"); fi
-python3 "$root/tools/compile-c.py" "${flags[@]}" "$@" > "$tmp/code.s"
-if [[ -n ${I960_TC:-} ]]; then
-    docker run --rm --pull never --network none --platform linux/amd64 \
-        --user "$(id -u):$(id -g)" -v "$I960_TC:/work/tc:ro" -v "$tmp:/obj" -w /obj \
-        i960-repro-toolchain:22.04 /work/tc/patched3/bin/i960-elf-as -o code.o code.s
-else
-    "${I960_AS:-i960-elf-as}" -o "$tmp/code.o" "$tmp/code.s"
-fi
-mv "$tmp/code.o" "$output"
+exec "$(dirname "$0")/../../tools/ir960-cc" "$@"

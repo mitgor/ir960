@@ -2,7 +2,7 @@
 
 [Project home](../../README.md) · [Compiler ABI](../../docs/compiler.md) · [Architecture](../../docs/i960/architecture.md) · [Verification data](verified.json)
 
-This branch adds an i960 ELF object driver and a working mixed build of the [AcceleRAID 160 bounded profile](https://github.com/mitgor/i960-rtems/tree/1b5617c57d8508073d1017426043f6e8870f1d66/rtems/accele160). The target is the Intel 80960RS with the project's little-endian i960 ABI. GCC's `-mrp` selects its code-generation model.
+This optional port uses the [standalone object driver](../../tools/ir960-cc) for a mixed build of the [AcceleRAID 160 bounded profile](https://github.com/mitgor/i960-rtems/tree/1b5617c57d8508073d1017426043f6e8870f1d66/rtems/accele160). The target is the Intel 80960RS with the project's little-endian i960 ABI. GCC's `-mrp` selects its code-generation model.
 
 The [latest nine optimizations](nine/README.md) reduced the complete software-clock test to 62,405 instructions, compared with 79,657 for unrolled GCC and 62,971 in the [previous benchmark](ten/README.md). The [self-hosting C subset](selfhost/README.md) rebuilds its compiler inside RTEMS. The [native FTLC IR backend](native/README.md) remains available separately. Hardware execution and interrupt-driven preemption remain untested.
 
@@ -15,11 +15,11 @@ The original single-function build below provides the starting point for these e
 [Build the exporter](../../README.md#compile-c) first. With `i960-elf-as` on PATH, run from the IR960 root.
 
 ```sh
-ports/rtems/ir960-cc -o build/ring.o kernels.c ring_space:iii
+tools/ir960-cc -o build/ring.o kernels.c ring_space:iii
 i960-elf-nm build/ring.o
 ```
 
-The [driver](ir960-cc) accepts an output ending in `.o`, a freestanding C file and one or more explicit signatures. The result exports `_ring_space` with the project's leading underscore. Link the object with the existing RTEMS application using its own linker script. The driver uses the [scalar subset](../../docs/compiler.md#signatures). It does not import RTEMS headers or supply a system runtime. Isolate helpers with the target preprocessor when using RTEMS types.
+The [driver](../../tools/ir960-cc) accepts an output ending in `.o`, a freestanding C file and one or more explicit signatures. The result exports `_ring_space` with the project's leading underscore. Link the object with the existing RTEMS application using its own linker script. The driver uses the [scalar subset](../../docs/compiler.md#signatures). It does not import RTEMS headers or supply a system runtime. Isolate helpers with the target preprocessor when using RTEMS types.
 
 | Setting | Purpose |
 |---|---|
