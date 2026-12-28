@@ -1,0 +1,152 @@
+{
+  "setup": {
+    "assembly_sha256": "9a59a0f7980ade7f139b846dc87061ea73529fce2676830b4ee54731524df205",
+    "image_sha256": "cc8b85856973042f24aeb28dfe39a5ad62cd79659d0714859d841a2bca61dfd8",
+    "code_bytes": 5664,
+    "encode": 635036,
+    "decode": 444287,
+    "cases": {
+      "repeat": {
+        "encode": 78255,
+        "decode": 66553
+      },
+      "source": {
+        "encode": 166833,
+        "decode": 124640
+      },
+      "binary": {
+        "encode": 146299,
+        "decode": 113571
+      },
+      "noise": {
+        "encode": 243649,
+        "decode": 139523
+      }
+    }
+  },
+  "stream": {
+    "assembly_sha256": "6809e5e9eb24f0faab92f7979dece6985e669663b3633d6de057a8bf486bc704",
+    "image_sha256": "5b43afd1237256ac0ad2dac1476de0477201004cf4623365482c709b0fbfe1bc",
+    "code_bytes": 5632,
+    "encode": 602272,
+    "decode": 411523,
+    "cases": {
+      "repeat": {
+        "encode": 70064,
+        "decode": 58362
+      },
+      "source": {
+        "encode": 158642,
+        "decode": 116449
+      },
+      "binary": {
+        "encode": 138108,
+        "decode": 105380
+      },
+      "noise": {
+        "encode": 235458,
+        "decode": 131332
+      }
+    }
+  },
+  "literals": {
+    "assembly_sha256": "f38cb278b1fc5cf2e220ac472509074570a8e7848b423d1fb58a6634e6970881",
+    "image_sha256": "4549484ff00db80d92c7bf0a6bf90f1c6051a8d9f6c00318009b3c754c208e33",
+    "code_bytes": 5616,
+    "encode": 602272,
+    "decode": 372434,
+    "cases": {
+      "repeat": {
+        "encode": 70064,
+        "decode": 58187
+      },
+      "source": {
+        "encode": 158642,
+        "decode": 109779
+      },
+      "binary": {
+        "encode": 138108,
+        "decode": 101807
+      },
+      "noise": {
+        "encode": 235458,
+        "decode": 102661
+      }
+    }
+  },
+  "match": {
+    "assembly_sha256": "afd98ac744e828541e70cc3ba8946c0617c951f190b70230605fff4b46419682",
+    "image_sha256": "d4bbafa2c02af720400718e2859a2d81d9fe4a61d285d9b23fd66d5af226941e",
+    "code_bytes": 5632,
+    "encode": 586477,
+    "decode": 372434,
+    "cases": {
+      "repeat": {
+        "encode": 53871,
+        "decode": 58187
+      },
+      "source": {
+        "encode": 149543,
+        "decode": 109779
+      },
+      "binary": {
+        "encode": 126056,
+        "decode": 101807
+      },
+      "noise": {
+        "encode": 257007,
+        "decode": 102661
+      }
+    }
+  },
+  "reject": {
+    "assembly_sha256": "7d92fe71598f6a72fa500d80e34156709c914493e166e4c46f71ca74e2dbc568",
+    "image_sha256": "d54536378cc9dc50c7e4318c1ab3185fba6ef296f88ac6f0c960f74337381e99",
+    "code_bytes": 5648,
+    "encode": 551849,
+    "decode": 372434,
+    "cases": {
+      "repeat": {
+        "encode": 53839,
+        "decode": 58187
+      },
+      "source": {
+        "encode": 146873,
+        "decode": 109779
+      },
+      "binary": {
+        "encode": 124880,
+        "decode": 101807
+      },
+      "noise": {
+        "encode": 226257,
+        "decode": 102661
+      }
+    }
+  },
+  "selects": {
+    "assembly_sha256": "751a6ba0523cd2aad972de53e14d461f20a67f5251796b6174d7425d10ee91ec",
+    "image_sha256": "7ec9e5060ca2d03979dddb4fe5db94f5b0c6a0392a940cb8e7fcdff473a31f82",
+    "code_bytes": 5648,
+    "encode": 551849,
+    "decode": 372434,
+    "cases": {
+      "repeat": {
+        "encode": 53839,
+        "decode": 58187
+      },
+      "source": {
+        "encode": 146873,
+        "decode": 109779
+      },
+      "binary": {
+        "encode": 124880,
+        "decode": 101807
+      },
+      "noise": {
+        "encode": 226257,
+        "decode": 102661
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ def catalog(local=False):
     if not local:
         lines.extend(
             [
-                "[Documentation](../README.md) · [Architecture](architecture.md) · [Assembler](assembler.md) · [Instructions](instructions.md)",
+                "[Documentation](../README.md) · [Architecture](architecture.md) · [Optimization priorities](optimization.md) · [Assembler](assembler.md) · [Instructions](instructions.md)",
                 "",
                 "Use [the converter](../../tools/manuals.py) with Poppler and a local i960 checkout to generate searchable page-by-page Markdown in the ignored build directory. Run from IR960.",
                 "",

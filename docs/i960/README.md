@@ -4,7 +4,7 @@
 
 Start with the 80960RS datasheet for the target, the Jx manual for instructions and the assembler guide for syntax. The 273164 update cover lists RM/RN. Verify individual errata against the RS stepping.
 
-[Documentation](../README.md) · [Architecture](architecture.md) · [Assembler](assembler.md) · [Instructions](instructions.md)
+[Documentation](../README.md) · [Architecture](architecture.md) · [Optimization priorities](optimization.md) · [Assembler](assembler.md) · [Instructions](instructions.md)
 
 Use [the converter](../../tools/manuals.py) with Poppler and a local i960 checkout to generate searchable page-by-page Markdown in the ignored build directory. Run from IR960.
 

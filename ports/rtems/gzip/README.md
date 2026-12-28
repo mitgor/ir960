@@ -1,6 +1,6 @@
 # Gzip on i960 RTEMS
 
-[RTEMS port](../README.md) · [Measured data](results.json) · [Shared C source](codec.c) · [Self-hosted compiler](../selfhost/README.md)
+[RTEMS port](../README.md) · [Jx experiments](study/README.md) · [Measured data](results.json) · [Shared C source](codec.c) · [Self-hosted compiler](../selfhost/README.md)
 
 **[Updated results with four optimizations](tuned.md)** · Optimizing IR960 now uses 41.15% fewer compression instructions and 48.43% fewer decompression instructions than unrolled GCC -O3 on this workload. The original comparison below remains reproducible.
 
