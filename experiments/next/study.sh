@@ -21,9 +21,9 @@ docker run "${common[@]}" --platform linux/arm64 -e FTLC_NOCACHE=1 alpine:3.22 s
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/next/gcc.sh
 python3 experiments/next/lower.py "$out"
 "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/next/link.sh
-if [[ ${2:-} == --four || ${2:-} == --six || ${2:-} == --cross || ${2:-} == --pairs || ${2:-} == --views || ${2:-} == --frames ]]; then
+if [[ ${2:-} == --four || ${2:-} == --six || ${2:-} == --cross || ${2:-} == --pairs || ${2:-} == --views || ${2:-} == --frames || ${2:-} == --median ]]; then
     python3 experiments/four/lower.py "$out"
     "${tc[@]}" i960-repro-toolchain:22.04 bash /port/experiments/four/link.sh
 fi
-if [[ ${2:-} == --six || ${2:-} == --cross || ${2:-} == --pairs || ${2:-} == --views || ${2:-} == --frames ]]; then exec bash experiments/six/study.sh "$1" "$2"; fi
+if [[ ${2:-} == --six || ${2:-} == --cross || ${2:-} == --pairs || ${2:-} == --views || ${2:-} == --frames || ${2:-} == --median ]]; then exec bash experiments/six/study.sh "$1" "$2"; fi
 bash experiments/next/measure.sh "$out" "${2:-}"
