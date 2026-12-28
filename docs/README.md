@@ -11,6 +11,8 @@
 
 ## Platform support
 
+See the [Apple Silicon transfer assessment](apple-silicon.md) for native macOS probe results and potential FTLC improvements.
+
 [Build freestanding ELF objects](../tools/ir960-cc) or [test the optional RTEMS 4.6.6 port](../ports/rtems/README.md). See the [JT roadmap](../ROADMAP.md#80960jt-speed-mode) for current work.
 
 ## Reference
