@@ -32,8 +32,15 @@ def streams(blocks, ops, args, phi, edges, succ, addr, memory):
             parts, scale, off = addr[a[0]]
             if len(parts) == 2 and parts[0] in args and 0 <= off <= 4095:
                 groups[(*parts, scale)].append(a[0])
+        # Multiple streams sharing an index already have a single update.
+        # Keeping MEMB scaled indexing avoids one cursor add per stream.
+        shared = defaultdict(set)
+        for base, index, scale in groups:
+            shared[index].add((base, scale))
         back = dict(edges[b, b])
         for (base, index, scale), refs in groups.items():
+            if len(shared[index]) > 1:
+                continue
             if len(refs) < 2 or index not in back or back[index] not in ops:
                 continue
             op, operands, _ = ops[back[index]]
@@ -194,3 +201,29 @@ def share_tests(lines):
                 continue
         result.append(line)
     return result
+
+
+def schedule_transfers(asm):
+    """Fill a late scalar load/store dependency with independent unsigned add.
+
+    Match only straight-line triples in generated assembly. Reject any
+    read of the loaded register and any change to the store operands.
+    Memory order, widths, labels and instruction sizes stay fixed.
+    """
+    import re
+
+    reg = r"[gr]\d+"
+    pattern = re.compile(
+        rf"^(ld(?:ob|os)? [^\n,]+,({reg}))\n"
+        rf"(st(?:ob|os)? \2,(-?\d*\(({reg})\)))\n"
+        rf"(addo (\d+|{reg}),({reg}),({reg}))$",
+        re.M,
+    )
+
+    def fill(m):
+        load, value, store, _, base, add, x, y, dst = m.groups()
+        if value in (x, y, dst) or base == dst:
+            return m[0]
+        return "\n".join((load, add, store))
+
+    return pattern.sub(fill, asm)

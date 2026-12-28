@@ -4,6 +4,8 @@
 
 IR960 now has an experimental `--jt` mode. It applies the [JT policies](../jt.py) to validated IR. The compiler and its [ELF driver](../tools/ir960-cc) work independently of RTEMS. Measurements below count guest instructions. Intel's [instruction costs](../docs/i960/optimization.md) motivated the choices. Board timing and the net effects of cache pressure remain open.
 
+These are the initial results. The [follow-up](jt-replay.md) updates the page-copy policy, adds an opt-in codec build and measures Doom. The kernel runner now checks the [updated receipt](jt-copy.json).
+
 ## Seven standalone kernels
 
 The [runner](../experiments/jt/run.sh) uses the adaptive exporter, the same seven inputs and the same patched3 GCC 3.3.6 configurations as the [default benchmark](current.json). The IR hash, both GCC builds, GCC caller and default IR960 assembly match the original hashes. The functional interpreter ran 540 differential checks per build, including 16 through the GCC caller. The [extra checks](../experiments/jt/verify.py) ran 728 calls covering byte extraction, profiled bit branches with phi values and signed and unsigned comparisons. The two page routines produced exactly 4,096 expected volatile word accesses in the original order.

@@ -4,6 +4,7 @@
 
 ## Backend milestones
 
+- [JT follow-up](../results/jt-replay.md) covers shared indexing, the reviewed gzip fast paths and two Doom routes. It separates general compiler changes from workload-specific optimizations.
 - [JT speed mode](../results/jt.md) adds opt-in address, scheduling, selection, layout and allocation policies to the standalone compiler. The comparison covers all seven kernels and the shared gzip module.
 
 The [prototype](../results.json) established seven scalar exports and a baseline assembly hash. Address folding used displacement and scaled modes. Ring arithmetic and ready-bit lookup gained most on synthetic tests. FNV alone remained two instructions behind unrolled GCC over 64,768 bytes.

@@ -1,5 +1,7 @@
 # Gzip on i960 RTEMS
 
+See the [JT comparison](../../../results/jt-replay.md) for the general backend and the opt-in fixed-block specialization, including cold-cache replays.
+
 [RTEMS port](../README.md) · [Jx experiments](study/README.md) · [Measured data](results.json) · [Shared C source](codec.c) · [Self-hosted compiler](../selfhost/README.md)
 
 **[Updated results with four optimizations](tuned.md)** · Optimizing IR960 now uses 41.15% fewer compression instructions and 48.43% fewer decompression instructions than unrolled GCC -O3 on this workload. The original comparison below remains reproducible.

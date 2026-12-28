@@ -39,7 +39,7 @@ See the [compiler guide](docs/compiler.md) for native Linux, offline use, signat
 
 ## Experimental 80960JT mode
 
-Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See [measurements and tradeoffs](results/jt.md) for the seven kernels and gzip. The default assembly is unchanged.
+Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See the [initial measurements](results/jt.md) and [updated copy, gzip and Doom benchmarks](results/jt-replay.md). The default assembly is unchanged.
 
 ## What has been measured
 

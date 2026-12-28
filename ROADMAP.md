@@ -22,9 +22,11 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] Publish the independent compiler and [object driver](tools/ir960-cc) with RTEMS as an optional consumer.
 - [x] Make the six initial policies available through [`--jt`](docs/compiler.md#jt-speed-mode) in the IR, C and object drivers. Preserve old commands and default hashes.
 - [x] Compare the [seven standalone kernels](results/jt.md) against the default and optimized GCC. Record instruction counts and linked spans. Keep executed work separate from physical timing.
-- [ ] Reduce the extra pointer updates on page copies. Test loop termination by the end address when the trip count is proven. Measure cache effects and timing before enabling the policy by default.
+- [x] [Remove extra page-copy updates](results/jt-replay.md) by sharing one scaled index across both streams. Preserve the existing trip count and volatile access sequence.
 - [x] Rebuild the reviewed gzip module with [general policies](results/jt.md#gzip), verify every stream and measure it separately from the six hand-specialized probes.
-- [ ] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Retain pixel and palette hashes on both routes, add unrolled GCC -O3 alongside -O2 and measure complete-frame medians, cache events, memory and FPS.
+- [x] Integrate the [reviewed JT gzip build](ports/rtems/gzip/jt_tuned.py) with reusable CRC, clear and match kernels. Check the original experimental baseline and count cache misses.
+- [x] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Check both routes with [plain and unrolled GCC controls](results/jt-replay.md), complete-frame medians, cache events, memory and FPS.
+- [ ] Isolate the Doom link placement effect from scheduling. Investigate long-route instruction growth in general mode and store misses on gzip decode. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
 
 ## Earlier milestones

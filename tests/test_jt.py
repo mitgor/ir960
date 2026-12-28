@@ -10,7 +10,9 @@ import unittest
 
 from experiments.jt.fixtures import BRANCH, PACKED, SELECT
 from ir960 import compile_one
-from jt import schedule, share_tests
+from jt import schedule, share_tests, schedule_transfers
+from jt_patterns import crc_setup, clear_words, bounded_match
+from ports.rtems.gzip.jt_tuned import optimize
 from modules import Module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +20,36 @@ KERNELS = (ROOT / "tests/kernels.ir").read_text()
 
 
 class JT(unittest.TestCase):
+    def test_late_schedule(self):
+        store = "stob g4,12(g1)"
+        load = "ldob (g2),g4"
+        add = "addo 1,g2,g2"
+        src = "\n".join((load, store, add))
+        self.assertEqual(schedule_transfers(src), "\n".join((load, add, store)))
+        for hazard in (
+            "addo 1,g2,g1",
+            "addo 1,g4,g2",
+            "addo g4,g3,g3",
+            "addo 1,g2,g4",
+            "Ltarget:\n" + add,
+            "callx _foo\n" + add,
+        ):
+            code = src.replace(add, hazard)
+            self.assertEqual(schedule_transfers(code), code)
+
+    def test_jt_template_guards(self):
+        with self.assertRaises(ValueError):
+            optimize("unreviewed")
+        with self.assertRaises(ValueError):
+            clear_words("Lzero", 9)
+        with self.assertRaises(ValueError):
+            bounded_match("Lmatch", "Lend", 1)
+        with self.assertRaises(ValueError):
+            crc_setup("Ltest_", 1 << 32)
+        init, tables = crc_setup("Ltest_", 0x82F63B78)
+        self.assertIn("lda Ltest_low", init)
+        self.assertIn("Ltest_high:", tables)
+
     def test_packed(self):
         with self.assertRaises(ValueError):
             compile_one(PACKED, "packed", "pi")
@@ -49,8 +81,8 @@ class JT(unittest.TestCase):
     def test_stream(self):
         asm = compile_one(KERNELS, "copy_page", "pp", jt=True)
         loop = asm.split("Lcopy_page_b2:")[1].split("Lcopy_page_b3:")[0]
-        self.assertNotIn("[", loop)
-        self.assertEqual(loop.count("addo 8,"), 2)
+        self.assertEqual(loop.count("*4]"), 4)
+        self.assertNotIn("addo 8,", loop)
         # Keep the counter word-sized so a nonzero seed is legal without
         # relying on the validator's separate i64 induction proof.
         nonzero = """func __ftl_export.sum(i64) -> i32 {
@@ -72,6 +104,9 @@ b2:
   Ret %9
 }
 """
+        self.assertNotIn(
+            "*1]", compile_one(nonzero.replace("b0: 1", "b0: 0"), "sum", "p", jt=True)
+        )
         self.assertIn("*1]", compile_one(nonzero, "sum", "p", jt=True))
 
     def test_compare_and_select(self):

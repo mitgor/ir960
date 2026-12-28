@@ -55,7 +55,12 @@ def generate(out, tuned=False, jt=False):
                 v, k, ABI[k], hashlib.sha256(v.encode()).hexdigest(), signatures, {}
             )
         )
-    (out / "ir.s").write_text("\n".join(lines + data) + "\n")
+    asm = "\n".join(lines + data) + "\n"
+    if tuned and jt:
+        from ports.rtems.gzip.jt_tuned import optimize
+
+        asm = optimize(asm)
+    (out / "ir.s").write_text(asm)
 
 
 if __name__ == "__main__":

@@ -7,89 +7,21 @@ import re
 import shutil
 import sys
 
+from jt_patterns import crc_setup, crc_words
 from ports.rtems.ten.loops import change
 from ports.rtems.gzip.record import check_controls
 
 PIN = "20acc6baa605f7912ea5c6a65d138680af0dd2aa1cc266042127a6feaff8a7f8"
 
 
-def crc_entry(x):
-    for _ in range(8):
-        x = (x >> 1) ^ (0xEDB88320 if x & 1 else 0)
-    return x
-
-
 def setup(s):
-    # CRC table generation is linear over XOR. Keep the 256 scratch
-    # stores and rebuild the complete table on each call.
-    low = [crc_entry(i) for i in range(16)]
-    high = [crc_entry(i << 4) for i in range(16)]
-    if any(low[i & 15] ^ high[i >> 4] != crc_entry(i) for i in range(256)):
-        raise ValueError("CRC basis")
-    # Keep four low contributions in registers. A simple word store
-    # works even if the caller's scratch is only four-byte aligned.
-    init = """ldconst 0xffffffff,r9
-ldconst 0xff,r8
-lda Lcrc_low,r4
-lda Lcrc_high,r5
-mov g2,g3
-mov 16,g4
-Lcrc_row:
-ld (r5),g5
-mov 4,g6
-Lcrc_col:
-ld (r4),r10
-ld 4(r4),r11
-ld 8(r4),r12
-ld 12(r4),r13
-xor g5,r10,r10
-xor g5,r11,r11
-xor g5,r12,r12
-xor g5,r13,r13
-st r10,(g3)
-st r11,4(g3)
-st r12,8(g3)
-st r13,12(g3)
-addo 16,g3,g3
-addo 16,r4,r4
-subo 1,g6,g6
-cmpobne 0,g6,Lcrc_col
-lda Lcrc_low,r4
-addo 4,r5,r5
-subo 1,g4,g4
-cmpobne 0,g4,Lcrc_row
-"""
-    s = change(s, "ldconst 0x1db71064,r13", "Lgz_crc_b2:", init)
-    for name, words in (("low", low), ("high", high)):
-        s += f"Lcrc_{name}:\n.long " + ",".join(map(hex, words)) + "\n"
-    return s
+    init, data = crc_setup("Lcrc_")
+    return change(s, "ldconst 0x1db71064,r13", "Lgz_crc_b2:", init) + data
 
 
 def stream(s):
-    # Packed little-endian words. Only whole groups reach this loop.
-    # The existing scalar tail uses g4 as the byte index.
-    step = """and r8,g5,g6
-ld (g2)[g6*4],g6
-shro 8,g5,g5
-xor g5,g6,g5
-"""
     return change(
-        s,
-        "Lgz_crc_b5:",
-        "Lgz_crc_b7:",
-        """Lgz_crc_b5:
-mov r9,g5
-mov 0,g4
-mov g0,g7
-Lgz_crc_b6:
-ld (g7),r4
-addo 4,g7,g7
-xor r4,g5,g5
-"""
-        + step * 4
-        + """addo 4,g4,g4
-cmpobl g4,g3,Lgz_crc_b6
-""",
+        s, "Lgz_crc_b5:", "Lgz_crc_b7:", crc_words("Lgz_crc_b5", "Lgz_crc_b6")
     )
 
 

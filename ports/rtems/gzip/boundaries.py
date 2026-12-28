@@ -41,6 +41,12 @@ def inputs():
         yield b"A" * n
         yield bytes(rng.getrandbits(8) for _ in range(n))
     yield bytes(range(256)) * 16
+    # Short distances can feed bytes written inside the same four-byte
+    # group. Vary start lane and tail length independently.
+    for distance in range(1, 9):
+        for lane in range(4):
+            for tail in range(4):
+                yield b"\xfe" * lane + (bytes(range(distance)) * 270)[: 264 + tail]
 
 
 def check(root):
