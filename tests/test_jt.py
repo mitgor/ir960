@@ -10,7 +10,16 @@ import unittest
 
 from experiments.jt.fixtures import BRANCH, PACKED, SELECT
 from ir960 import compile_one
-from jt import schedule, share_tests, schedule_transfers
+from jt import (
+    schedule,
+    share_tests,
+    schedule_transfers,
+    costed_loops,
+    stream_cost,
+    saves,
+    fill_threshold,
+    prefer_select,
+)
 from jt_patterns import crc_setup, clear_words, bounded_match
 from ports.rtems.gzip.jt_tuned import optimize
 from modules import Module
@@ -49,6 +58,42 @@ class JT(unittest.TestCase):
         init, tables = crc_setup("Ltest_", 0x82F63B78)
         self.assertIn("lda Ltest_low", init)
         self.assertIn("Ltest_high:", tables)
+
+    def test_jt_costs(self):
+        self.assertEqual(stream_cost([0, 4], 8), (9, 3))
+        self.assertEqual(stream_cost([4, 8], 32), (6, 4))
+        self.assertEqual(fill_threshold(), 32)
+        self.assertTrue(prefer_select())
+        self.assertEqual(
+            saves([("g0", "r4"), ("g1", "r5")], Module.save_args),
+            ["mov g0,r4", "mov g1,r5"],
+        )
+
+    def test_fill_guards(self):
+        base = ["Lloop:", "stob g1,(g2)"] + [f"stob g1,{i}(g2)" for i in range(1, 8)]
+        base += ["addo 8,g2,g2", "subo 8,g3,g3", "cmpoble 8,g3,Lloop"]
+        self.assertIn("st r4,28(g2)", costed_loops(base, ["r4", "r5"]))
+        for free in ([], ["r4"], ["g1", "r4"], ["r4", "g3"]):
+            self.assertEqual(costed_loops(base, free), base)
+        for pos, change in (
+            (4, "stob g1,4(g2)"),
+            (5, "st g1,4(g2)"),
+            (6, "Ljoin:"),
+            (-1, "cmpibl 8,g3,Lloop"),
+        ):
+            test = base.copy()
+            test[pos] = change
+            self.assertEqual(costed_loops(test, ["r4", "r5"]), test)
+
+    def test_zero_store_barriers(self):
+        move = "mov 0,r12"
+        store = "st r12,(g1)"
+        self.assertEqual(
+            costed_loops([move, store, move, store], []), [move, store, store]
+        )
+        for gap in ["Ljoin:", "ld (g1),r12", "callx _f", "addo 1,r12,r12"]:
+            code = [move, store, gap, move, store]
+            self.assertEqual(costed_loops(code, []), code)
 
     def test_packed(self):
         with self.assertRaises(ValueError):

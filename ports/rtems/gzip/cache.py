@@ -27,6 +27,8 @@ def record(root):
         ("jt", "jt"),
         ("tuned", "tuned"),
         ("jt_tuned", "jt-tuned"),
+        ("cost", "cost"),
+        ("packed", "packed"),
     ):
         row = read(filename + ".json")
         assert row["inputs"] == base["inputs"]

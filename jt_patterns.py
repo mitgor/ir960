@@ -193,3 +193,53 @@ addo 1,g4,g4
 subo 1,g5,g5
 b {label}
 """
+
+
+def packed_matches(label, done):
+    """Same ABI as forward_words. Also clobbers r7, r8, r12 and r13.
+
+    The destination is word-aligned after the scalar peel. Distance >=4
+    guarantees a full source word precedes it. Both aligned loads of a
+    straddling source are inside the initialized prefix. The following
+    iteration may depend on the word just written.
+    """
+    base = forward_words(label, done)
+    header = f"""{label}_bulk:
+cmpobg 4,r4,{label}_overlap
+subo r4,g4,g7
+and 3,g7,r5
+subo r5,g7,g7
+addo g2,g7,r6
+addo g2,g4,r7
+cmpobne 0,r5,{label}_shift
+{label}_words:
+ld (r6),g7
+addo 4,r6,r6
+st g7,(r7)
+addo 4,r7,r7
+subo 4,g5,g5
+cmpoble 4,g5,{label}_words
+b {label}_end
+{label}_shift:
+shlo 3,r5,r5
+subo r5,r10,r8
+ld (r6),r12
+{label}_join:
+ld 4(r6),r13
+shro r5,r12,g7
+shlo r8,r13,r12
+or r12,g7,g7
+st g7,(r7)
+mov r13,r12
+addo 4,r6,r6
+addo 4,r7,r7
+subo 4,g5,g5
+cmpoble 4,g5,{label}_join
+{label}_end:
+subo g2,r7,g4
+b {label}
+{label}_overlap:
+"""
+    return base.replace(f"{label}_bulk:\n", header).replace(
+        f"cmpoble 4,g5,{label}_bulk", f"cmpoble 4,g5,{label}_overlap"
+    )

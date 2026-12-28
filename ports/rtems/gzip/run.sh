@@ -9,12 +9,17 @@ port=ports/rtems/gzip
 mode=${2:-}
 extra=""
 case "$mode" in
-    ""|--tuned|--jt|--jt-tuned) ;;
-    *) echo "usage: $0 OUT [--tuned|--jt|--jt-tuned]" >&2; exit 2 ;;
+    ""|--tuned|--jt|--jt-tuned|--jt-packed) ;;
+    *) echo "usage: $0 OUT [--tuned|--jt|--jt-tuned|--jt-packed]" >&2; exit 2 ;;
 esac
 work=gzip
 receipt=$port/results.json
-if [[ $mode == --jt-tuned ]]; then
+if [[ $mode == --jt-packed ]]; then
+    work=gzip-packed
+    receipt=$port/packed.json
+    mode=--tuned
+    extra=--jt-packed
+elif [[ $mode == --jt-tuned ]]; then
     work=gzip-fast
     receipt=$port/jt-tuned.json
     mode=--tuned
@@ -23,8 +28,8 @@ elif [[ $mode == --tuned ]]; then
     work=gzip-opt
     receipt=$port/tuned.json
 elif [[ $mode == --jt ]]; then
-    work=gzip-jt
-    receipt=$port/jt.json
+    work=gzip-cost
+    receipt=$port/cost.json
 fi
 mkdir -p "$out/$work"
 if [[ $mode == --tuned ]]; then

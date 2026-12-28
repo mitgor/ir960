@@ -119,6 +119,36 @@
       "dmiss_wr": 17290
     }
   },
+  "cost": {
+    "code_bytes": 8144,
+    "encode": {
+      "steps": 796711,
+      "imiss": 495,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 936011,
+      "imiss": 397,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "packed": {
+    "code_bytes": 6128,
+    "encode": {
+      "steps": 525197,
+      "imiss": 373,
+      "dmiss_rd": 19493,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 324150,
+      "imiss": 380,
+      "dmiss_rd": 10349,
+      "dmiss_wr": 6833
+    }
+  },
   "experimental": {
     "code_bytes": 5648,
     "encode": {

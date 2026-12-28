@@ -146,7 +146,9 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
         skip.update(module.addresses)
     if jt:
         jt_policy.narrow_bytes(blocks, ops, uses, skip)
-    if compact and not jt:
+    if compact and (
+        not jt or jt_policy.issue("modify") <= jt_policy.issue("and", "and", "or")
+    ):
         module.combine_masks(blocks, ops, uses, skip)
 
     def address(p):
@@ -482,8 +484,10 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     if module and module.frame:
         emit(f"lda {module.frame}(sp),sp")
     saves = [(incoming, regs[v]) for v, incoming in args.items() if regs[v] != incoming]
-    if compact and not jt:
-        body.extend(module.save_args(saves))
+    if compact:
+        body.extend(
+            jt_policy.saves(saves, module.save_args) if jt else module.save_args(saves)
+        )
     else:
         for src, dst in saves:
             emit(f"mov {src},{dst}")
@@ -529,7 +533,11 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 x, y = map(reg, a)
                 prefix = "cmpi" if op.startswith("S") else "cmpo"
                 emit(f"{prefix} {x},{y}")
-                emit(f"sel{CMP[op]} 0,1,{dst}" if jt else f"test{CMP[op]} {dst}")
+                emit(
+                    f"sel{CMP[op]} 0,1,{dst}"
+                    if jt and jt_policy.issue("sel") <= jt_policy.issue("test")
+                    else f"test{CMP[op]} {dst}"
+                )
             elif op == "Modify":
                 old, new, mask = map(reg, a)
                 if dst != old:
@@ -568,7 +576,7 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 mode, pair, _ = ops[test]
                 x, y = map(reg, pair)
                 suffix = CMP[mode]
-                if jt:
+                if jt and jt_policy.prefer_select():
                     prefix = "cmpi" if mode.startswith("S") else "cmpo"
                     emit(f"{prefix} {x},{y}")
                     emit(f"sel{suffix} {reg(no)},{reg(yes)},{dst}")
@@ -678,6 +686,9 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     if module:
         body = module.finish(body + extra)
         extra = []
+    if jt:
+        free = [r for r in pool if r.startswith("r") and 4 <= int(r[1:]) <= 11]
+        body = jt_policy.costed_loops(body, free)
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
     )

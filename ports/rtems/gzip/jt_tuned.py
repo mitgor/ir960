@@ -2,16 +2,23 @@
 
 import hashlib
 
-from jt_patterns import bounded_match, clear_words, forward_words, crc_setup, crc_words
+from jt_patterns import (
+    packed_matches,
+    bounded_match,
+    clear_words,
+    forward_words,
+    crc_setup,
+    crc_words,
+)
 from ports.rtems.ten.loops import change
 
 
-def optimize(s):
+def optimize(s, packed=False):
     # This gate supplements the IR and wrapper checks. The bindings below
     # depend on register allocation, control flow and scratch lifetimes.
     if (
         hashlib.sha256(s.encode()).hexdigest()
-        != "4da010daca5e2685c637df0fa21296335c8b9d44427622ac1028840db192697f"
+        != "d9a1d6603c99587c50b80731d5946e2abec6d801b4afa01bf738a98050a8ce06"
     ):
         raise ValueError("unreviewed JT assembly")
     init, data = crc_setup("Lcrc_")
@@ -75,6 +82,49 @@ mov g1,r5
         s,
         "Lgz_unpack_b33:",
         "Lgz_unpack_b40:",
-        forward_words("Lcopy", "Lgz_unpack_b40"),
+        (packed_matches if packed else forward_words)("Lcopy", "Lgz_unpack_b40"),
     )
-    return s + data
+    return (pack_literals(s) if packed else s) + data
+
+
+def pack_literals(s):
+    """Accumulate literal groups in r12. Flush before matches and end codes.
+
+    r13 points to the aligned output word. Each duplicate lookup retains
+    the bit-limit, output-limit and symbol checks of the reviewed loop.
+    The existing scalar path finishes a partial word after a match.
+    """
+    start = s.index("Lgz_unpack_b2:")
+    end = s.index("bbs 8,g7,Lgz_unpack_b16", start)
+    lookup = s[start:end]
+    body = """Lgz_unpack_b11:
+and 3,g4,g5
+cmpobne 0,g5,Lliteral_byte
+addo g2,g4,r13
+mov g7,r12
+"""
+    for lane in (1, 2, 3):
+        prefix = f"Lliteral_{lane}_"
+        body += "addo 1,g4,g4\ncmpobge g6,g1,Lliteral_error\n"
+        body += lookup.replace("Lgz_unpack_b", prefix)
+        body += f"""bbs 8,g7,Lliteral_flush
+cmpobge g4,g3,Lliteral_error
+shlo {8 * lane},g7,g7
+or g7,r12,r12
+"""
+    body += """st r12,(r13)
+addo 1,g4,g4
+cmpobl g6,g1,Lgz_unpack_b2
+b Lgz_unpack_b41
+Lliteral_byte:
+stob g7,(g2)[g4*1]
+addo 1,g4,g4
+cmpobl g6,g1,Lgz_unpack_b2
+b Lgz_unpack_b41
+Lliteral_error:
+st r12,(r13)
+b Lgz_unpack_b41
+Lliteral_flush:
+st r12,(r13)
+"""
+    return change(s, "Lgz_unpack_b11:", "Lgz_unpack_b16:", body)
