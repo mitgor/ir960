@@ -688,7 +688,9 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
         extra = []
     if jt:
         free = [r for r in pool if r.startswith("r") and 4 <= int(r[1:]) <= 11]
-        body = jt_policy.costed_loops(body, free)
+        from jt_data import version
+
+        body = jt_policy.costed_loops(version(body, free), free)
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
     )

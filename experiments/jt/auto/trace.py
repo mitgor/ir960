@@ -14,7 +14,7 @@ from experiments.views import profile
 STARTS = (9, 300, 560)
 
 
-def main(out, variant):
+def main(out, variant, data=False):
     tools = (
         Path(os.environ["I960_ROOT"]) / "docs/research/i960-doom-offline-profiler/tools"
     )
@@ -26,12 +26,17 @@ def main(out, variant):
     if hashlib.sha256(raw).hexdigest() != expected[source.name]:
         raise ValueError("unrecognized i960 emulator")
     program = raw.decode()
-    marker = "lastiline = il; s = il & imask"
+    if data:
+        marker = "dl = addr >> 4; s = dl & dmask; wb = 1 << ((addr >> 2) & 3)"
+        capture = """
+                            if tracing and not pinned[dl]:
+                                lines.append(addr | ((op & 2) << 30))
+                                lines.append(ip)"""
+    else:
+        marker = "lastiline = il; s = il & imask"
+        capture = "\n                        if tracing: lines.append(il - (tb >> 4))"
     assert program.count(marker) == 1
-    program = program.replace(
-        marker,
-        marker + "\n                        if tracing: lines.append(il - (tb >> 4))",
-    )
+    program = program.replace(marker, marker + capture)
     cpu.tracing = False
     cpu.lines = array("I")
     exec(compile(program, str(source), "exec"), cpu.__dict__)
@@ -41,6 +46,12 @@ def main(out, variant):
     def trace(program):
         marker = "        if f >= a.frames:"
         assert program.count(marker) == 1
+        # PyPy may retain the profile output file during tracing.
+        dump = "json.dump(out, open(a.out, 'w'), indent=1)"
+        assert program.count(dump) == 1
+        program = program.replace(
+            dump, "with open(a.out, 'w') as stream: json.dump(out, stream, indent=1)"
+        )
         return original(program).replace(
             marker,
             f"""
@@ -61,7 +72,7 @@ def main(out, variant):
     ]
     profile.main()
     assert cpu.lines.itemsize == 4 and sys.byteorder == "little"
-    (out / (variant + ".lines")).write_bytes(cpu.lines.tobytes())
+    (out / (variant + (".refs" if data else ".lines"))).write_bytes(cpu.lines.tobytes())
 
 
 if __name__ == "__main__":

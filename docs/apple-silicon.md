@@ -4,7 +4,15 @@
 
 The separate FTLC branch `a64-packed-byte` at `2dd91f6` implements the first idea from this study. IR960 still uses the original pinned FTLC revision. An overlap-aware copy loop remains a candidate for a separate experiment.
 
-## Native packed-byte benchmark
+## Upstream submission candidate
+
+The separate FTLC branch `apple-silicon-packed-loads`, commit `54abb9c`, is based directly on FTLC 0.4.28. It uses the existing IR Replacer, tests shared shifts and incorrect lane scales, and includes a standalone benchmark independent of IR960. The pinned IR960 frontend remains unchanged.
+
+For the revised patch, 30 measured native rounds on the same M4 Max gave 20.535 → 11.659 ms for a packed gather and 43.046 → 35.644 ms for dependent reads at `-O3`. The control used direct byte loads and stayed within 0.1%. Two successive macOS self-builds with the same output basename matched byte for byte. Run `python3 tests/a64-packed/run.py "$ORIGINAL" "$PATCHED" measurements.json --rounds 30` from that FTLC branch.
+
+An independent 20-round run of the earlier codec harness using the revised compiler measured 34.853 → 31.928 ms for compression and 44.589 → 43.639 ms for decompression at `-O3`. Compressed sizes and CRCs matched all four reference members. Each benchmark has its own binary and timing distribution.
+
+## Initial native packed-byte benchmark
 
 Both native compilers ran on an Apple M4 Max under macOS 27.2.1. The optimized A64 pipeline replaces eligible packed unsigned word reads with a byte load at the same program point. Both 32-bit and 64-bit index probes emitted one indexed LDRB before return. The tests cover all 4,096 positions, a store through an alias, volatile and atomic reads, mismatched indices and a word with multiple uses.
 

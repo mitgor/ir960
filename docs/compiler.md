@@ -48,6 +48,12 @@ The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler 
 
 The [JT policy](../jt.py) compares relative instruction costs for indexed and advancing streams, conditional values, argument saves and mask updates. It removes duplicate zero materializations between stores. An ordinary eight-byte fill loop can use aligned word stores after proving the address sequence, unsigned backedge and availability of two scratch registers. The byte loop handles short inputs and the residual group. The compiler does not widen volatile word operations. The [benchmarks](../results/jt-cost.md) distinguish this policy from the opt-in gzip and Doom changes.
 
+### JT memory loops and data placement
+
+The [JT loop pass](../jt_data.py) runs after register allocation. A recognized 32-byte loop can switch from four ordered 8-byte copies to two 16-byte copies if both pointers are 16-byte aligned and four consecutive aligned local registers are available. An 8-byte overlap still takes the original path. A separate pattern replaces eight pairs of identical byte stores with halfword stores after runtime checks for adjacency and alignment. The loop retains both pointer updates. Unrecognized loops, tails and volatile word operations keep their original code.
+
+For link-time data placement, [tools.data_order.solve](../tools/data_order.py) takes address-sorted tuples of start, length, alignment and symbol name plus a little-endian trace of 32-bit address and PC pairs. Bit 31 of the address marks a store. Inputs must identify movable, independent objects within a private region. The caller must enforce symbol ownership and the actual ABI alignment, then verify the linked addresses. Keep fixed memory, aliases, externally mapped buffers and ABI-defined layouts out of the region. The [Doom driver](../experiments/jt/data/banks.py) demonstrates this for a pinned set of zero-initialized objects. [Measurements and reproduction](../results/jt-data.md)
+
 ### Automatic JT link order
 
 Use [cache_order.py](../tools/cache_order.py) as an optional link step after compiling your objects. Supply the original GNU i960 `ld -r -Map` output and a trace of instruction line numbers from the same layout. Store each change of line as a little-endian unsigned 32-bit value, `(pc - text_base) >> 4`. Keep the original link directory for resolving object paths.
