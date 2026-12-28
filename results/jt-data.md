@@ -4,6 +4,23 @@
 
 General JT reduced combined data misses by **23.19% on the 640-frame route and 24.60% on the 2,000-frame route** against the previous auto-placed compiler. Median instructions fell by 5,991 and 6,408.5, respectively. General JT adds 672 bytes of code. The specialized Swift + JT renderer already had wide copies and paired stores. Reordering its private data reduced misses by 0.43% and 0.32%, with the same instruction counts and a 20-byte reduction in BSS.
 
+## Preferred layout and regression check
+
+The default [runner](../experiments/jt/data/run.sh) keeps the general JT memory loops (`new`) and uses the original Swift + JT object from `c846262` (`hybrid-auto`). It skips the private data planner and excludes `data` even if an old experimental image exists in the build tree. Automatic instruction placement stays enabled.
+
+In the matched runs below, private data placement reduced host FPS from 82.70 to 81.68 on the short route and from 95.85 to 94.22 on the long route. Unrounded changes were −1.23% and −1.71%. Instruction counts stayed identical. The small cache reduction and 20 bytes saved did not justify changing the preferred layout. Two repetitions provide limited timing evidence. The experimental image remains available for hardware evaluation.
+
+The [regression check](../experiments/jt/data/regression.py) compares two variants in one audited report. It flags a route if median complete-frame instructions increase or median host FPS falls by more than 1%. The timing tolerance is a configurable review threshold. Statistical significance requires more evidence. The runner records the preferred variants and advisory checks in `results.json`. A faster route cannot cancel a slowdown on the other route. The separate command returns 0 for pass, 1 for review and 2 for invalid input.
+
+```sh
+# General JT passes both routes in the archived comparison.
+python3 experiments/jt/data/regression.py results/jt-data.json cost-auto new
+# The experimental layout triggers review on both routes.
+python3 experiments/jt/data/regression.py results/jt-data.json hybrid-auto data
+```
+
+Append `--fps-tolerance-pct 2` to allow a 2% FPS drop. Keep the same workload, cache model and host conditions when comparing two builds. Recheck flagged timings before drawing conclusions about physical hardware.
+
 ## What changed
 
 ### Compiler loops
@@ -63,9 +80,13 @@ Keep the [previous build tree](jt-auto.md#offline-reproduction), including its c
 
 ```sh
 python3 -m unittest discover -s tests
+# Default comparison of six images
 bash experiments/jt/data/run.sh "$DOOM_BUILD"
+
+# Include the seventh image to reproduce the archived comparison
+bash experiments/jt/data/run.sh "$DOOM_BUILD" --experimental-data-placement
 ```
 
-The driver writes `jtdata/results.json`. The [audit](../experiments/jt/data/record.py) checks the pinned WAD, all frame hashes, view selection, control images and counters, linked layout and repeated measurements. The [direct suite](../experiments/engine/check.py) runs 13,468 cases. [Additional guard cases](../experiments/jt/data/guards.py) exercise 18 overlapping copies and 252 combinations of column alignment, separation, clamping and tail length.
+Each invocation writes `jtdata/results.json`. The [archived seven-image report](jt-data.json) remains available separately. The [audit](../experiments/jt/data/record.py) checks the pinned WAD, all frame hashes, view selection, control images and counters, linked layout and repeated measurements. The [direct suite](../experiments/engine/check.py) runs 13,468 cases. [Additional guard cases](../experiments/jt/data/guards.py) exercise 18 overlapping copies and 252 combinations of column alignment, separation, clamping and tail length.
 
 Timing runs use fresh uninstrumented emulator processes with cache counting enabled. The second pass reverses the order of the seven images. An initial run during development was excluded. The first plain and unrolled GCC -O2 pair was repeated separately because another compiler was building on the host. The reported samples exclude the overlapping runs. Host process timing can vary. The functional model counts events and guest instructions without modeling physical cache latency, bus contention or display transport. No hardware FPS or physical memory-bandwidth claim follows from these runs.

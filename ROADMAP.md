@@ -28,6 +28,7 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Check both routes with [plain and unrolled GCC controls](results/jt-replay.md), complete-frame medians, cache events, memory and FPS.
 - [x] [Isolate Doom link placement](results/jt-cost.md) with identical instruction sequences and restored renderer addresses.
 - [x] [Reduce JT data-cache misses](results/jt-data.md) using aligned block copies, adjacent duplicate byte stores and automatic placement of private rendering data. Replay both routes against the previous auto-placed builds and optimized GCC.
+- [x] [Retain the previous Swift + JT layout](results/jt-data.md#preferred-layout-and-regression-check) and flag regressions separately on both Doom routes. Keep private data placement available for experiments.
 - [x] [Choose JT link order automatically](results/jt-auto.md) from short instruction traces. Compare ordinary and hand-placed images on both routes without increasing text size.
 - [x] [Pack gzip decoder stores](ports/rtems/gzip/jt_tuned.py) while preserving sequential overlap and partial-word padding.
 - [x] Add [JT instruction weights](jt.py) and select wider fills with alignment guards. Compare both routes and all four gzip cases.

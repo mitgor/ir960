@@ -41,6 +41,8 @@ See the [compiler guide](docs/compiler.md) for native Linux, offline use, signat
 
 Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See the [initial measurements](results/jt.md), [copy and replay study](results/jt-replay.md), [JT cost study](results/jt-cost.md), [automatic code placement](results/jt-auto.md) and [data-cache results on both Doom routes](results/jt-data.md). The default assembly is unchanged.
 
+For the Doom study, use `new` for general JT and `hybrid-auto` for Swift + JT. The [private data layout experiment](results/jt-data.md#preferred-layout-and-regression-check) is opt-in.
+
 ## What has been measured
 
 The [seven standalone kernels](results/README.md) test the general backend. The separate [Doom studies](docs/improvements.md) combine 30 selected substitutions with reviewed assembly specializations and engine caches. The rest of the engine still uses GCC.
