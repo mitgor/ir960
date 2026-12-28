@@ -164,6 +164,7 @@ def run(out, variants=("pairs", "compiler", "cross", "gcc30")):
                 "fast",
                 "lean",
                 "slim",
+                "swift",
             ),
             range(34, 43),
         )
@@ -173,7 +174,8 @@ def run(out, variants=("pairs", "compiler", "cross", "gcc30")):
         cases["paired_spans"] = spans(p)["cases"]
         cases["backgrounds"] = backgrounds(
             Probe(elf),
-            v in ("pairs", "views", "frames", "median", "fast", "lean", "slim"),
+            v
+            in ("pairs", "views", "frames", "median", "fast", "lean", "slim", "swift"),
         )
         cases["lines"] = lines(Probe(elf))["cases"]
         data[v] = cases

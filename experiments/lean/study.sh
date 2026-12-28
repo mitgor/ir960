@@ -10,7 +10,7 @@ python3 experiments/lean/lower.py "$1"
 docker run --network none --pull never --rm --platform linux/amd64 \
     -v "$I960_WORK/tc:/work/tc:ro" -v "$PWD:/port:ro" -v "$1:/out" -w /out \
     i960-repro-toolchain:22.04 bash /port/experiments/lean/link.sh
-if [[ ${2:-} == --slim ]]; then exec bash experiments/slim/study.sh "$1"; fi
+if [[ ${2:-} == --slim || ${2:-} == --swift ]]; then exec bash experiments/slim/study.sh "$1" "$2"; fi
 pypy3 experiments/engine/check.py "$out" lean fast gcc30
 bash experiments/tune/replay.sh "$out" control.512.1 lean.168.1 fast.168.1 gcc30.168.1 \
     lean.512.1 fast.512.1 gcc30.512.1

@@ -4,7 +4,7 @@ from experiments.lean.wall import HOT, LIT, TEXELS
 from experiments.median.probes import AREA, BASE, LIGHT, SCREEN, setup
 
 
-def walls(path, lit_limit=LIT, column_limit=TEXELS):
+def walls(path, lit_limit=LIT, column_limit=TEXELS, texture=1, full_light=31):
     p = setup(path)
     p.word("ir_wall_live", LIGHT)
     p.word("centery", 84)
@@ -32,6 +32,15 @@ def walls(path, lit_limit=LIT, column_limit=TEXELS):
     p.put(data - 20, owner, 1, 0x1D4A11)
     p.put(p.get("texturecomposite") + 4, BASE + 1536)
     p.put(p.get("texturecompositesize") + 4, 512)
+    # Move the synthetic texture to a profiled ID when testing admission hints.
+    for key in (
+        "texturewidthmask",
+        "texturecolumnlump",
+        "texturecolumnofs",
+        "texturecomposite",
+        "texturecompositesize",
+    ):
+        p.word(key, p.get(key) - 4 * (texture - 1))
     count = 0
 
     def draw(column, step, light, offset, first=0, last=167):
@@ -44,7 +53,9 @@ def walls(path, lit_limit=LIT, column_limit=TEXELS):
             color = p.mem[LIGHT + light * 256 + p.mem[BASE + offset + index]]
             pos = 16 + y * 320 + 94
             want[pos : pos + 2] = bytes([color, color])
-        p.result("ir_tier", 1, column, 47, first, last, mid, LIGHT + 256 * light, step)
+        p.result(
+            "ir_tier", texture, column, 47, first, last, mid, LIGHT + 256 * light, step
+        )
         assert p.mem[AREA] == want, (column, step, light)
         count += 1
 
@@ -76,9 +87,9 @@ def walls(path, lit_limit=LIT, column_limit=TEXELS):
     assert events == [1] and p.cpu.rd32(new - 16) == 8
     p.word("ir_lit_count", lit_limit)
     for _ in range(2 + HOT // 168):
-        draw(3, 79997, 31, 2435)
+        draw(3, 79997, full_light, 2435)
     assert p.get("ir_lit_count") == lit_limit
-    p.put(p.symbols["ir_tex"] + 8, 0, 0)
+    p.put(p.symbols["ir_tex"] + 8 * texture, 0, 0)
     p.word("ir_tex_count", column_limit)
     draw(1, 73333, 7, 1664)
     assert p.get("ir_tex_count") == column_limit
