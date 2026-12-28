@@ -28,6 +28,7 @@ class Distribution(unittest.TestCase):
             *ROOT.glob("*.md"),
             *ROOT.glob("docs/**/*.md"),
             *ROOT.glob("results/*.md"),
+            *ROOT.glob("ports/**/*.md"),
         ]
         for path in paths:
             for dest in re.findall(r"\]\(([^)]+)\)", path.read_text()):

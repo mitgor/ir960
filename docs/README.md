@@ -9,6 +9,10 @@
 3. [Trace the backend](compiler.md#inside-the-backend) from SSA validation to register allocation.
 4. [Run the tests and compare measurements](benchmarks.md) at the level your local tools support.
 
+## Platform support
+
+[Build i960 ELF objects and test the RTEMS 4.6.6 kernel](../ports/rtems/README.md) using the dedicated branch driver.
+
 ## Reference
 
 | Guide | What it covers |

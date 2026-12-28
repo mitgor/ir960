@@ -1,5 +1,7 @@
 # IR960
 
+**[i960 / RTEMS development branch](ports/rtems/README.md)** · Build ELF objects and run a mixed RTEMS 4.6.6 kernel in the AcceleRAID 160 emulator. [Verification data](ports/rtems/verified.json)
+
 IR960 is an experimental compiler for selected freestanding C functions on Intel i960 processors. It takes optimized [FTLC](https://github.com/rysana-os/ftlc) intermediate representation, validates the requested functions and emits native i960 assembly. Its first target is the **80960RS** in the Mylex AcceleRAID 160.
 
 [Documentation](docs/README.md) · [Compiler](docs/compiler.md) · [i960 architecture](docs/i960/architecture.md) · [Assembler](docs/i960/assembler.md) · [Optimization history](docs/improvements.md) · [Roadmap](ROADMAP.md)

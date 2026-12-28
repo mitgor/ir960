@@ -1,0 +1,22 @@
+{
+  "gcc": {
+    "direct_cases": 240,
+    "bytes": 58004,
+    "sha256": "08a7addcf2c6f2e7fb540b609ec83db31bc4c18a672835f9f397f849eca2059b",
+    "initializer": "0xc0712080",
+    "initializer_reached": true,
+    "worker_wake_tick": 5,
+    "software_ticks": 10,
+    "return_code": 0
+  },
+  "ir960": {
+    "direct_cases": 240,
+    "bytes": 58116,
+    "sha256": "91fb22b8d5ad9110d7bea13490b04a8b470f4aba106266910f1d62709563b7cb",
+    "initializer": "0xc07108a0",
+    "initializer_reached": true,
+    "worker_wake_tick": 5,
+    "software_ticks": 10,
+    "return_code": 0
+  }
+}
