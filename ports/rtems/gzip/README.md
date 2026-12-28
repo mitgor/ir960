@@ -1,6 +1,6 @@
 # Gzip on i960 RTEMS
 
-See the [JT comparison](../../../results/jt-replay.md) for the general backend and the opt-in fixed-block specialization, including cold-cache replays.
+The [latest replay](../../../results/jt-cost.md) measures the revised `--jt` backend and the reviewed `--jt-packed` decoder. See the [JT comparison](../../../results/jt-replay.md) for the general backend and the opt-in fixed-block specialization, including cold-cache replays.
 
 [RTEMS port](../README.md) · [Jx experiments](study/README.md) · [Measured data](results.json) · [Shared C source](codec.c) · [Self-hosted compiler](../selfhost/README.md)
 

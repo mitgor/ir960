@@ -2,6 +2,8 @@
 
 [All studies](../docs/improvements.md#all-studies-in-order) · [Roadmap](../ROADMAP.md#80960jt-speed-mode) · [Initial JT results](jt.md) · [Doom measurements](jt-doom.json) · [Gzip measurements](../ports/rtems/gzip/cache.json)
 
+This report records commit `a2319b4`. For current commands and updated results see the [cost and cache study](jt-cost.md).
+
 ## Shared copy indices
 
 The first JT strategy added two running pointers while retaining the original counter. With two streams sharing one index, [JT addressing](../jt.py) now keeps the scaled index for both. This removes two additions per unrolled iteration and preserves the termination test, scalar tail, memory widths and access order. Single streams remain eligible for pointer conversion.

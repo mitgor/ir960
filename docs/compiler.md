@@ -44,6 +44,10 @@ The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler 
 - **Instruction choice.** Reviewed modules can request `Module(jt=True, extended=True)`. The mode keeps mask operations and individual argument moves instead of combining them into microcoded operations.
 - **Registers.** Give multiply results early access to available scratch globals and avoid r3. Values live across calls stay in locals. On pressure the public scalar driver retries the original allocation before its existing stack fallback. Reviewed modules retain their explicit pressure failure.
 
+### JT cost decisions
+
+The [JT policy](../jt.py) compares relative instruction costs for indexed and advancing streams, conditional values, argument saves and mask updates. It removes duplicate zero materializations between stores. An ordinary eight-byte fill loop can use aligned word stores after proving the address sequence, unsigned backedge and availability of two scratch registers. The byte loop handles short inputs and the residual group. The compiler does not widen volatile word operations. The [benchmarks](../results/jt-cost.md) distinguish this policy from the opt-in gzip and Doom changes.
+
 ### Optional branch counts
 
 Pass `--profile edges.json` with `--jt` to the IR or C driver or after the ELF output path. For example, the following counts favor the nonzero case of the checked-in frame checksum.

@@ -12,8 +12,8 @@ from jt import schedule_transfers
 from experiments.six.record import sha
 
 
-def build(root):
-    out = root / "jtbench"
+def build(root, directory_name="jtbench"):
+    out = root / directory_name
     pins = json.loads(Path("results/swift.json").read_text())
     for name in ("swift", "gcc30"):
         assert (

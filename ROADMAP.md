@@ -26,7 +26,10 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] Rebuild the reviewed gzip module with [general policies](results/jt.md#gzip), verify every stream and measure it separately from the six hand-specialized probes.
 - [x] Integrate the [reviewed JT gzip build](ports/rtems/gzip/jt_tuned.py) with reusable CRC, clear and match kernels. Check the original experimental baseline and count cache misses.
 - [x] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Check both routes with [plain and unrolled GCC controls](results/jt-replay.md), complete-frame medians, cache events, memory and FPS.
-- [ ] Isolate the Doom link placement effect from scheduling. Investigate long-route instruction growth in general mode and store misses on gzip decode. Check hardware timing before changing defaults.
+- [x] [Isolate Doom link placement](results/jt-cost.md) with identical instruction sequences and restored renderer addresses.
+- [x] [Pack gzip decoder stores](ports/rtems/gzip/jt_tuned.py) while preserving sequential overlap and partial-word padding.
+- [x] Add [JT instruction weights](jt.py) and select wider fills with alignment guards. Compare both routes and all four gzip cases.
+- [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
 
 ## Earlier milestones
