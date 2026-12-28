@@ -86,7 +86,7 @@ def main():
         "--out",
         str(dest),
     ]
-    if variant == "lean":
+    if variant in ("lean", "slim"):
         sys.argv.extend(
             [
                 "--peek",

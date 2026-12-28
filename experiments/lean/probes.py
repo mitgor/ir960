@@ -4,7 +4,7 @@ from experiments.lean.wall import HOT, LIT, TEXELS
 from experiments.median.probes import AREA, BASE, LIGHT, SCREEN, setup
 
 
-def walls(path):
+def walls(path, lit_limit=LIT, column_limit=TEXELS):
     p = setup(path)
     p.word("ir_wall_live", LIGHT)
     p.word("centery", 84)
@@ -74,14 +74,14 @@ def walls(path):
     draw(0, 73453, 21, 2307)
     draw(0, 73453, 21, 2307)
     assert events == [1] and p.cpu.rd32(new - 16) == 8
-    p.word("ir_lit_count", LIT)
+    p.word("ir_lit_count", lit_limit)
     for _ in range(2 + HOT // 168):
         draw(3, 79997, 31, 2435)
-    assert p.get("ir_lit_count") == LIT
+    assert p.get("ir_lit_count") == lit_limit
     p.put(p.symbols["ir_tex"] + 8, 0, 0)
-    p.word("ir_tex_count", TEXELS)
+    p.word("ir_tex_count", column_limit)
     draw(1, 73333, 7, 1664)
-    assert p.get("ir_tex_count") == TEXELS
+    assert p.get("ir_tex_count") == column_limit
     return count
 
 
