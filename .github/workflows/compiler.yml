@@ -1,0 +1,33 @@
+name: Compiler checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Check backend, documentation and FTLC pin
+        run: |
+          python3 -m unittest discover -s tests
+          python3 tools/check-ftlc.py --local vendor/ftlc
+      - name: Build native Linux exporter
+        run: ./tools/build-frontend.sh --native
+      - name: Compare seven C exports with recorded i960 assembly
+        run: |
+          IR960_UNROLL=a python3 tools/compile-c.py --native kernels.c \
+            frame_fnv:pi stage_frame:ppi column:pppiii ready_index:i \
+            ring_space:iii copy_page:pp checked_page:ppi > build/kernels.s
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          expected = json.loads(pathlib.Path("results/current.json").read_text())["sha256"]["ir960.s"]
+          actual = hashlib.sha256(pathlib.Path("build/kernels.s").read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Expected {expected}, got {actual}")
+          print(actual)
+          PY

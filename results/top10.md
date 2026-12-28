@@ -1,5 +1,7 @@
 # The next ten Doom functions and emulator FPS
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · engine](engine.md) · [Next · tune](tune.md) · [Raw data](top10.json)
+
 On 2026-12-27 the ten new IR960 functions executed **3.18% fewer instructions on the 168-frame replay and 6.12% fewer on the 2,000-frame replay** than the same ten compiled by optimized GCC. Holding every other function fixed, that reduced total instructions per frame by **0.80% and 1.68%**. The emulator counted exactly the same number of instructions outside the ten on each matched pair.
 
 The cumulative comparison includes eight earlier Doom functions and the two newlib routines from the [previous study](engine.md). Compiling all twenty with IR960 reduced whole-replay instruction counts by 6.16% and 7.44% against rebuilding all twenty with optimized GCC. The remaining code in every image comes from the same GCC v20 build.

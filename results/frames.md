@@ -1,5 +1,7 @@
 # Complete 3D frames on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · views](views.md) · [Next · median](median.md) · [Raw data](frames.json)
+
 The new IR960 build averaged **369,110 guest instructions per complete 3D frame** on the long route and **396,862** on the short route. Both averages cleared 400,000, with 30,890 and 3,138 instructions to spare. The median frame still exceeded the target on both routes.
 
 ## Complete frames with a 3D view

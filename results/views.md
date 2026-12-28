@@ -1,5 +1,7 @@
 # IR960 3D rendering on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · pairs](pairs.md) · [Next · frames](frames.md) · [Raw data](views.json)
+
 IR960 averaged **356,311 guest instructions per rendered view** on the long route and **390,038** on the short route. Both means and both medians were below 400,000. Individual views still reached 655,124 and 638,551 instructions, respectively.
 
 ## Renderer only

@@ -1,5 +1,7 @@
 # IR960 roadmap
 
+[Project home](README.md) · [Documentation](docs/README.md) · [All studies](docs/improvements.md)
+
 **First release goal** — Link one IR960-compiled function into a GCC-built i960 application, reproduce its outputs exactly, and measure the effect on the whole application. Keep GCC as the default and make each substitution reversible at link time.
 
 ## 0. Baseline established on 2026-12-27
@@ -30,7 +32,7 @@ The scheduler stays opt-in until latency can be measured. Aliasing prevents reor
 - [x] Exercise 24 live values, a cyclic phi exchange and a nested call on the spill path. Bound the frame and fail oversized functions.
 - [x] Compile the actual `doom_column_c` definition. Support its signed extensions, pointer loads and conditional selects. Test 270 independent column cases.
 
-The [interface limits](README.md#supported-interface) still apply. Physical register-window spill behavior awaits card tests.
+The [interface limits](docs/compiler.md#signatures) still apply. Physical register-window spill behavior awaits card tests.
 
 ## 4. Test mixed builds offline
 

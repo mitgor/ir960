@@ -1,0 +1,3 @@
+[submodule "vendor/ftlc"]
+	path = vendor/ftlc
+	url = https://github.com/rysana-os/ftlc.git

@@ -1,5 +1,7 @@
 # Eight Doom functions on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · study](README.md) · [Next · top10](top10.md) · [Raw data](engine.json)
+
 On 2026-12-27 the mixed IR960 engine used **4.61% fewer instructions per frame on the short replay and 1.71% fewer on the long replay** than GCC 3.3.6 patched3 rebuilding the same eight functions with loop unrolling. Relative to the original GCC v20 image, the reductions were 10.02% and 6.55%. GCC still supplies the rest of the engine.
 
 Every build matched the original visible frame hashes on both scripted Freedoom 0.13.0 replays. All ten symbol entry counts also matched in each measured window. The [machine-readable results](engine.json) include hashes, link addresses, cache counters and unrounded measurements.
@@ -48,7 +50,7 @@ The [direct tests](../experiments/engine/check.py) use independent Python refere
 
 ## Reproduce offline
 
-Run `./run.sh --engine` from the IR960 repository with the [local toolchains](../README.md#reproduce-on-the-apple-silicon-development-mac) already present. The benchmark uses local Docker images with pulling and networking disabled. The printed build directory contains `engine.json`, individual frame logs, IR, assembly, images and link maps.
+Run `./run.sh --engine` from the IR960 repository with the [local toolchains](../docs/benchmarks.md#reproduce-on-the-apple-silicon-development-mac) already present. The benchmark uses local Docker images with pulling and networking disabled. The printed build directory contains `engine.json`, individual frame logs, IR, assembly, images and link maps.
 
 - `I960_ROOT` defaults to the sibling `../i960` at revision `86bc7e6f`. It supplies the column kernel and offline profiler including `keys.txt` and `keys3.txt`.
 - `I960_WORK` defaults to `$HOME/Documents/i960-doom-repro-20261129`. It supplies `var/v20-patched3-mac/eng/doomgeneric-e257a09527062bfb986b6e5e0780839b6cbd5b71/doomgeneric`, the matching `plat/doom-platform.o`, `src/newlib-1.11.0`, `wad-pinned/freedoom1.wad`, FTLC and the cross-toolchain.

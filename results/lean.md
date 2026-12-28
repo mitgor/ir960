@@ -1,5 +1,7 @@
 # Median cost of complete Doom frames and cache misses
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · fast](fast.md) · [Next · slim](slim.md) · [Raw data](lean.json)
+
 **IR960 met the 350,000-instruction median target on both emulator routes.** The long route cleared it by 955.5 instructions, the short route by 10,254. Across complete 3D frames, instruction and data-read misses fell, while write misses rose. The new caches require 1.46 MiB of additional static storage.
 
 The long script runs for 2,000 frames and the short one for 640. We exclude the first eight frames and select every remaining frame that called `R_RenderPlayerView`. That gives exactly 750 long-route and 413 short-route views for each build. The complete frame includes game logic, the 3D view, masked walls and sprites, HUD and presentation. Host timing includes frame hashing. Automap frames are excluded.

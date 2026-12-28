@@ -1,5 +1,7 @@
 # IR960 complete Doom frames below 325,000 instructions
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · slim](slim.md) · [Raw data](swift.json)
+
 **Both routes met the median target.** The new build reached 324,697 guest instructions on the long route and 316,142 on the short route. Total modeled misses fell 0.63% and 0.23%. The linked image shrank by 85.25 KiB. The two measured routes also supplied the lighting profile.
 
 The long script runs for 2,000 frames and the short one for 640. We exclude the first eight frames and select every remaining frame that called `R_RenderPlayerView`. That gives exactly 750 long-route and 413 short-route views for each build. The complete frame includes game logic, the 3D view, masked walls and sprites, HUD and presentation. Host timing includes frame hashing. Automap frames are excluded.

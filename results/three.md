@@ -1,5 +1,7 @@
 # The last three functions in the Doom top ten
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · tune](tune.md) · [Next · next](next.md) · [Raw data](three.json)
+
 On 2026-12-27 the three remaining GCC wins in the [original profile](top10.md) switched to IR960 on both timed replays. Together, the three routines executed **9.35% fewer instructions** than optimized GCC on the long replay and **9.80% fewer** on a new route. They account for a smaller part of the full engine, so swapping just these three saved **0.53% and 0.60%** of total instructions.
 
 ## Which functions improved

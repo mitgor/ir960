@@ -1,5 +1,7 @@
 # Six low-detail Doom optimizations on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · cross](cross.md) · [Next · views](views.md) · [Raw data](pairs.json)
+
 The combined build averaged **198,720 i960 instructions per frame** on the 2,000-frame replay, down **18.97%** from [previous IR960](cross.md) and **48.97%** from optimized GCC. The compiler changes alone reached **216,698**, an 11.64% reduction from previous IR960. Caching automap wall pixels saved a further **17,978** per frame on average.
 
 The 640-frame route averaged **329,212** with all six changes. It spends more time drawing 3D views. Its reductions were **13.06%** against previous IR960 and **39.08%** against GCC.

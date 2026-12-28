@@ -1,5 +1,7 @@
 # Six hot functions on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · four](four.md) · [Next · cross](cross.md) · [Raw data](six.json)
+
 On 2026-12-27 the tuned build used **31.75% fewer i960 instructions per frame** than optimized GCC on the 2,000-frame replay and **25.11% fewer** on the 640-frame replay. Against [the previous IR960 build](four.md), the reductions were **24.02% and 18.37%**. Each of the six functions beat both controls on all four scripts.
 
 ## Measured emulator throughput

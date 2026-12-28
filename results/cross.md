@@ -1,5 +1,7 @@
 # Six more IR960 optimizations for Doom
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · six](six.md) · [Next · pairs](pairs.md) · [Raw data](cross.json)
+
 On the 2,000-frame replay, the new IR960 build used **245,232 instructions per frame**, down **7.74%** from [previous IR960](six.md) and **37.03%** from optimized GCC. On the 640-frame route it used **378,663**, down **6.44%** and **29.93%**, respectively. All six groups used fewer instructions than both controls on both routes.
 
 ## Emulator FPS

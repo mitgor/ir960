@@ -1,5 +1,7 @@
 # Median cost of complete Doom frames
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · median](median.md) · [Next · lean](lean.md) · [Raw data](fast.json)
+
 The new IR960 build brought the median complete 3D frame below 375,000 guest instructions on both emulator routes. The long route cleared the target by **6,899.5** instructions and the short route by **10,530**.
 
 The long script runs for 2,000 frames and the short one for 640. We exclude the first eight frames and select every remaining frame that called `R_RenderPlayerView`. That gives exactly 750 long-route and 413 short-route views for each build. The complete frame includes game logic, the 3D view, masked walls and sprites, HUD and presentation. Host timing includes frame hashing. Automap frames are excluded.

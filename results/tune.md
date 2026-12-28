@@ -1,5 +1,7 @@
 # Tuning the Doom automap and wall renderer
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · top10](top10.md) · [Next · three](three.md) · [Raw data](tune.json)
+
 On 2026-12-27 the two largest instruction losses in the [previous study](top10.md) became wins on both routes that exercised them. The 2,000-frame replay saved **7,241,962 i960 instructions** over the previous IR960 build. The two functions account for the entire reduction. Emulator FPS did not show a clear improvement over that build.
 
 ## Inside the two functions

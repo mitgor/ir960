@@ -1,5 +1,7 @@
 # IR960 against patched GCC · 2026-12-27
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Next · engine](engine.md) · [Raw data](study.json)
+
 Replacing one Doom renderer function reduced whole-frame instruction counts by about **2%** with exact frame hashes. Substituting two page helpers in the separate RAM1 runner reduced the cost of the unchecked frame callback by **37.14%**. The two percentages cover different workloads and cannot be added.
 
 All counts are executed i960 instructions in the functional interpreter. Card timing and FPS remain unmeasured. [Full study](study.json) · [Selected configuration](current.json) · [Initial baseline](../results.json)
@@ -58,7 +60,7 @@ All three linked variants preserved the 16 odd pages, untouched gaps, chained ch
 
 ## Reproduce the study
 
-Run `./run.sh --study` from this repository after preparing the [standard benchmark dependencies](../README.md#reproduce-on-the-apple-silicon-development-mac). This optional integration study also uses the following local inputs.
+Run `./run.sh --study` from this repository after preparing the [standard benchmark dependencies](../docs/benchmarks.md#reproduce-on-the-apple-silicon-development-mac). This optional integration study also uses the following local inputs.
 
 - `I960_ROOT` defaults to the sibling i960 checkout. The measured revision was `86bc7e6f`.
 - `I960_WORK` supplies the v20 object in `var/v20-patched3-mac/plat` and `wad-pinned/freedoom1.wad`.

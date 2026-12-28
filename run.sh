@@ -4,7 +4,7 @@ set -euo pipefail
 port=$(cd "$(dirname "$0")" && pwd)
 work=${I960_WORK:-"$HOME/Documents/i960-doom-repro-20261129"}
 source_dir=${FTLC_SOURCE:-"$work/src/ftlc"}
-rev=17864652475cad8da4daf2b5b71571fd75eecd27
+rev=$(cat "$port/ftlc.rev")
 mkdir -p "$work/var"
 out=$(mktemp -d "$work/var/ir960.XXXXXXXX")
 echo "Build directory $out" >&2

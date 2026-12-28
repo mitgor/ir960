@@ -1,5 +1,7 @@
 # Ten more Doom engine functions on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · three](three.md) · [Next · four](four.md) · [Raw data](next.json)
+
 On 2026-12-27 IR960 compiled ten more engine functions from the [previous 20-function image](three.md). The new ten executed **9.54% fewer instructions on the 2,000-frame replay and 11.60% fewer on the 640-frame replay** than the same functions built by optimized GCC. With the earlier substitutions held fixed, the whole engine executed 0.78% and 0.95% fewer instructions per frame.
 
 ## Emulator throughput

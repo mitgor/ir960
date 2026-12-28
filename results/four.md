@@ -1,5 +1,7 @@
 # Four Doom renderer optimizations on the i960 emulator
 
+[All studies](../docs/improvements.md#all-studies-in-order) · [Previous · next](next.md) · [Next · six](six.md) · [Raw data](four.json)
+
 The four functions that trailed optimized GCC on the [previous long replay](next.md) now execute fewer instructions on both timed routes. Together their own instructions fell **8.11% on the 2,000-frame route and 8.02% on the 640-frame route** against GCC. They account for a small part of each frame. Including their effect on callees, changing only these four reduced the engine's instructions per frame by **0.34% and 0.32%**.
 
 ## Emulator FPS
