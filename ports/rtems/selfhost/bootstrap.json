@@ -1,0 +1,15 @@
+{
+  "payload_bytes": 443300,
+  "payload_sha256": "1ed15ca00f28d72452f854b55d1f34852588caa350e157be5d211dd50e66df4d",
+  "source_sha256": "70a94c539b69de83026546757e6a03a49a1852e3e7304e2d34b2c6630ebd9f47",
+  "compiler_bytes": 16744,
+  "entry_offset": 15824,
+  "generation_sha256": [
+    "1c6e482ee6046ca99b99ef926c76cab3cf59dae65813285b1d5d2ea452d6b6fa",
+    "1c6e482ee6046ca99b99ef926c76cab3cf59dae65813285b1d5d2ea452d6b6fa",
+    "1c6e482ee6046ca99b99ef926c76cab3cf59dae65813285b1d5d2ea452d6b6fa"
+  ],
+  "program_bytes": 692,
+  "program_sha256": "fcc0c90cfc22ac263f96f7b22f8b3301e81e47b288a61f8c499b3abcabbea82e",
+  "program_calls": 290
+}

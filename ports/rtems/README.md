@@ -4,7 +4,7 @@
 
 This branch adds an i960 ELF object driver and a working mixed build of the [AcceleRAID 160 bounded profile](https://github.com/mitgor/i960-rtems/tree/1b5617c57d8508073d1017426043f6e8870f1d66/rtems/accele160). The target is the Intel 80960RS with the project's little-endian i960 ABI. GCC's `-mrp` selects its code-generation model.
 
-The [ten-function benchmark](ten/README.md) compares optimized GCC with IR960 in the board emulator. With GCC loop unrolling enabled across the profile, replacing ten routines reduced the software-clock run from 79,657 to 62,971 instructions. The [native compiler experiment](native/README.md) runs an IR960 scalar backend inside an RTEMS worker. Hardware execution and interrupt-driven preemption remain untested.
+The [latest nine optimizations](nine/README.md) reduced the complete software-clock test to 62,405 instructions, compared with 79,657 for unrolled GCC and 62,971 in the [previous benchmark](ten/README.md). The [self-hosting C subset](selfhost/README.md) rebuilds its compiler inside RTEMS. The [native FTLC IR backend](native/README.md) remains available separately. Hardware execution and interrupt-driven preemption remain untested.
 
 The original single-function build below provides the starting point for both experiments. IR960 compiles `_Chain_Initialize` from RTEMS 4.6.6. GCC 3.3.6 patched3 builds the rest of the Classic kernel, the task application, startup, context switching and remaining chain routines.
 
@@ -59,5 +59,5 @@ The mixed payload grew by 112 bytes. This is a correctness test. The synthetic r
 
 ## Next steps
 
-- Reduce ready-chain setup and heap allocation costs, then measure a workload with repeated allocations and task switches.
+- Measure steady-state allocation and task switches across several ready-chain alignments.
 - Expand the native backend's validated instruction set and test code publication on real hardware before deployment.

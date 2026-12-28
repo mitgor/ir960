@@ -11,14 +11,14 @@ from ports.rtems.ten.direct import direct
 from ports.rtems.ten.prepare import units
 
 
-def measure(out, variant):
+def measure(out, variant, emulator=None):
     b = out.parent
     previous = variant == "prior"
     stem = b / "mixed" if previous else out / variant
     sym = stem.with_suffix(".sym")
     payload = stem.with_suffix(".bin").read_bytes()
     link = stem.with_suffix(".map").read_text()
-    emu = out / "emu/build/accele160-emu"
+    emu = emulator or out / "emu/build/accele160-emu"
     log = run_board(
         emu, (b / "boot.bin").read_bytes(), payload, symbol(b / "boot.sym", "park")
     )

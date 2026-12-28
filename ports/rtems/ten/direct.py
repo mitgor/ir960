@@ -57,8 +57,10 @@ def probe(img, name, args, setup, writes):
     return result, calls, cpu.mem[DST - 16 : DST + 65552]
 
 
-def direct(path):
+def direct(path, tuned=None):
     images = [Image(v + "-test", path) for v in ("gcc", "hot", "ir")]
+    if tuned is not None:
+        images.append(Image("ir-test", tuned))
     counts = Counter()
 
     def test(name, args, writes=(), setup=()):
@@ -143,6 +145,21 @@ def direct(path):
                 [(0x120, alloc), (0x124, free), (0x390, mp)],
                 [("_Heap_Initialize", [heap, region, 16384, 4])],
             )
+    if tuned is not None:
+        # Exercise both alignments of the paired store and several page
+        # sizes, including non-powers of two and repeated splits.
+        for offset in (0, 4, 8, 12):
+            for page in (4, 8, 12, 16, 32):
+                setup = [("_Heap_Initialize", [heap, region + offset, 16384, page])]
+                test(
+                    "_Thread_Handler_initialization",
+                    [1, 2, 0],
+                    [(0x120, 0), (0x124, 0), (0x390, 0)],
+                    setup,
+                )
+                for amount in (17, 36, 511, 2, 2048, 0, 123, 12288):
+                    test("_Heap_Allocate", [heap, amount], setup=setup)
+                    setup.append(("_Heap_Allocate", [heap, amount]))
     return dict(counts)
 
 

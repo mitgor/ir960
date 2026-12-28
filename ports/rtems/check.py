@@ -54,7 +54,7 @@ def symbol(file, name):
     return hits[0]
 
 
-def run_board(emu, boot, payload, stop):
+def run_board(emu, boot, payload, stop, *, max_steps=3000000):
     if not payload or len(payload) % 4 or len(payload) > 0x7F000 or len(boot) > 4096:
         raise ValueError("invalid bounded payload or reset stub")
     rom = bytearray(1 << 20)
@@ -66,7 +66,7 @@ def run_board(emu, boot, payload, stop):
         path = Path(work) / "probe.rom"
         path.write_bytes(rom)
         proc = subprocess.run(
-            [emu, path, "3000000", "--strict", "--quiet-trace"],
+            [emu, path, str(max_steps), "--strict", "--quiet-trace"],
             capture_output=True,
             text=True,
             timeout=60,

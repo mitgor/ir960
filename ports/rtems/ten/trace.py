@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 
-def build(src, dest):
+def build(src, dest, probe=None):
     dest.mkdir()
     for name in ("third_party", "board_memory.h", "build.sh"):
         (dest / name).symlink_to(src / name)
@@ -16,9 +16,12 @@ def build(src, dest):
     (dest / "runner.cc").write_text(
         text.replace(
             marker,
-            """
+            (
+                probe
+                or """
         if (ip >= 0xc0710000 && ip < 0xc078f000)
             std::printf("ip %08x\\n", unsigned(ip));"""
+            )
             + marker,
         )
     )
