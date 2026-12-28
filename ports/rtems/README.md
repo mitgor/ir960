@@ -6,7 +6,9 @@ This branch adds an i960 ELF object driver and a working mixed build of the [Acc
 
 The [latest nine optimizations](nine/README.md) reduced the complete software-clock test to 62,405 instructions, compared with 79,657 for unrolled GCC and 62,971 in the [previous benchmark](ten/README.md). The [self-hosting C subset](selfhost/README.md) rebuilds its compiler inside RTEMS. The [native FTLC IR backend](native/README.md) remains available separately. Hardware execution and interrupt-driven preemption remain untested.
 
-The original single-function build below provides the starting point for both experiments. IR960 compiles `_Chain_Initialize` from RTEMS 4.6.6. GCC 3.3.6 patched3 builds the rest of the Classic kernel, the task application, startup, context switching and remaining chain routines.
+The [gzip benchmark](gzip/README.md) compares four GCC settings, optimizing IR960 and the self-hosted C subset on identical compression and decompression workloads.
+
+The original single-function build below provides the starting point for these experiments. IR960 compiles `_Chain_Initialize` from RTEMS 4.6.6. GCC 3.3.6 patched3 builds the rest of the Classic kernel, the task application, startup, context switching and remaining chain routines.
 
 ## Compile one object
 

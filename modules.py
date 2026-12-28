@@ -75,7 +75,16 @@ class Module:
         {**STORE, "Store.i16": "stos"},
     )
 
-    def __init__(self, *, tune=False, compact=False, extended=False, distinct_words=()):
+    def __init__(
+        self,
+        *,
+        tune=False,
+        compact=False,
+        extended=False,
+        distinct_words=(),
+        extra_locals=False,
+    ):
+        self.extra_locals = extra_locals
         self.distinct_words = frozenset(distinct_words)
         self.extended = extended
         self.compact = compact or extended

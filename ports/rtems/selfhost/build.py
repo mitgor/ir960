@@ -23,17 +23,22 @@ def build(out, app):
         "static const char compiler_source[] = " + json.dumps(code) + ";\n"
         "static const char sample_source[] = " + json.dumps(sample) + ";\n"
     )
+    (out / "app.c").write_text(worker_app(app, "ir960_bootstrap"))
+
+
+def worker_app(app, entry):
+    """Raise the worker stack and run the test before the five-tick sleep."""
     text = app.read_text()
     edits = {
         "workspace[32768]": "workspace[98304]",
         "0x574f5230+i,2,4096,": "0x574f5230+i,2,65536,",
-        "if(mode==6){CHECK(rtems_task_wake_after(5))": "if(mode==6){ASSERT(ir960_bootstrap());CHECK(rtems_task_wake_after(5))",
+        "if(mode==6){CHECK(rtems_task_wake_after(5))": f"if(mode==6){{ASSERT({entry}());CHECK(rtems_task_wake_after(5))",
     }
     for old, new in edits.items():
         if text.count(old) != 1:
             raise ValueError(old)
         text = text.replace(old, new)
-    (out / "app.c").write_text("extern int ir960_bootstrap(void);\n" + text)
+    return f"extern int {entry}(void);\n" + text
 
 
 if __name__ == "__main__":

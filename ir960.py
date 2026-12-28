@@ -312,6 +312,15 @@ def emit_registers(name, parsed, schedule, module=None):
         "r" + str(i) for i in range(4, 12 if wide or module else 16)
     ]
 
+    if module and module.extra_locals and not wide:
+        # r3 normally holds a rematerialized address. r13 is needed for
+        # indirect calls and wide operations. Neither is used by scalar
+        # modules containing only direct calls and no symbol addresses.
+        if not module.addresses and not any(
+            op.startswith("Call.ir_indirect") for op, _, _ in ops.values()
+        ):
+            pool.extend(("r3", "r13"))
+
     # Prefer the destination of the next ABI move when interference allows.
     hints = {}
     if module:

@@ -1,6 +1,6 @@
 # IR960
 
-**[i960 / RTEMS development branch](ports/rtems/README.md)** · [RTEMS kernel benchmarks](ports/rtems/nine/README.md) · [Self-hosting native C subset](ports/rtems/selfhost/README.md)
+**[i960 / RTEMS development branch](ports/rtems/README.md)** · [RTEMS kernel benchmarks](ports/rtems/nine/README.md) · [Gzip benchmark](ports/rtems/gzip/README.md) · [Self-hosting native C subset](ports/rtems/selfhost/README.md)
 
 IR960 is an experimental compiler for selected freestanding C functions on Intel i960 processors. It takes optimized [FTLC](https://github.com/rysana-os/ftlc) intermediate representation, validates the requested functions and emits native i960 assembly. Its first target is the **80960RS** in the Mylex AcceleRAID 160.
 
