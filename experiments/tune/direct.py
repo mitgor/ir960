@@ -12,7 +12,7 @@ from i960fast import CPU
 
 MASK = 0xFFFFFFFF
 # Keep synthetic data above the optional flat and lighting banks.
-BASE = 0x2A0000
+BASE = 0x500000
 SENTINEL = 0xA5
 
 
@@ -27,7 +27,7 @@ class Image:
                 re.M,
             )
         }
-        self.cpu = CPU(4 << 20, 0x100000, BASE - 0x100000)
+        self.cpu = CPU(8 << 20, 0x100000, BASE - 0x100000)
         self.mem = self.cpu.mem
         (offset,) = struct.unpack_from("<I", data, 28)
         size, count = struct.unpack_from("<HH", data, 42)
@@ -45,14 +45,14 @@ class Image:
     def call(self, name, *args):
         c = self.cpu
         c.r = [0] * 36
-        c.r[1], c.r[31] = 0x300000, 0x300000 - 64
+        c.r[1], c.r[31] = 0x600000, 0x600000 - 64
         c.r[16 : 16 + len(args)] = args
         c.r[24:29] = [100 + i for i in range(5)]
         before = c.steps
         c.run(self.symbols[name], 200000)
         assert (
             not c.frames
-            and c.r[1] == 0x300000
+            and c.r[1] == 0x600000
             and c.r[24:29] == [100 + i for i in range(5)]
         )
         return c.steps - before

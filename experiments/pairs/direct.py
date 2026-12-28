@@ -154,7 +154,7 @@ def run(out, variants=("pairs", "compiler", "cross", "gcc30")):
         elf = out / f"{v}.168.1.json.elf"
         cases = verify(
             elf,
-            v in ("pairs", "compiler", "views", "frames", "median", "fast"),
+            v in ("pairs", "compiler", "views", "frames", "median", "fast", "lean"),
             range(34, 43),
         )
         cases["paired_columns"] = paired_columns(Probe(elf))
@@ -162,7 +162,7 @@ def run(out, variants=("pairs", "compiler", "cross", "gcc30")):
         p.word("colormaps", BASE + 4096)
         cases["paired_spans"] = spans(p)["cases"]
         cases["backgrounds"] = backgrounds(
-            Probe(elf), v in ("pairs", "views", "frames", "median", "fast")
+            Probe(elf), v in ("pairs", "views", "frames", "median", "fast", "lean")
         )
         cases["lines"] = lines(Probe(elf))["cases"]
         data[v] = cases

@@ -42,6 +42,11 @@ def instrument(program):
             state['per_frame'][-1].update(render_steps=steps, render_ns=ns,
                                           frame_ns=now-state['previous_ns'])
         state['previous_ns'] = now
+        for key in ('imiss', 'dmiss_rd', 'dmiss_wr'):
+            value = getattr(c, key)
+            if f > a.warm:
+                state['per_frame'][-1][key] = value - state[key]
+            state[key] = value
 """
         + marker,
     )
@@ -81,6 +86,13 @@ def main():
         "--out",
         str(dest),
     ]
+    if variant == "lean":
+        sys.argv.extend(
+            [
+                "--peek",
+                "_ir_hits,_ir_flat_count,_ir_shade_count,_ir_lit_count,_ir_tex_count",
+            ]
+        )
     if variant == "fast":
         sys.argv.extend(["--peek", "_ir_hits,_ir_flat_count,_ir_shade_count"])
     if variant in ("frames", "median"):

@@ -21,9 +21,11 @@ The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475c
 
 ## Doom on the i960 emulator
 
+Run `./run.sh --lean` for the [350,000-instruction complete-frame study](results/lean.md). The latest opt-in IR960 build reached medians of **349,044.5** and **339,746** instructions on the long and short routes. The [six-round comparison](results/lean.json) includes complete-frame and renderer FPS, instruction counts, and modeled cache misses. Instruction and data-read misses fell, while write misses and memory use rose.
+
 Run `./run.sh --fast` for the [375,000-instruction complete-frame study](results/fast.md). IR960 reached medians of **368,100.5** and **364,470** instructions on the long and short routes. The optional lighting and texture caches trade memory for fewer guest instructions. The [measurements](results/fast.json) include FPS, 90th percentiles and cache counters against both controls.
 
-Run `./run.sh --median` for the [latest complete-frame comparison](results/median.md). Median guest instructions per complete 3D frame fell to **397,795.5** on the long route and **392,057** on the short route. The [data](results/median.json) include per-frame counts and six emulator FPS trials each for the new build, previous IR960 and optimized GCC.
+Run `./run.sh --median` for the [400,000-instruction complete-frame comparison](results/median.md). Median guest instructions per complete 3D frame fell to **397,795.5** on the long route and **392,057** on the short route. The [data](results/median.json) include per-frame counts and six emulator FPS trials each for the new build, previous IR960 and optimized GCC.
 
 Run `./run.sh --frames` for the [complete 3D frame benchmark](results/frames.md). IR960 averages **369,110** and **396,862** instructions per complete 3D frame on the long and short routes, including game logic and presentation. The [results](results/frames.json) include six FPS trials per build and a separate instruction profile with opaque background reuse disabled.
 

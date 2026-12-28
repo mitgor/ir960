@@ -49,6 +49,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 - [x] [Bring the mean cost of complete 3D frames below 400,000 instructions on both routes](results/frames.md). Measure the five loop changes separately from stationary background reuse.
 - [x] [Lower the median complete 3D frame below 400,000 instructions on both routes](results/median.md). Specialize the low-detail plane and wall paths and compare all three builds across six FPS rounds.
 - [x] [Bring the median below 375,000 instructions on both routes](results/fast.md). Profile slow frames, specialize spans, solid walls and masked posts, index sprite visibility and compare FPS against previous IR960 and optimized GCC.
+- [x] [Bring the median below 350,000 instructions on both routes](results/lean.md). Verify complete-frame FPS and separate instruction, data-read and data-write misses. Shift wall code to reduce conflicts and test lighting reuse under cache pressure.
+- [ ] Reduce write misses and the 1.46 MiB of added static memory. Compare smaller wall-light banks and compact admission counters against the same six FPS rounds.
 - [ ] Reduce the lighting cache footprint and conflict misses. Check flat, lighting and opaque cache memory against the card layout. Measure the effect on the 90th percentile and emulator FPS.
 - [ ] Reduce the instruction-cache cost of the new loops. Test the compiler-only path against the same 200,000 target, including a separate route dominated by 3D views.
 - [ ] Generalize the reviewed passes for other compiler schedules. Prove alignment, aliasing and register liveness before applying them to new inputs. Check the effect of wide memory operations and extra branches on hardware.
