@@ -11,7 +11,8 @@ from pathlib import Path
 from i960fast import CPU
 
 MASK = 0xFFFFFFFF
-BASE = 0x200000
+# Keep synthetic data above the optional flat and lighting banks.
+BASE = 0x2A0000
 SENTINEL = 0xA5
 
 
@@ -26,7 +27,7 @@ class Image:
                 re.M,
             )
         }
-        self.cpu = CPU(4 << 20, 0x100000, 0x100000)
+        self.cpu = CPU(4 << 20, 0x100000, BASE - 0x100000)
         self.mem = self.cpu.mem
         (offset,) = struct.unpack_from("<I", data, 28)
         size, count = struct.unpack_from("<HH", data, 42)

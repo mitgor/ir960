@@ -48,7 +48,8 @@ The [interface limits](README.md#supported-interface) still apply. Physical regi
 - [x] [Optimize the 3D renderer](results/views.md). Measure renderer and complete-frame instructions and FPS separately. Both routes average below 400,000 instructions in the renderer.
 - [x] [Bring the mean cost of complete 3D frames below 400,000 instructions on both routes](results/frames.md). Measure the five loop changes separately from stationary background reuse.
 - [x] [Lower the median complete 3D frame below 400,000 instructions on both routes](results/median.md). Specialize the low-detail plane and wall paths and compare all three builds across six FPS rounds.
-- [ ] Profile the remaining frames over 400,000 instructions and check the existing opaque cache against the card memory layout.
+- [x] [Bring the median below 375,000 instructions on both routes](results/fast.md). Profile slow frames, specialize spans, solid walls and masked posts, index sprite visibility and compare FPS against previous IR960 and optimized GCC.
+- [ ] Reduce the lighting cache footprint and conflict misses. Check flat, lighting and opaque cache memory against the card layout. Measure the effect on the 90th percentile and emulator FPS.
 - [ ] Reduce the instruction-cache cost of the new loops. Test the compiler-only path against the same 200,000 target, including a separate route dominated by 3D views.
 - [ ] Generalize the reviewed passes for other compiler schedules. Prove alignment, aliasing and register liveness before applying them to new inputs. Check the effect of wide memory operations and extra branches on hardware.
 - [ ] Review the remaining angle argument moves and the data read misses of the 30-function image before selecting functions for card tests.

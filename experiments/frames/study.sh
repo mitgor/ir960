@@ -10,7 +10,7 @@ python3 experiments/frames/lower.py "$1"
 docker run --network none --pull never --rm --platform linux/amd64 \
     -v "$I960_WORK/tc:/work/tc:ro" -v "$PWD:/port:ro" -v "$1:/out" -w /out \
     i960-repro-toolchain:22.04 bash /port/experiments/frames/link.sh
-if [[ ${2:-} == --median ]]; then exec bash experiments/median/study.sh "$1"; fi
+if [[ ${2:-} == --median || ${2:-} == --fast ]]; then exec bash experiments/median/study.sh "$1" "$2"; fi
 pypy3 experiments/engine/check.py "$out" frames views gcc30
 bash experiments/tune/replay.sh "$out" control.512.1 frames.168.1 views.168.1 gcc30.168.1 \
     frames.512.1 views.512.1 gcc30.512.1

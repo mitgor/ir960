@@ -5,7 +5,7 @@ out=$1
 export PYTHONPATH="$PWD"
 # Later studies reuse the same tuned images, skipping the initial ranking.
 case ${2:-} in
-    --next|--four|--six|--cross|--pairs|--views|--frames|--median) stage=next ;;
+    --next|--four|--six|--cross|--pairs|--views|--frames|--median|--fast) stage=next ;;
     --three) stage=three ;;
     --tune) stage=tune ;;
     *) stage=top10 ;;

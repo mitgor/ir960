@@ -81,6 +81,8 @@ def main():
         "--out",
         str(dest),
     ]
+    if variant == "fast":
+        sys.argv.extend(["--peek", "_ir_hits,_ir_flat_count,_ir_shade_count"])
     if variant in ("frames", "median"):
         sys.argv.extend(["--peek", "_ir_hits"])
     scope = {"__name__": "__main__", "__file__": str(source)}
