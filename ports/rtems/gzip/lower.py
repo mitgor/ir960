@@ -25,7 +25,7 @@ ABI = dict(
 )
 
 
-def generate(out, tuned=False):
+def generate(out, tuned=False, jt=False):
     text = (out / "codec.ir").read_text()
     bodies = {k: definition(text, k) for k in ABI}
     signatures = {k: ("i" * len(v), "i32") for k, v in ABI.items()}
@@ -51,7 +51,7 @@ def generate(out, tuned=False):
         v = re.sub(r"^  Store.i64 (%\d+), (0|559903)$", split, v, flags=re.M)
         v = re.sub(r"= Not (%\d+)", r"= Xor \1, -1", v)
         lines.append(
-            Module(extended=True, extra_locals=True).compile(
+            Module(extended=True, extra_locals=True, jt=jt).compile(
                 v, k, ABI[k], hashlib.sha256(v.encode()).hexdigest(), signatures, {}
             )
         )
@@ -59,4 +59,4 @@ def generate(out, tuned=False):
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]), "--tuned" in sys.argv)
+    generate(Path(sys.argv[1]), "--tuned" in sys.argv, "--jt" in sys.argv)

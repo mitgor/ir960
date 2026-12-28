@@ -20,9 +20,10 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 ### Evaluation and release
 
 - [x] Publish the independent compiler and [object driver](tools/ir960-cc) with RTEMS as an optional consumer.
-- [ ] Expose the six initial policies as opt-in switches through the IR and C paths. Preserve old commands and hashes.
-- [ ] Compare the seven standalone kernels against the default and optimized GCC. Record instruction counts and linked spans. Separate executed work from modeled latency.
-- [ ] Rebuild the reviewed gzip module with general policies, verify every stream and measure it separately from the six hand-specialized probes.
+- [x] Make the six initial policies available through [`--jt`](docs/compiler.md#jt-speed-mode) in the IR, C and object drivers. Preserve old commands and default hashes.
+- [x] Compare the [seven standalone kernels](results/jt.md) against the default and optimized GCC. Record instruction counts and linked spans. Keep executed work separate from physical timing.
+- [ ] Reduce the extra pointer updates on page copies. Test loop termination by the end address when the trip count is proven. Measure cache effects and timing before enabling the policy by default.
+- [x] Rebuild the reviewed gzip module with [general policies](results/jt.md#gzip), verify every stream and measure it separately from the six hand-specialized probes.
 - [ ] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Retain pixel and palette hashes on both routes, add unrolled GCC -O3 alongside -O2 and measure complete-frame medians, cache events, memory and FPS.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
 

@@ -21,9 +21,20 @@ def main():
     parser.add_argument(
         "--save-ir", type=Path, help="retain the FTLC dump for inspection"
     )
+    parser.add_argument(
+        "--jt", action="store_true", help="use experimental 80960JT speed policies"
+    )
+    parser.add_argument("--profile", type=Path, help="JT branch counts JSON")
     parser.add_argument("source", type=Path)
     parser.add_argument("exports", nargs="+", help="name:signature as in ir960.py")
     args = parser.parse_args()
+    backend = []
+    if args.jt:
+        backend.append("--jt")
+    if args.profile:
+        if not args.jt:
+            parser.error("--profile requires --jt")
+        backend.extend(["--profile", args.profile])
     if not FRONT.is_file():
         parser.error("build the exporter with tools/build-frontend.sh first")
     source = args.source.resolve(strict=True)
@@ -68,7 +79,9 @@ def main():
         if args.save_ir:
             with args.save_ir.open("xb") as saved:
                 saved.write(ir.read_bytes())
-        return subprocess.call([sys.executable, ROOT / "ir960.py", ir, *args.exports])
+        return subprocess.call(
+            [sys.executable, ROOT / "ir960.py", *backend, ir, *args.exports]
+        )
 
 
 if __name__ == "__main__":

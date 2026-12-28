@@ -83,7 +83,9 @@ class Module:
         extended=False,
         distinct_words=(),
         extra_locals=False,
+        jt=False,
     ):
+        self.jt = jt
         self.extra_locals = extra_locals
         self.distinct_words = frozenset(distinct_words)
         self.extended = extended
@@ -398,4 +400,4 @@ class Module:
         )
         if self.compact and self.distinct_words:
             self.forward_checked_words(parsed)
-        return emit_registers(name, parsed, False, self)
+        return emit_registers(name, parsed, False, self, jt=self.jt)

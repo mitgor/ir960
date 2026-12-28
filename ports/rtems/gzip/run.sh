@@ -7,14 +7,17 @@ root=$(cd "${I960_ROOT:-../i960}" && pwd)
 export PYTHONPATH=.
 port=ports/rtems/gzip
 case "${2:-}" in
-    ""|--tuned) ;;
-    *) echo "usage: $0 OUT [--tuned]" >&2; exit 2 ;;
+    ""|--tuned|--jt) ;;
+    *) echo "usage: $0 OUT [--tuned|--jt]" >&2; exit 2 ;;
 esac
 work=gzip
 receipt=$port/results.json
 if [[ ${2:-} == --tuned ]]; then
     work=gzip-opt
     receipt=$port/tuned.json
+elif [[ ${2:-} == --jt ]]; then
+    work=gzip-jt
+    receipt=$port/jt.json
 fi
 mkdir -p "$out/$work"
 if [[ ${2:-} == --tuned ]]; then
@@ -32,6 +35,6 @@ docker run --rm --pull never --network none --platform linux/amd64 \
     i960-repro-toolchain:22.04 sh "/port/$port/link.sh" "${2:-}"
 python3 "$port/record.py" "$out/$work" "$root/rtems/accele160/emulator" "${2:-}"
 cmp "$receipt" "$out/$work/results.json"
-if [[ $work == gzip-opt ]]; then
+if [[ $work != gzip ]]; then
     python3 "$port/boundaries.py" "$out/$work"
 fi

@@ -13,7 +13,20 @@ def var(x):
     return x.startswith("%")
 
 
-def parse(text, name, abi, internal, imports, alu, cmp, loads, stores, *, module=False):
+def parse(
+    text,
+    name,
+    abi,
+    internal,
+    imports,
+    alu,
+    cmp,
+    loads,
+    stores,
+    *,
+    module=False,
+    jt=False,
+):
     ptr_return = abi.endswith("->p")
     if ptr_return:
         abi = abi[:-3]
@@ -134,8 +147,23 @@ def parse(text, name, abi, internal, imports, alu, cmp, loads, stores, *, module
                 succ[b] = a[1:] if op == "CondBr" else a if op == "Br" else []
                 require(len(set(succ[b])) == len(succ[b]), ctx)
             if op in ("Shl", "Shr", "Sar"):
+                # The JT packed-byte path also accepts (index & 3) << 3,
+                # whose only possible shift distances are 0, 8, 16, 24.
+                lane = False
+                if jt and op == "Shr" and ty == "i32" and a[1] in ops:
+                    kind, values, width = ops[a[1]]
+                    if (
+                        kind == "Shl"
+                        and width == "i32"
+                        and values[1] == "3"
+                        and values[0] in ops
+                    ):
+                        mask, pair, width = ops[values[0]]
+                        lane = mask == "And" and width == "i32" and pair[1] == "3"
                 require(
-                    (module and var(a[1])) or (a[1].isdigit() and 0 <= int(a[1]) < 32),
+                    lane
+                    or (module and var(a[1]))
+                    or (a[1].isdigit() and 0 <= int(a[1]) < 32),
                     ctx,
                 )
             if op == "Load.i64":

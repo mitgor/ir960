@@ -5,9 +5,11 @@ i64 inside the optimizer. Only low-word address arithmetic is supported.
 """
 
 import argparse
+import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import jt as jt_policy
 from spill import emit_stack
 from validate import parse, require, var
 
@@ -55,12 +57,35 @@ def schedule_index_updates(body):
     return body
 
 
-def compile_one(text, name, abi, internal=False, imports=None, schedule=False):
-    parsed = parse(text, name, abi, internal, imports or {}, ALU, CMP, LOAD, STORE)
+def compile_one(
+    text,
+    name,
+    abi,
+    internal=False,
+    imports=None,
+    schedule=False,
+    *,
+    jt=False,
+    profile=None,
+):
+    require(jt or profile is None, "profiles require --jt")
 
+    def validated():
+        return parse(
+            text, name, abi, internal, imports or {}, ALU, CMP, LOAD, STORE, jt=jt
+        )
+
+    # Reparse between attempts because allocation mutates the SSA graph.
+    # An additional pointer or a rescheduled operation can extend live ranges.
+    if jt:
+        try:
+            return emit_registers(name, validated(), schedule, jt=True, profile=profile)
+        except Pressure:
+            pass
     try:
-        return emit_registers(name, parsed, schedule)
+        return emit_registers(name, validated(), schedule)
     except Pressure:
+        parsed = validated()
         require(
             not any(
                 op in ("SMulShift", "LoadPair")
@@ -69,8 +94,6 @@ def compile_one(text, name, abi, internal=False, imports=None, schedule=False):
             ),
             "wide operations cannot spill",
         )
-        # The fast path mutates its SSA graph while folding aliases.
-        parsed = parse(text, name, abi, internal, imports or {}, ALU, CMP, LOAD, STORE)
     return emit_stack(name, parsed, ALU, CMP, LOAD, STORE)
 
 
@@ -78,7 +101,7 @@ class Pressure(Exception):
     pass
 
 
-def emit_registers(name, parsed, schedule, module=None):
+def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=None):
     alu, loads, stores = ALU, LOAD, STORE
     if module:
         alu, loads, stores = module.tables
@@ -121,7 +144,9 @@ def emit_registers(name, parsed, schedule, module=None):
     bits = {}
     if module:
         skip.update(module.addresses)
-    if compact:
+    if jt:
+        jt_policy.narrow_bytes(blocks, ops, uses, skip)
+    if compact and not jt:
         module.combine_masks(blocks, ops, uses, skip)
 
     def address(p):
@@ -194,7 +219,7 @@ def emit_registers(name, parsed, schedule, module=None):
                                         bits[test] -= shift
                                         cond[test] = [value]
                                         break
-                if tune and op == "Select" and var(a[1]) and uses[a[1]] == 1:
+                if tune and not jt and op == "Select" and var(a[1]) and uses[a[1]] == 1:
                     # Sink a pure, single-use true arm into the branch. Its
                     # inputs must remain live up to the select itself.
                     kind, operands, _ = ops[a[1]]
@@ -202,6 +227,20 @@ def emit_registers(name, parsed, schedule, module=None):
                         guarded[test] = kind, operands
                         skip.add(a[1])
                 skip.add(test)
+
+    order = module.layout(blocks, succ) if tune else list(blocks)
+    if jt:
+        order = jt_policy.layout(order, succ, profile)
+        jt_policy.streams(
+            blocks,
+            ops,
+            args,
+            phi,
+            edges,
+            succ,
+            addr,
+            set(loads) | set(stores) | {"LoadPair", "StorePair"},
+        )
 
     def inputs(op, a):
         if op in loads or op in stores or op in ("LoadPair", "StorePair"):
@@ -228,7 +267,12 @@ def emit_registers(name, parsed, schedule, module=None):
             break
         skip.update(dead)
 
-    if schedule:
+    if jt:
+        for b, body in blocks.items():
+            blocks[b] = jt_policy.schedule(
+                [ins for ins in body if ins[0] not in skip], inputs, loads
+            )
+    elif schedule:
         for b, body in blocks.items():
             blocks[b] = schedule_index_updates(
                 [ins for ins in body if ins[0] not in skip]
@@ -337,16 +381,24 @@ def emit_registers(name, parsed, schedule, module=None):
                     if d:
                         hints.setdefault(d, "g0")
 
+    products = {d for d, (op, _, _) in ops.items() if op == "Mul"} if jt else set()
+
     def assign(v):
         web = group[v]
         forbidden = {regs[y] for x in web for y in graph[x] if y in regs}
         color = next((args[x] for x in web if x in args), None)
+        if web & products:
+            forbidden.add("r3")
         if web & across:
             color = next(
                 (r for r in pool if r.startswith("r") and r not in forbidden), None
             )
         elif not color:
-            color = hints.get(v)
+            if web & products:
+                color = next(
+                    (r for r in pool if r.startswith("g") and r not in forbidden), None
+                )
+            color = color or hints.get(v)
             if not color or color in forbidden:
                 color = next((r for r in pool if r not in forbidden), None)
         if not color or color in forbidden:
@@ -355,7 +407,9 @@ def emit_registers(name, parsed, schedule, module=None):
 
     for v in args:
         assign(v)
-    for v in sorted(group, key=lambda x: (x not in hints, -len(graph[x]))):
+    for v in sorted(
+        group, key=lambda x: (x not in products, x not in hints, -len(graph[x]))
+    ):
         if v not in regs:
             assign(v)
     # Hoisted constants must also survive calls. A parallel-copy scratch
@@ -428,13 +482,13 @@ def emit_registers(name, parsed, schedule, module=None):
     if module and module.frame:
         emit(f"lda {module.frame}(sp),sp")
     saves = [(incoming, regs[v]) for v, incoming in args.items() if regs[v] != incoming]
-    if compact:
+    if compact and not jt:
         body.extend(module.save_args(saves))
     else:
         for src, dst in saves:
             emit(f"mov {src},{dst}")
 
-    order = (module.layout(blocks, succ) if tune else list(blocks)) + [None]
+    order = order + [None]
     for i, b in enumerate(order[:-1]):
         emit(label(b) + ":")
         for d, op, a in blocks[b]:
@@ -475,7 +529,7 @@ def emit_registers(name, parsed, schedule, module=None):
                 x, y = map(reg, a)
                 prefix = "cmpi" if op.startswith("S") else "cmpo"
                 emit(f"{prefix} {x},{y}")
-                emit(f"test{CMP[op]} {dst}")
+                emit(f"sel{CMP[op]} 0,1,{dst}" if jt else f"test{CMP[op]} {dst}")
             elif op == "Modify":
                 old, new, mask = map(reg, a)
                 if dst != old:
@@ -514,6 +568,11 @@ def emit_registers(name, parsed, schedule, module=None):
                 mode, pair, _ = ops[test]
                 x, y = map(reg, pair)
                 suffix = CMP[mode]
+                if jt:
+                    prefix = "cmpi" if mode.startswith("S") else "cmpo"
+                    emit(f"{prefix} {x},{y}")
+                    emit(f"sel{suffix} {reg(no)},{reg(yes)},{dst}")
+                    continue
                 if y.isdigit():
                     x, y, suffix = y, x, SWAP[suffix]
                 require(not y.isdigit(), pair)
@@ -588,9 +647,9 @@ def emit_registers(name, parsed, schedule, module=None):
                         and not copies((b, t))
                         and not copies((b, f))
                     )
-                    if flip:
+                    if flip or (jt and t == order[i + 1]):
                         t, f = f, t
-                        suffix = module.inverse[suffix]
+                        suffix = jt_policy.INVERSE[suffix]
                     patch = copies((b, t))
                     target = label(t)
                     if patch:
@@ -614,6 +673,8 @@ def emit_registers(name, parsed, schedule, module=None):
             else:
                 raise ValueError("unsupported operation " + op)
     init = [f"ldconst 0x{v & 0xFFFFFFFF:x},{r}" for v, r in constants.items()]
+    if jt:
+        body = jt_policy.share_tests(body)
     if module:
         body = module.finish(body + extra)
         extra = []
@@ -647,19 +708,46 @@ if __name__ == "__main__":
         action="store_true",
         help="test independent index updates between byte loads",
     )
+    parser.add_argument(
+        "--jt", action="store_true", help="enable experimental 80960JT speed policies"
+    )
+    parser.add_argument(
+        "--profile", type=Path, help="JT branch counts JSON by export and source block"
+    )
     a = parser.parse_args()
     text = a.ir.read_text()
     output = [".text"]
     seen = set()
     item = "imports"
     try:
+        profile = {}
+        if a.profile:
+            require(a.jt, "--profile requires --jt")
+            profile = json.loads(a.profile.read_text())
+            require(
+                isinstance(profile, dict)
+                and set(profile) <= {x.split(":")[0] for x in a.exports}
+                and all(isinstance(v, dict) for v in profile.values()),
+                "invalid JT profile exports",
+            )
         imports = dict(x.split(":") for x in a.imports)
         require(len(imports) == len(a.imports), "duplicate import")
         for item in a.exports:
             name, abi = item.split(":")
             require(name not in seen, "duplicate export")
             seen.add(name)
-            output.append(compile_one(text, name, abi, a.internal, imports, a.schedule))
-    except (ValueError, KeyError, IndexError) as error:
+            output.append(
+                compile_one(
+                    text,
+                    name,
+                    abi,
+                    a.internal,
+                    imports,
+                    a.schedule,
+                    jt=a.jt,
+                    profile=profile.get(name),
+                )
+            )
+    except (ValueError, KeyError, IndexError, OSError) as error:
         parser.error(f"{item}: {error}")
     print("\n".join(output))

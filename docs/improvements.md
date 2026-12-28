@@ -4,6 +4,8 @@
 
 ## Backend milestones
 
+- [JT speed mode](../results/jt.md) adds opt-in address, scheduling, selection, layout and allocation policies to the standalone compiler. The comparison covers all seven kernels and the shared gzip module.
+
 The [prototype](../results.json) established seven scalar exports and a baseline assembly hash. Address folding used displacement and scaled modes. Ring arithmetic and ready-bit lookup gained most on synthetic tests. FNV alone remained two instructions behind unrolled GCC over 64,768 bytes.
 
 - [Validation](../validate.py) added signature, width, control-flow and dominance checks. [Negative tests](../tests/test_rejection.py) protect the distinction between ordinary volatile words and atomics.

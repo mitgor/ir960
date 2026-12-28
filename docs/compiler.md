@@ -25,6 +25,37 @@ python3 tools/compile-c.py --native kernels.c ring_space:iii
 
 For offline work, pre-load Alpine 3.22 if using Docker. Set `FTLC_SOURCE` to an existing Git checkout containing the [pinned commit](../ftlc.rev) and `FTLC_BOOTSTRAP` to a matching `ftlc-a64-linux` or `ftlc-x64-linux` file. The build also looks for that filename in FTLC_SOURCE. Both containers run with networking and pulling disabled. Rebuild after switching host architecture or frontend revisions.
 
+## JT speed mode
+
+Use `--jt` to request the experimental [80960JT policies](../jt.py). They target the core integrated in the 80960RS. No OS, RTEMS files or board are needed to generate assembly. The default continues to optimize for the existing instruction-count benchmarks.
+
+```sh
+python3 ir960.py --jt tests/kernels.ir copy_page:pp
+python3 tools/compile-c.py --jt kernels.c column:pppiii > build/column.s
+tools/ir960-cc -o build/column.o --jt kernels.c column:pppiii
+```
+
+The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler specified by `I960_AS`. Set `IR960_NATIVE=1` for a native Linux exporter. `I960_TC` selects the local Docker cross-toolchain. The [old port command](../ports/rtems/ir960-cc) forwards arguments to the same executable.
+
+- **Addressing.** Repeated accesses in a self-loop can use advancing pointers if an argument supplies the base, all incoming indices start at zero and the stride is a small positive constant. The original loop counter and tail remain. The mode recognizes a single-use packed little-endian byte extraction and retains the original load position. It accepts a variable logical shift by `(i & 3) << 3`, whose maximum is 24. A volatile word read retains its width.
+- **Scheduling.** Fill immediate load and multiply dependency gaps with independent word arithmetic. Never move a memory operation or cross a call or block boundary. Avoid extending the lifetime of an input used by crossed instructions.
+- **Conditions.** Emit `sel<cc> 0,1,dst` for Boolean words. Use the false input first and true input second for value selection. Reuse an adjacent compare if its operands survive the select.
+- **Layout.** Invert comparisons or bit branches when the true edge falls through. Each successor keeps its own phi copies. Optionally supply observed branch counts as described below.
+- **Instruction choice.** Reviewed modules can request `Module(jt=True, extended=True)`. The mode keeps mask operations and individual argument moves instead of combining them into microcoded operations.
+- **Registers.** Give multiply results early access to available scratch globals and avoid r3. Values live across calls stay in locals. On pressure the public scalar driver retries the original allocation before its existing stack fallback. Reviewed modules retain their explicit pressure failure.
+
+### Optional branch counts
+
+Pass `--profile edges.json` with `--jt` to the IR or C driver or after the ELF output path. For example, the following counts favor the nonzero case of the checked-in frame checksum.
+
+```json
+{"frame_fnv":{"b0":{"b1":99,"b7":1}}}
+```
+
+Use `python3 ir960.py --jt --profile edges.json tests/kernels.ir frame_fnv:pi`. The numbers above are illustrative. Supply counts from the exact IR version being compiled. Map each named export to conditional blocks and each listed block to both successors with nonnegative integer counts. Omitted blocks retain their ordinary order unless relocated as a hot successor. A strictly hotter successor may move immediately after its source if still unplaced. The driver validates the graph shape, which cannot detect different code with the same block identifiers. Use independent evaluation inputs.
+
+The [JT comparison](../results/jt.md) reports guest work and linked size. Some speed policies increase guest instructions. A physical cycle benefit has yet to be verified.
+
 ## Signatures
 
 Each export uses `name:arguments`. Follow the C prototype in declaration order. The backend accepts zero to eight scalar arguments and returns a word in g0 or void. It uses g0 through g7 for arguments. [Register map](i960/architecture.md#register-map)

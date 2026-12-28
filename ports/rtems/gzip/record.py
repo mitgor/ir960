@@ -160,5 +160,7 @@ def record(out, src, tuned=False):
 
 if __name__ == "__main__":
     record(
-        Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), "--tuned" in sys.argv
+        Path(sys.argv[1]).resolve(),
+        Path(sys.argv[2]).resolve(),
+        "--tuned" in sys.argv or "--jt" in sys.argv,
     )

@@ -37,6 +37,10 @@ tools/ir960-cc -o build/ring.o kernels.c ring_space:iii
 
 See the [compiler guide](docs/compiler.md) for native Linux, offline use, signatures, unsupported inputs and debugging. [Check FTLC for changes](docs/upstream.md) with `python3 tools/check-ftlc.py`. The check leaves the pinned version untouched.
 
+## Experimental 80960JT mode
+
+Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See [measurements and tradeoffs](results/jt.md) for the seven kernels and gzip. The default assembly is unchanged.
+
 ## What has been measured
 
 The [seven standalone kernels](results/README.md) test the general backend. The separate [Doom studies](docs/improvements.md) combine 30 selected substitutions with reviewed assembly specializations and engine caches. The rest of the engine still uses GCC.
