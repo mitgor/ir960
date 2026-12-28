@@ -33,8 +33,17 @@ bootstrap=${FTLC_BOOTSTRAP:-"$source_dir/$name"}
 [[ $bootstrap = /* ]] || bootstrap="$PWD/$bootstrap"
 cd "$tmp"
 patch -p1 < "$root/volatile.patch"
+output=ir960-front
+if [[ ${IR960_RTEMS:-0} == 1 ]]; then
+    output=ir960-rtems-front
+    patch -p1 < "$root/experiments/ten/module.patch"
+    patch -p1 < "$root/ports/rtems/ten/layout.patch"
+fi
 if [[ -n ${FTLC_BOOTSTRAP:-} || -f "$bootstrap" ]]; then
     cp "$bootstrap" bootstrap
+elif [[ ${IR960_OFFLINE:-0} == 1 ]]; then
+    echo "Missing offline bootstrap $bootstrap" >&2
+    exit 1
 else
     curl -fsSL "https://rysana.com/ftlc/releases/0.4.28/$name" -o bootstrap
 fi
@@ -53,5 +62,5 @@ else
         -v "$tmp:/src" -v "$root/build-front.sh:/build-front.sh:ro" -w /src \
         -e FTLC_NOCACHE=1 -e CXX=./bootstrap alpine:3.22 sh /build-front.sh
 fi
-mv cross/ir960-front "$root/build/ir960-front"
-echo "Built build/ir960-front for $platform"
+mv cross/ir960-front "$root/build/$output"
+echo "Built build/$output for $platform"

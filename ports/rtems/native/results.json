@@ -1,0 +1,19 @@
+{
+  "sha256": "36e3cfb9700af5342fb13501cf18dc58662535c24d976d4e06052d6150926460",
+  "image_bytes": 110772,
+  "compiler_calls": 9,
+  "emitted_bytes": 5868,
+  "checks": 146,
+  "generated_instructions": 218432,
+  "entries": {
+    "ir960_reg": 178,
+    "ir960_mem": 830,
+    "ring_space": 32,
+    "ready_index": 33,
+    "frame_fnv": 38,
+    "stage_frame": 38,
+    "column": 1,
+    "copy_page": 1,
+    "checked_page": 1
+  }
+}

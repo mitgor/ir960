@@ -1,0 +1,14 @@
+--- a/src/front/sema_classes.cpp
++++ b/src/front/sema_classes.cpp
+@@ -3606,6 +3606,11 @@
+     }
+     if (cxx() && off == 0 && !sd->is_union) off = 1;
+     align = max(align, align_as);
++    // i960 GCC 3.3.6 default C record alignment (without -mold-align).
++    if (!cxx() && !sd->is_union && !packed && !sd->packed_layout && !in_runtime()) {
++        u32 a = off > 8 ? 16 : off > 4 ? 8 : off > 2 ? 4 : off > 1 ? 2 : 1;
++        align = max(align, a);
++    }
+     st->size = layout_round(off, align);
+     st->align = align;
+     sd->complete = true;

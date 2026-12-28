@@ -1,0 +1,494 @@
+{
+  "checks": {
+    "_Workspace_Handler_initialization": 128,
+    "_Heap_Initialize": 56,
+    "_Heap_Allocate": 144,
+    "_Workspace_Allocate_or_fatal_error": 144,
+    "_Thread_Set_priority": 256,
+    "_Thread_Start": 8,
+    "_Thread_queue_Initialize": 8,
+    "_Objects_Handler_initialization": 8,
+    "_Watchdog_Handler_initialization": 1,
+    "_Thread_Handler_initialization": 8
+  },
+  "prior": {
+    "sha256": "91fb22b8d5ad9110d7bea13490b04a8b470f4aba106266910f1d62709563b7cb",
+    "payload_bytes": 58116,
+    "text_bytes": 22976,
+    "kernel_instructions": 144756,
+    "selected_bytes": 1216,
+    "selected_instructions": 35643,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 144,
+        "instructions": 32785
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 126
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 224,
+        "instructions": 1820
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 208,
+        "instructions": 681
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 48
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 39
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 25
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 96,
+        "instructions": 18
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 9
+      }
+    }
+  },
+  "gcc": {
+    "sha256": "a9df341e2f71d4146277f511567cda2adf36f7441238c852e976d71cc487cbf8",
+    "payload_bytes": 58116,
+    "text_bytes": 22976,
+    "kernel_instructions": 144737,
+    "selected_bytes": 1216,
+    "selected_instructions": 35624,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 144,
+        "instructions": 32785
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 126
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 224,
+        "instructions": 1821
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 208,
+        "instructions": 661
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 48
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 39
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 25
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 96,
+        "instructions": 18
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 9
+      }
+    }
+  },
+  "hot": {
+    "sha256": "44897ca5fcd6dc2372e6cf15fde852f50b65cbe3b33baa21c61f1f5c95fbe711",
+    "payload_bytes": 58372,
+    "text_bytes": 23232,
+    "kernel_instructions": 131995,
+    "selected_bytes": 1472,
+    "selected_instructions": 22882,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 224,
+        "instructions": 20500
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 126
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 368,
+        "instructions": 1374
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 208,
+        "instructions": 661
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 48
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 144,
+        "instructions": 29
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 25
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 96,
+        "instructions": 18
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 9
+      }
+    }
+  },
+  "ir": {
+    "sha256": "234e67eea11d61e1ef040f41ca3b65f2ae177c9c4e759ae640614536dece3eb2",
+    "payload_bytes": 58308,
+    "text_bytes": 23168,
+    "kernel_instructions": 115309,
+    "selected_bytes": 1408,
+    "selected_instructions": 6196,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 192,
+        "instructions": 3606
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 98
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 256,
+        "instructions": 1571
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 224,
+        "instructions": 701
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 45
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 160,
+        "instructions": 31
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 26
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 20
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 6
+      }
+    }
+  },
+  "all_o2": {
+    "sha256": "2f9c49f520e7f443d1649b63432c7817c5e1b6cdfdd0257904eb577750ca3df8",
+    "payload_bytes": 58308,
+    "text_bytes": 23168,
+    "kernel_instructions": 144450,
+    "selected_bytes": 1216,
+    "selected_instructions": 35624,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 144,
+        "instructions": 32785
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 126
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 224,
+        "instructions": 1821
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 208,
+        "instructions": 661
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 48
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 39
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 25
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 96,
+        "instructions": 18
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 9
+      }
+    }
+  },
+  "all_unrolled": {
+    "sha256": "4906f7010999018c7640c551b1001743368d354bb914bd3657ee63ca96446fc8",
+    "payload_bytes": 61076,
+    "text_bytes": 25936,
+    "kernel_instructions": 79657,
+    "selected_bytes": 1472,
+    "selected_instructions": 22882,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 224,
+        "instructions": 20500
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 126
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 368,
+        "instructions": 1374
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 208,
+        "instructions": 661
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 48
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 144,
+        "instructions": 29
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 112,
+        "instructions": 25
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 96,
+        "instructions": 18
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 9
+      }
+    }
+  },
+  "ir_all_o2": {
+    "sha256": "763f9deea84aeda2461000a0586fd824ae668439c38706fab8f14dfd6e2dd2c9",
+    "payload_bytes": 58500,
+    "text_bytes": 23360,
+    "kernel_instructions": 115022,
+    "selected_bytes": 1408,
+    "selected_instructions": 6196,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 192,
+        "instructions": 3606
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 98
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 256,
+        "instructions": 1571
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 224,
+        "instructions": 701
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 45
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 160,
+        "instructions": 31
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 26
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 20
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 6
+      }
+    }
+  },
+  "ir_all_unrolled": {
+    "sha256": "1734497def4754a0501ea40032f16e2d4736f55932e66e78c7985f5825178d60",
+    "payload_bytes": 61012,
+    "text_bytes": 25872,
+    "kernel_instructions": 62971,
+    "selected_bytes": 1408,
+    "selected_instructions": 6196,
+    "functions": {
+      "_Workspace_Handler_initialization": {
+        "entries": 1,
+        "bytes": 192,
+        "instructions": 3606
+      },
+      "_Workspace_Allocate_or_fatal_error": {
+        "entries": 14,
+        "bytes": 64,
+        "instructions": 98
+      },
+      "_Thread_Handler_initialization": {
+        "entries": 1,
+        "bytes": 256,
+        "instructions": 1571
+      },
+      "_Heap_Allocate": {
+        "entries": 20,
+        "bytes": 224,
+        "instructions": 701
+      },
+      "_Thread_Set_priority": {
+        "entries": 4,
+        "bytes": 112,
+        "instructions": 92
+      },
+      "_Thread_Start": {
+        "entries": 3,
+        "bytes": 80,
+        "instructions": 45
+      },
+      "_Thread_queue_Initialize": {
+        "entries": 1,
+        "bytes": 160,
+        "instructions": 31
+      },
+      "_Heap_Initialize": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 26
+      },
+      "_Watchdog_Handler_initialization": {
+        "entries": 1,
+        "bytes": 128,
+        "instructions": 20
+      },
+      "_Objects_Handler_initialization": {
+        "entries": 1,
+        "bytes": 64,
+        "instructions": 6
+      }
+    }
+  }
+}

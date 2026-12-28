@@ -1,0 +1,26 @@
+/* Identical test addresses in all three standalone links. */
+__CPU_Table = 0x220100;
+__Workspace_Area = 0x220200;
+__Context_Switch_necessary = 0x220300;
+__Objects_Local_node = 0x220310;
+__Objects_Maximum_nodes = 0x220320;
+__Priority_Bit_map = 0x220340;
+__System_state_Is_multiprocessing = 0x220390;
+__Thread_Do_post_task_switch_extension = 0x2203a0;
+__Thread_Executing = 0x2203b0;
+__Thread_Heir = 0x2203c0;
+__Thread_Internal_information = 0x220400;
+__Thread_Maximum_extensions = 0x220500;
+__Thread_Ready_chain = 0x220510;
+__Thread_Ticks_per_timeslice = 0x220520;
+__Watchdog_Seconds_chain = 0x220540;
+__Watchdog_Sync_count = 0x220550;
+__Watchdog_Sync_level = 0x220560;
+__Watchdog_Ticks_chain = 0x220570;
+__Watchdog_Ticks_since_boot = 0x220580;
+__Internal_error_Occurred = 0x400000;
+__Objects_Initialize_information = 0x400010;
+__Thread_Load_environment = 0x400020;
+__Thread_Ready = 0x400030;
+__User_extensions_Thread_start = 0x400040;
+SECTIONS { . = 0x100000; .text : { *(.text*) } }

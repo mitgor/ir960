@@ -79,12 +79,12 @@ def run_board(emu, boot, payload, stop):
     return proc.stdout
 
 
-def check_report(log, bss_end):
+def check_report(log, bss_end, extra=(0, 0, 0, 0)):
     reports = re.findall(r"^checkpoint native-report (.+)$", log, re.M)
     expected = (
         [0] * 4
         + [0x4D455452, 0x01960466, 0x46600006, 1, 5, 11, bss_end, 0x1600A001]
-        + [0] * 4
+        + list(extra)
     )
     if len(reports) != 1 or [int(x, 16) for x in reports[0].split()] != expected:
         raise ValueError(f"unexpected RTEMS report: {reports}")
