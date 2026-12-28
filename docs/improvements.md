@@ -4,7 +4,8 @@
 
 ## Backend milestones
 
-- [JT cost and cache study](../results/jt-cost.md) evaluates aligned fills, packed decoding and renderer placement. See the [Apple Silicon assessment](apple-silicon.md) for what could transfer to FTLC.
+- [Automatic JT placement](../results/jt-auto.md) chooses link order from twelve short-route views and checks the result on both routes.
+- [JT cost and cache study](../results/jt-cost.md) evaluates aligned fills, packed decoding and renderer placement. See the [Apple Silicon assessment](apple-silicon.md) for the separate FTLC branch and native M4 Max results.
 - [JT follow-up](../results/jt-replay.md) covers shared indexing, the reviewed gzip fast paths and two Doom routes. It separates general compiler changes from workload-specific optimizations.
 - [JT speed mode](../results/jt.md) adds opt-in address, scheduling, selection, layout and allocation policies to the standalone compiler. The comparison covers all seven kernels and the shared gzip module.
 

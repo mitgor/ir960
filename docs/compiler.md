@@ -48,6 +48,22 @@ The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler 
 
 The [JT policy](../jt.py) compares relative instruction costs for indexed and advancing streams, conditional values, argument saves and mask updates. It removes duplicate zero materializations between stores. An ordinary eight-byte fill loop can use aligned word stores after proving the address sequence, unsigned backedge and availability of two scratch registers. The byte loop handles short inputs and the residual group. The compiler does not widen volatile word operations. The [benchmarks](../results/jt-cost.md) distinguish this policy from the opt-in gzip and Doom changes.
 
+### Automatic JT link order
+
+Use [cache_order.py](../tools/cache_order.py) as an optional link step after compiling your objects. Supply the original GNU i960 `ld -r -Map` output and a trace of instruction line numbers from the same layout. Store each change of line as a little-endian unsigned 32-bit value, `(pc - text_base) >> 4`. Keep the original link directory for resolving object paths.
+
+```sh
+python3 tools/cache_order.py "$DOOM_BUILD/jtcost/cost.map" \
+  "$DOOM_BUILD/jtauto/cost.lines" "$DOOM_BUILD/jtauto/choices.rsp" \
+  --cwd "$DOOM_BUILD/six"
+(cd "$DOOM_BUILD/six" && i960-elf-ld -r -Map ../jtauto/choices.map \
+  -o ../jtauto/choices.o @../jtauto/choices.rsp)
+```
+
+A little-endian host and a C++17 compiler are required. The tool prints the predicted cache scores and writes a response file with one input per line. Use 3–4,096 unique i960 ELF32 objects with a single executable `.text` section each, aligned and sized in whole 16-byte lines. The first object stays at offset zero. The planner models ordinary alignment padding. Custom gaps, archives, paths containing whitespace and order-sensitive links are unsupported.
+
+Moving objects can also move data or affect initialization and symbol resolution. Use reorderable inputs, check final addresses and validate the new program against an independent replay. See the [Doom measurements and runner](../results/jt-auto.md) for a complete example.
+
 ### Optional branch counts
 
 Pass `--profile edges.json` with `--jt` to the IR or C driver or after the ELF output path. For example, the following counts favor the nonzero case of the checked-in frame checksum.
