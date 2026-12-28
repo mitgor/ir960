@@ -15,7 +15,8 @@ import zlib
 from ir960 import Pressure, compile_one
 from modules import Module
 from ports.rtems.gzip.prepare import HERE, cases
-from ports.rtems.gzip.record import records
+from ports.rtems.gzip.record import check_controls, records
+from ports.rtems.gzip.tune import tables
 
 
 def digest(b):
@@ -37,6 +38,46 @@ class GzipBenchmark(unittest.TestCase):
         for name, value in cases(bytes(4096)).items():
             if name != "binary":
                 self.assertEqual(data["inputs"][name]["sha256"], digest(value))
+
+    def test_tuned_receipt(self):
+        before = json.loads((HERE / "results.json").read_text())
+        after = json.loads((HERE / "tuned.json").read_text())
+        check_controls(after, before)
+        for v in ("ir", "resident"):
+            row = after["runs"][v]
+            self.assertLess(row["code_bytes"], before["runs"][v]["code_bytes"])
+            self.assertEqual(set(row["cases"]), set(after["inputs"]))
+            for phase in ("encode", "decode"):
+                self.assertEqual(
+                    sum(r[phase] for r in row["cases"].values()), row[phase]
+                )
+                for name, case in row["cases"].items():
+                    self.assertLess(
+                        case[phase], before["runs"][v]["cases"][name][phase]
+                    )
+                    if v == "ir":
+                        self.assertLess(
+                            case[phase], after["runs"]["o3u"]["cases"][name][phase]
+                        )
+        after["runs"]["hot"]["decode"] += 1
+        with self.assertRaises(ValueError):
+            check_controls(after, before)
+
+    def test_all_fixed_codes(self):
+        encode, decode = tables()
+        self.assertEqual((len(encode), len(decode)), (288, 512))
+        for index, result in enumerate(decode):
+            x = int(f"{index:09b}"[::-1], 2)
+            if x < 96:
+                symbol, width = (x >> 2) + 256, 7
+            elif x < 384:
+                symbol, width = (x >> 1) - 48, 8
+            elif x < 400:
+                symbol, width = (x >> 1) + 88, 8
+            else:
+                symbol, width = x - 256, 9
+            self.assertEqual(result, width << 9 | symbol)
+            self.assertEqual(encode[symbol], width << 9 | (index & ((1 << width) - 1)))
 
     def test_trace_order_and_padding(self):
         [row] = list(

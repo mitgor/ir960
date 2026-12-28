@@ -25,13 +25,18 @@ ABI = dict(
 )
 
 
-def generate(out):
+def generate(out, tuned=False):
     text = (out / "codec.ir").read_text()
     bodies = {k: definition(text, k) for k in ABI}
     signatures = {k: ("i" * len(v), "i32") for k, v in ABI.items()}
     digests = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in bodies.items()}
     if digests != json.loads(Path(__file__).with_name("reviewed.json").read_text()):
         raise ValueError("unreviewed gzip IR")
+    data = []
+    if tuned:
+        from ports.rtems.gzip.tune import specialize
+
+        data = specialize(out, bodies)
     lines = [".text"]
     for k, v in bodies.items():
         # FTLC merged adjacent word constants. Split only these reviewed
@@ -50,8 +55,8 @@ def generate(out):
                 v, k, ABI[k], hashlib.sha256(v.encode()).hexdigest(), signatures, {}
             )
         )
-    (out / "ir.s").write_text("\n".join(lines) + "\n")
+    (out / "ir.s").write_text("\n".join(lines + data) + "\n")
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]))
+    generate(Path(sys.argv[1]), "--tuned" in sys.argv)

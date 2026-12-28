@@ -28,3 +28,8 @@ i960-elf-ld -T bench.ld -Map=bench.map -o bench.elf \
 i960-elf-objcopy -O binary bench.elf bench.bin
 i960-elf-nm -n bench.elf >bench.sym
 i960-elf-size gcc.o hot.o o3.o o3u.o ir.o bench.elf
+# Standalone copy for boundary checks in the functional interpreter.
+if [ "${1:-}" = --tuned ]; then
+    i960-elf-ld -Ttext=0x100000 -e _ir_gz_encode -o tuned.elf ir.o
+    i960-elf-nm -n tuned.elf >tuned.sym
+fi

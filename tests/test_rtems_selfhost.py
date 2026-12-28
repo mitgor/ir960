@@ -49,12 +49,15 @@ class Nine(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("cc"), "requires a host C compiler")
 class Bootstrap(unittest.TestCase):
+    registers = False
+    receipts = PORT / "selfhost"
+
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         seed = Path(tmp.name) / "seed.c"
-        seed.write_text(source())
+        seed.write_text(source(cls.registers))
         lib = seed.with_suffix(".so")
         subprocess.run(
             [
@@ -86,12 +89,13 @@ class Bootstrap(unittest.TestCase):
         )
 
     def test_both_rtems_images_match_host(self):
-        code, entry = self.emit(source())
+        code, entry = self.emit(source(self.registers))
         program, _ = self.emit((PORT / "selfhost/sample.c").read_text())
         for build in ("bootstrap", "resident"):
-            r = json.loads((PORT / f"selfhost/{build}.json").read_text())
+            r = json.loads((self.receipts / f"{build}.json").read_text())
             self.assertEqual(
-                r["source_sha256"], hashlib.sha256(source().encode()).hexdigest()
+                r["source_sha256"],
+                hashlib.sha256(source(self.registers).encode()).hexdigest(),
             )
             self.assertEqual(
                 r["generation_sha256"], [hashlib.sha256(code).hexdigest()] * 3
@@ -129,3 +133,36 @@ unsigned test(unsigned n) { return fact(n) + 2 * 3; }
         ):
             with self.subTest(prefix=text[:48]):
                 self.assertFalse(self.emit(text)[0])
+
+
+class RegisterBootstrap(Bootstrap):
+    registers = True
+    receipts = PORT / "selfhost/registers"
+
+    def test_spills_and_relocation(self):
+        # Exceed the ten available registers and exercise data words that
+        # look like branch and call instructions to the relocation pass.
+        code, entry = self.emit("""
+unsigned inc(unsigned a) { return a+1; }
+unsigned test(unsigned n) {
+    unsigned a; unsigned b; unsigned c; unsigned d;
+    unsigned e; unsigned f; unsigned g; unsigned h;
+    unsigned i; unsigned j; unsigned k; unsigned x;
+    a=1; b=2; c=3; d=4; e=5; f=6; g=7; h=8; i=9; j=10; k=11;
+    x=0x08000004;
+    while (n) {
+        if (n == 2) x=x+0x09000000;
+        x=inc(x+a+b+c+d+e+f+g+h+i+j+k);
+        n=n-1;
+    }
+    return x;
+}
+""")
+        self.assertTrue(code)
+        for start in (0x1000, 0x1080):
+            cpu = CPU(0x20000, 0x1000, 0x1000)
+            cpu.mem[start : start + len(code)] = code
+            cpu.r[31], cpu.r[1] = 0x2000, 0x2040
+            cpu.r[16] = 4
+            cpu.run(start + entry, 4000)
+            self.assertEqual(cpu.r[16], 0x11000004 + 4 * 67)

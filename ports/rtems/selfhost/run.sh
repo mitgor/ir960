@@ -7,13 +7,23 @@ root=$(cd "${I960_ROOT:-../i960}" && pwd)
 export PYTHONPATH=.
 port=ports/rtems/selfhost
 cmp ports/rtems/nine/results.json "$out/nine/results.json"
-mkdir -p "$out/selfhost"
-python3 "$port/build.py" "$out/selfhost" "$root/rtems/accele160/app.c"
+case "${2:-}" in
+    ""|--registers) ;;
+    *) echo "usage: $0 OUT [--registers]" >&2; exit 2 ;;
+esac
+work=selfhost
+receipts=$port
+if [[ ${2:-} == --registers ]]; then
+    work=registers
+    receipts=$port/registers
+fi
+mkdir -p "$out/$work"
+python3 "$port/build.py" "$out/$work" "$root/rtems/accele160/app.c" "${2:-}"
 for v in bootstrap resident; do
     docker run --rm --pull never --network none --platform linux/amd64 \
     --user "$(id -u):$(id -g)" -v "$tc:/work/tc:ro" -v "$root:/i960:ro" -v "$PWD:/port:ro" -v "$out:/out" \
-    -w /out/selfhost -e PATH=/work/tc/patched3/bin:/usr/local/bin:/usr/bin:/bin \
+    -w "/out/$work" -e PATH=/work/tc/patched3/bin:/usr/local/bin:/usr/bin:/bin \
     i960-repro-toolchain:22.04 sh "/port/$port/link.sh" "$v"
-    python3 "$port/verify.py" "$out/selfhost" "$root/rtems/accele160/emulator" "$v"
-    cmp "$port/$v.json" "$out/selfhost/$v.json"
+    python3 "$port/verify.py" "$out/$work" "$root/rtems/accele160/emulator" "$v"
+    cmp "$receipts/$v.json" "$out/$work/$v.json"
 done

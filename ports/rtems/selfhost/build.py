@@ -7,14 +7,19 @@ import sys
 HERE = Path(__file__).parent
 
 
-def source():
-    return (HERE.parent / "native/encode.c").read_text() + (
+def source(registers=False):
+    code = (HERE.parent / "native/encode.c").read_text() + (
         HERE / "compiler.c"
     ).read_text()
 
+    if registers:
+        code = code.replace("unsigned ir960_compile_c(", "unsigned ir960_stack(")
+        code += (HERE / "registers/allocate.c").read_text()
+    return code
 
-def build(out, app):
-    code = source()
+
+def build(out, app, registers=False):
+    code = source(registers)
     sample = (HERE / "sample.c").read_text()
     if max(len(code), len(sample)) >= 21949 or not (code + sample).isascii():
         raise ValueError("input exceeds compiler arena")
@@ -42,4 +47,4 @@ def worker_app(app, entry):
 
 
 if __name__ == "__main__":
-    build(*(Path(x) for x in sys.argv[1:]))
+    build(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ["--registers"])

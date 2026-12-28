@@ -2,6 +2,10 @@
 
 [RTEMS port](../README.md) · [Measured data](results.json) · [Shared C source](codec.c) · [Self-hosted compiler](../selfhost/README.md)
 
+**[Updated results with four optimizations](tuned.md)** · Optimizing IR960 now uses 41.15% fewer compression instructions and 48.43% fewer decompression instructions than unrolled GCC -O3 on this workload. The original comparison below remains reproducible.
+
+## Original baseline
+
 GCC 3.3.6 patched3 with `-O3 -funroll-loops` used the fewest instructions on this workload. Optimizing IR960 used **6.35% more instructions to compress**, **12.07% more to decompress** and **20.52% more code bytes** than that build. Compared with the previous RTEMS benchmark's GCC setting of `-O2 -funroll-loops`, optimizing IR960 used 39.9% fewer compression instructions and 28.0% fewer decompression instructions.
 
 ## Scope

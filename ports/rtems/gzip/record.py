@@ -72,7 +72,16 @@ def records(log):
         )
 
 
-def record(out, src):
+def check_controls(report, baseline):
+    for k in ("codec_sha256", "inputs"):
+        if report[k] != baseline[k]:
+            raise ValueError(f"{k} differs from previous gzip benchmark")
+    for v in ("gcc", "hot", "o3", "o3u"):
+        if report["runs"][v] != baseline["runs"][v]:
+            raise ValueError(f"GCC control changed: {v}")
+
+
+def record(out, src, tuned=False):
     sym = out / "bench.sym"
     end = symbol(sym, "__bss_end")
     boot = (out.parent / "boot.bin").read_bytes()
@@ -144,8 +153,12 @@ def record(out, src):
             bytes=len(data), sha256=sha(data), gzip_bytes=len(raw), gzip_sha256=sha(raw)
         )
         (out / (name + ".gz")).write_bytes(raw)
+    if tuned:
+        check_controls(report, json.loads((HERE / "results.json").read_text()))
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    record(*(Path(x).resolve() for x in sys.argv[1:]))
+    record(
+        Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), "--tuned" in sys.argv
+    )

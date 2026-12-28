@@ -26,6 +26,14 @@ This is a small compiler alongside the optimizing IR960 toolchain. It shares the
 
 The resident compiler needs no GCC compiler code to recompile itself. The test still uses a cross-built RTEMS kernel and harness, host packaging and a host emulator. The large buffers allow comparison of all generations at once. Hardware cache coherence and executable RAM have not been tested.
 
+## Register allocation
+
+The optional [register allocator](registers/allocate.c) runs after the stack emitter. It ranks the 32 named and 32 temporary slots per function by static access count. Up to ten slots use r7 through r15 and r3. Additional slots remain in the original frame. The pass folds scratch-register transfers, skips literal words and remaps function entries, branches and calls after compaction.
+
+The compiler reuses the consumed input at word 2048 for its relocation map. Reload the source before recompiling. The 36,000-word arena and original limits still apply to the initial stack code.
+
+Run `ports/rtems/selfhost/run.sh "$out" --registers` after the kernel benchmark. The [bootstrap](registers/bootstrap.json) and [resident](registers/resident.json) receipts each show three identical generations of **15,192 bytes**, with entry offset 14,020. The sample shrank from 692 to 436 bytes and passed all 290 calls. See the [gzip measurements](../gzip/tuned.md) for the code this compiler generated under RTEMS. The original stack compiler remains available with the command below.
+
 ## Reproduce offline
 
 After the [nine-function benchmark](../nine/README.md#verification-and-reproduction), run from the IR960 root with the same base output directory.

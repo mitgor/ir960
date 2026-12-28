@@ -24,15 +24,24 @@ def cases(compiler):
     )
 
 
-def prepare(out, root):
+def prepare(out, root, tuned=False):
     base = out.parent / "selfhost"
     compiler = (base / "compiler.bin").read_bytes()
     receipt = json.loads((HERE.parent / "selfhost/resident.json").read_text())
     if hashlib.sha256(compiler).hexdigest() != receipt["generation_sha256"][0]:
         raise ValueError("resident compiler changed")
     (out / "compiler.bin").write_bytes(compiler)
+    seed = compiler
+    if tuned:
+        seed = (out.parent / "registers/compiler.bin").read_bytes()
+        receipt = json.loads(
+            (HERE.parent / "selfhost/registers/resident.json").read_text()
+        )
+        if hashlib.sha256(seed).hexdigest() != receipt["generation_sha256"][0]:
+            raise ValueError("register compiler changed")
+    (out / "seed.bin").write_bytes(seed)
     (out / "resident.s").write_text(
-        f'.text\n.align 4\n.globl _ir960_compile_c\n.Lcode:\n.incbin "compiler.bin"\n.set _ir960_compile_c,.Lcode+{receipt["entry_offset"]}\n'
+        f'.text\n.align 4\n.globl _ir960_compile_c\n.Lcode:\n.incbin "seed.bin"\n.set _ir960_compile_c,.Lcode+{receipt["entry_offset"]}\n'
     )
     (out / "app.c").write_text(worker_app(root / "app.c", "gzip_benchmark"))
     codec = (HERE / "codec.c").read_text()
@@ -59,4 +68,4 @@ def prepare(out, root):
 
 
 if __name__ == "__main__":
-    prepare(*(Path(x) for x in sys.argv[1:]))
+    prepare(Path(sys.argv[1]), Path(sys.argv[2]), "--tuned" in sys.argv)
