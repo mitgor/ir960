@@ -21,6 +21,8 @@ The build uses [FTLC 0.4.28](https://github.com/rysana-os/ftlc/tree/17864652475c
 
 ## Doom on the i960 emulator
 
+Run `./run.sh --frames` for the [complete 3D frame benchmark](results/frames.md). IR960 averages **369,110** and **396,862** instructions per complete 3D frame on the long and short routes, including game logic and presentation. The [results](results/frames.json) include six FPS trials per build and a separate instruction profile with opaque background reuse disabled.
+
 Run `./run.sh --views` for the [3D rendering benchmark](results/views.md). IR960 averages **356,311** and **390,038** guest instructions per rendered view on the long and short routes. The [measurements](results/views.json) separate pure renderer time from complete 3D frames and compare six trials each against previous IR960 and optimized GCC.
 
 Run `./run.sh --pairs` for the [paired-pixel renderer and automap benchmark](results/pairs.md). The combined build averages **198,720** i960 instructions per frame on the 2,000-frame route and **329,212** on the 640-frame route. The [measurements](results/pairs.json) isolate the compiler changes from the optional engine cache and include six emulator FPS trials per route for the combined build, prior IR960 and optimized GCC.

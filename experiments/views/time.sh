@@ -3,9 +3,11 @@
 set -euo pipefail
 out=$1
 keys="$I960_ROOT/docs/research/i960-doom-offline-profiler/tools/keys3.txt"
+candidate=${2:-views}
+previous=${3:-pairs}
 trial=0
-for round in "views pairs gcc30" "pairs gcc30 views" "gcc30 views pairs" \
-             "gcc30 pairs views" "views gcc30 pairs" "pairs views gcc30"; do
+for round in "$candidate $previous gcc30" "$previous gcc30 $candidate" "gcc30 $candidate $previous" \
+             "gcc30 $previous $candidate" "$candidate gcc30 $previous" "$previous $candidate gcc30"; do
     trial=$((trial+1))
     for variant in $round; do
         for n in 2000 640; do

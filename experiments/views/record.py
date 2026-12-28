@@ -74,7 +74,7 @@ def measure(trials):
     return numbers, dict(renderer=renderer, complete_3d=full)
 
 
-def audit(out, variant, n, ref, names, count):
+def audit(out, variant, n, ref, names, count, candidate="views"):
     prior = ref["doom"][str(n)]
     obj = sha(out / (variant + ".o"))
     elf = out / f"{variant}.{n}.1.json.elf"
@@ -106,7 +106,7 @@ def audit(out, variant, n, ref, names, count):
         window=data["window"],
         steps_per_frame=data["window"]["steps"] / (n - 8),
     )
-    if variant != "views":
+    if variant != candidate:
         old = prior["runs"][variant]
         for field in ("image_sha256", "elf_sha256", "text_sha256"):
             assert run[field] == old[field], (variant, n, field)
@@ -115,10 +115,16 @@ def audit(out, variant, n, ref, names, count):
     if n in timed:
         numbers, result = measure(trials)
         run.update(result)
-        coverage = prior["coverage"]["view"]
-        assert len(numbers) == coverage["frames"]
-        if variant != "views":
-            assert run["complete_3d"]["steps"] == coverage[variant]
+        if "view_frames" in prior:
+            assert numbers == prior["view_frames"]
+            if variant != candidate:
+                for scope in ("complete_3d", "renderer"):
+                    assert run[scope]["steps"] == old[scope]["steps"]
+        else:
+            coverage = prior["coverage"]["view"]
+            assert len(numbers) == coverage["frames"]
+            if variant != candidate:
+                assert run["complete_3d"]["steps"] == coverage[variant]
     return run, numbers, data["cache_model"]
 
 

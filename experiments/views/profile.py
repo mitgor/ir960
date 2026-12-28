@@ -81,6 +81,8 @@ def main():
         "--out",
         str(dest),
     ]
+    if variant == "frames":
+        sys.argv.extend(["--peek", "_ir_hits"])
     scope = {"__name__": "__main__", "__file__": str(source)}
     exec(compile(instrument(source.read_text()), str(source), "exec"), scope)
     data = scope["out"]
