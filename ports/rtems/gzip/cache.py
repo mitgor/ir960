@@ -34,6 +34,11 @@ def record(root):
         assert row["inputs"] == base["inputs"]
         variants[label] = row["runs"]["ir"]
     variants["experimental"] = read("study/results.json")["selects"]
+    results = replay(root, out, variants, base, inputs)
+    (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+
+
+def replay(root, out, variants, base, inputs):
     results = {}
     for variant, stats in variants.items():
         prefix = variant if variant in ("gcc", "hot", "o3", "o3u") else "ir"
@@ -71,7 +76,7 @@ def record(root):
                     metrics[k] += getattr(c, k)
             assert metrics["steps"] == stats[phase]
         print(variant, row, flush=True)
-    (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    return results
 
 
 if __name__ == "__main__":

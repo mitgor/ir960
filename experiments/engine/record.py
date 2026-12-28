@@ -23,7 +23,8 @@ report = {
     "i960": subprocess.check_output(
         ["git", "-C", root, "rev-parse", "HEAD"], text=True
     ).strip(),
-    "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27 -O2 IR960_UNROLL=a (column and engine2 use 2, engine4 uses 4 for the column)",
+    "ftlc": Path("ftlc.rev").read_text().strip()
+    + " -O2 IR960_UNROLL=a (column and engine2 use 2, engine4 uses 4 for the column)",
     "gcc": "3.3.6 patched3 -mrp -mold-align -O2 -funroll-loops -fno-strict-aliasing -ffreestanding -fno-builtin",
     "compiler_sha256": {
         f: digest(Path(f))

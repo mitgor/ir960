@@ -45,6 +45,8 @@ For the Doom study, use `new` for general JT and `hybrid-auto` for Swift + JT. T
 
 ## What has been measured
 
+The [FTLC 0.5.3 port](results/ftlc053.md) compares both exporters and optimized GCC on Doom, gzip and RTEMS.
+
 The [seven standalone kernels](results/README.md) test the general backend. The separate [Doom studies](docs/improvements.md) combine 30 selected substitutions with reviewed assembly specializations and engine caches. The rest of the engine still uses GCC.
 
 | Complete 3D frame | IR960 median instructions | Optimized GCC median | IR960 emulator FPS | GCC emulator FPS |

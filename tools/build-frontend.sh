@@ -34,9 +34,12 @@ bootstrap=${FTLC_BOOTSTRAP:-"$source_dir/$name"}
 cd "$tmp"
 patch -p1 < "$root/volatile.patch"
 output=ir960-front
+if [[ ${IR960_MODULES:-0} == 1 || ${IR960_RTEMS:-0} == 1 ]]; then
+    output=ir960-module-front
+    patch -p1 < "$root/experiments/ten/module.patch"
+fi
 if [[ ${IR960_RTEMS:-0} == 1 ]]; then
     output=ir960-rtems-front
-    patch -p1 < "$root/experiments/ten/module.patch"
     patch -p1 < "$root/ports/rtems/ten/layout.patch"
 fi
 if [[ -n ${FTLC_BOOTSTRAP:-} || -f "$bootstrap" ]]; then
@@ -45,13 +48,14 @@ elif [[ ${IR960_OFFLINE:-0} == 1 ]]; then
     echo "Missing offline bootstrap $bootstrap" >&2
     exit 1
 else
-    curl -fsSL "https://rysana.com/ftlc/releases/0.4.28/$name" -o bootstrap
+    curl -fsSL "https://rysana.com/ftlc/releases/0.5.3/$name" -o bootstrap
 fi
-python3 - "$name" <<'PY'
+python3 - "$name" "$root/tools/bootstrap-0.4.28.sha256" <<'PY'
 import hashlib, pathlib, sys
 checksums = pathlib.Path('checksums.txt').read_text().splitlines()
-files = {name: sha for sha, name in map(str.split, checksums)}
-if hashlib.sha256(pathlib.Path('bootstrap').read_bytes()).hexdigest() != files[sys.argv[1]]:
+checksums += pathlib.Path(sys.argv[2]).read_text().splitlines()
+allowed = {sha for sha, name in map(str.split, checksums) if name == sys.argv[1]}
+if hashlib.sha256(pathlib.Path('bootstrap').read_bytes()).hexdigest() not in allowed:
     sys.exit('FTLC bootstrap checksum mismatch')
 PY
 chmod +x bootstrap

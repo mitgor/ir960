@@ -12,6 +12,49 @@ from jt import schedule_transfers
 from experiments.six.record import sha
 
 
+def lower_ir(root, dest, jt):
+    for spec in (
+        "FixedMul:ii",
+        "doom_span:pppiiii",
+        "doom_screen_copy:pp",
+        "P_AproxDistance:ii",
+        "R_PointOnSide:iip",
+        "doom_nl_memcpy:ppi->p",
+        "doom_nl_memset:pii->p",
+        "doom_column_c:p",
+        "boxes",
+    ):
+        name = spec.split(":")[0]
+        options = (
+            ["--internal", "--import-word", "FixedMul:ii"] if name != "boxes" else []
+        )
+        exports = [spec] if name != "boxes" else ["M_ClearBox:p", "M_AddToBox:pii"]
+        with (dest / (name + ".ir.s")).open("w") as stream:
+            subprocess.run(
+                [
+                    sys.executable,
+                    "ir960.py",
+                    *(["--jt"] if jt else []),
+                    *options,
+                    root / (name + ".ir"),
+                    *exports,
+                ],
+                stdout=stream,
+                check=True,
+            )
+    ten.generate(root, dest, "--three", jt)
+    manifest = json.loads(Path("experiments/next/reviewed.json").read_text())
+    for u, n in nxt.units.items():
+        body = definition((root / "next" / (u + ".ir")).read_text(), n)
+        assert nxt.digest(body) == manifest[n]
+        if n == "R_DrawPlanes":
+            body = nxt.plane_offsets(body)
+        asm = Module(extended=True, jt=jt).compile(
+            body, n, nxt.abi[n], nxt.digest(body), nxt.imports, {}
+        )
+        (dest / (n + ".ir.s")).write_text(".text\n" + nxt.rename(asm) + "\n")
+
+
 def build(root, directory_name="jtbench"):
     out = root / directory_name
     pins = json.loads(Path("results/swift.json").read_text())
@@ -23,48 +66,7 @@ def build(root, directory_name="jtbench"):
     for directory, jt in (("general", False), ("jt", True)):
         dest = out / directory
         dest.mkdir(exist_ok=True)
-        for spec in (
-            "FixedMul:ii",
-            "doom_span:pppiiii",
-            "doom_screen_copy:pp",
-            "P_AproxDistance:ii",
-            "R_PointOnSide:iip",
-            "doom_nl_memcpy:ppi->p",
-            "doom_nl_memset:pii->p",
-            "doom_column_c:p",
-            "boxes",
-        ):
-            name = spec.split(":")[0]
-            options = (
-                ["--internal", "--import-word", "FixedMul:ii"]
-                if name != "boxes"
-                else []
-            )
-            exports = [spec] if name != "boxes" else ["M_ClearBox:p", "M_AddToBox:pii"]
-            with (dest / (name + ".ir.s")).open("w") as stream:
-                subprocess.run(
-                    [
-                        sys.executable,
-                        "ir960.py",
-                        *(["--jt"] if jt else []),
-                        *options,
-                        root / (name + ".ir"),
-                        *exports,
-                    ],
-                    stdout=stream,
-                    check=True,
-                )
-        ten.generate(root, dest, "--three", jt)
-        manifest = json.loads(Path("experiments/next/reviewed.json").read_text())
-        for u, n in nxt.units.items():
-            body = definition((root / "next" / (u + ".ir")).read_text(), n)
-            assert nxt.digest(body) == manifest[n]
-            if n == "R_DrawPlanes":
-                body = nxt.plane_offsets(body)
-            asm = Module(extended=True, jt=jt).compile(
-                body, n, nxt.abi[n], nxt.digest(body), nxt.imports, {}
-            )
-            (dest / (n + ".ir.s")).write_text(".text\n" + nxt.rename(asm) + "\n")
+        lower_ir(root, dest, jt)
     for level in ("o2", "o3", "plain"):
         dest = out / level
         for collection, folder in ((ten.units, dest), (nxt.units, dest / "next")):

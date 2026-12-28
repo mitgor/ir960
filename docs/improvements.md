@@ -4,6 +4,8 @@
 
 ## Backend milestones
 
+- [FTLC 0.5.3 port](../results/ftlc053.md) covers scalar folding, branch lowering and the matched Doom, gzip and RTEMS comparison.
+
 - [Data-cache optimization](../results/jt-data.md) adds two compiler loop transformations and an optional trace-based data placement step. It records both Doom routes against three GCC configurations.
 - [Automatic JT placement](../results/jt-auto.md) chooses link order from twelve short-route views and checks the result on both routes.
 - [JT cost and cache study](../results/jt-cost.md) evaluates aligned fills, packed decoding and renderer placement. See the [Apple Silicon assessment](apple-silicon.md) for the separate FTLC branch and native M4 Max results.

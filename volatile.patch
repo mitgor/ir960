@@ -1,8 +1,8 @@
 --- a/src/ir/lower.cpp
 +++ b/src/ir/lower.cpp
-@@ -868,7 +868,7 @@
-         return (t->atomic || t->vol || vol) && (t->is_integer() || t->is_ptr() || t->is_float()) && t->size <= 8;
+@@ -873,7 +873,7 @@
      }
+     static constexpr AsmOp atomic_store_op = arch_info.arch == Arch::A64 ? AsmOp::AtomicStore : AsmOp::AtomicXchg;
      static u32 access_width(const Type* t) {
 -        return u32(t->size) | (arch_info.arch == Arch::A64 && !t->atomic ? asm_plain_access : 0);
 +        return u32(t->size) | (!t->atomic ? asm_plain_access : 0);
@@ -27,7 +27,7 @@
              if (i->op == Op::Arg || i->op == Op::Alloca || i->op == Op::GlobalAddr || i->op == Op::StrAddr
 --- a/src/ir/unroll.cpp
 +++ b/src/ir/unroll.cpp
-@@ -348,6 +348,12 @@
+@@ -354,6 +354,12 @@
          Inst* trip = counts_down_by_one ? gb.make(Op::Sub, iv_ty, {start, bound})
                            : gb.make(Op::Sub, uns ? iv_ty : Ty::I64, {b64, s64});
          int factor = n <= max_body_x8 ? 2 * base_unroll_factor : n <= max_body_x4 || rotation ? base_unroll_factor : 2;
@@ -40,3 +40,24 @@
          Inst* enough;
          if (counts_down_by_one) {
              enough = gb.make(Op::Uge, Ty::I32, {trip, ib_.entry_const(iv_ty, factor)});
+--- a/src/ir/pipeline.cpp
++++ b/src/ir/pipeline.cpp
+@@ -300,8 +300,7 @@
+             sroa(f, {.vectors = false, .fields = true, .promote = true});
+         }
+-        if (!f.switches.empty()) {
+-            switches_to_branches(f);
+-            if (switch_table_candidates(f) && form_switch_tables(m, f)) clean(), drop_single_phis(f);
+-        }
++        // IR960's text exporter does not carry the constant pool needed by
++        // form_switch_tables. Keep scalar folds and lower the rest to branches.
++        if (!f.switches.empty()) switches_to_branches(f);
+         thread_constant_branches(f);
+         bool lanes = vector_lane_accesses(m, f);
+@@ -576,5 +575,5 @@
+     }
+     realign_locals(f);
+-    if (!f.switches.empty()) lower_switches(f, target_has_jump_tables), canonicalize_constants(f);
++    if (!f.switches.empty()) lower_switches(f, false), canonicalize_constants(f);
+     compute_rpo(f);
+ #ifdef FTL_CHECKED
