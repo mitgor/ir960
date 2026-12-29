@@ -24,15 +24,20 @@ def main():
     parser.add_argument(
         "--jt", action="store_true", help="use experimental 80960JT speed policies"
     )
+    parser.add_argument(
+        "--jt-next", action="store_true", help="enable the next JT passes"
+    )
     parser.add_argument("--profile", type=Path, help="JT branch counts JSON")
     parser.add_argument("source", type=Path)
     parser.add_argument("exports", nargs="+", help="name:signature as in ir960.py")
     args = parser.parse_args()
     backend = []
-    if args.jt:
+    if args.jt_next:
+        backend.append("--jt-next")
+    elif args.jt:
         backend.append("--jt")
     if args.profile:
-        if not args.jt:
+        if not (args.jt or args.jt_next):
             parser.error("--profile requires --jt")
         backend.extend(["--profile", args.profile])
     if not FRONT.is_file():

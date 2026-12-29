@@ -67,7 +67,9 @@ def compile_one(
     *,
     jt=False,
     profile=None,
+    jt_next=False,
 ):
+    jt = jt or jt_next
     require(jt or profile is None, "profiles require --jt")
 
     def validated():
@@ -79,7 +81,15 @@ def compile_one(
     # An additional pointer or a rescheduled operation can extend live ranges.
     if jt:
         try:
-            return emit_registers(name, validated(), schedule, jt=True, profile=profile)
+            return emit_registers(
+                name,
+                validated(),
+                schedule,
+                jt=True,
+                profile=profile,
+                advanced=jt_next,
+                ordinary="Syscall.volatile_" not in text,
+            )
         except Pressure:
             pass
     try:
@@ -101,7 +111,17 @@ class Pressure(Exception):
     pass
 
 
-def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=None):
+def emit_registers(
+    name,
+    parsed,
+    schedule,
+    module=None,
+    *,
+    jt=False,
+    profile=None,
+    advanced=False,
+    ordinary=False,
+):
     alu, loads, stores = ALU, LOAD, STORE
     if module:
         alu, loads, stores = module.tables
@@ -233,6 +253,10 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     order = module.layout(blocks, succ) if tune else list(blocks)
     if jt:
         order = jt_policy.layout(order, succ, profile)
+        if advanced:
+            import jt_next
+
+            order = jt_next.chains(order, profile)
         jt_policy.streams(
             blocks,
             ops,
@@ -369,9 +393,11 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
 
     # Prefer the destination of the next ABI move when interference allows.
     hints = {}
-    if module:
+    if module or advanced:
         for body in blocks.values():
             for d, op, a in body:
+                if advanced and op == "Ret" and a and var(a[0]):
+                    hints.setdefault(a[0], "g0")
                 if op.startswith("Call."):
                     if compact and op == "Call.ir_error3":
                         # Favor argument registers at hot calls over diagnostics.
@@ -400,6 +426,13 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 color = next(
                     (r for r in pool if r.startswith("g") and r not in forbidden), None
                 )
+            if advanced:
+                # A phi web can carry a call/return preference across edges.
+                hint = next(
+                    (h for x, h in hints.items() if x in web and h not in forbidden),
+                    None,
+                )
+                color = hint or color
             color = color or hints.get(v)
             if not color or color in forbidden:
                 color = next((r for r in pool if r not in forbidden), None)
@@ -690,6 +723,12 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
         free = [r for r in pool if r.startswith("r") and 4 <= int(r[1:]) <= 11]
         from jt_data import version
 
+        if advanced:
+            body = jt_next.unroll(jt_next.strength(body), extra)
+            if ordinary:
+                body = jt_next.forward(body)
+                if free:
+                    body = jt_next.zeros(body, free[0], name)
         body = jt_policy.costed_loops(version(body, free), free)
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
@@ -727,7 +766,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--profile", type=Path, help="JT branch counts JSON by export and source block"
     )
+    parser.add_argument(
+        "--jt-next", action="store_true", help="opt in to the next JT passes"
+    )
     a = parser.parse_args()
+    a.jt = a.jt or a.jt_next
     text = a.ir.read_text()
     output = [".text"]
     seen = set()
@@ -758,6 +801,7 @@ if __name__ == "__main__":
                     imports,
                     a.schedule,
                     jt=a.jt,
+                    jt_next=a.jt_next,
                     profile=profile.get(name),
                 )
             )

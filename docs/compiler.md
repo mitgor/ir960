@@ -50,6 +50,14 @@ The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler 
 - **Instruction choice.** Reviewed modules can request `Module(jt=True, extended=True)`. The mode keeps mask operations and individual argument moves instead of combining them into microcoded operations.
 - **Registers.** Give multiply results early access to available scratch globals and avoid r3. Values live across calls stay in locals. On pressure the public scalar driver retries the original allocation before its existing stack fallback. Reviewed modules retain their explicit pressure failure.
 
+### Experimental JT extensions
+
+Use `--jt-next` in place of `--jt` with any of the three commands above. This enables JT and the [additional passes](../jt_next.py). Use the same `--profile` format for measured edge counts. With no profile the additional placement step leaves the order alone.
+
+The allocator shares argument and return register preferences across compatible phi nodes. The backend groups hot edges, folds scaled address calculations and unrolls simple fixed countdown loops within a code budget. It can forward full words within a straight-line block and combine consecutive byte clears into aligned word stores. Use ordinary RAM for these operations. The two new memory passes are disabled when the input IR contains a volatile syscall. Misaligned clears fall back to bytes.
+
+Run `bash experiments/jt/run.sh --jt-next` for the standalone checks. The [Doom, gzip and RTEMS results](../results/jt-next.md) also depend on specialized code generation for pinned inputs. The command-line flag alone does not reproduce those images.
+
 ### JT cost decisions
 
 The [JT policy](../jt.py) compares relative instruction costs for indexed and advancing streams, conditional values, argument saves and mask updates. It removes duplicate zero materializations between stores. An ordinary eight-byte fill loop can use aligned word stores after proving the address sequence, unsigned backedge and availability of two scratch registers. The byte loop handles short inputs and the residual group. The compiler does not widen volatile word operations. The [benchmarks](../results/jt-cost.md) distinguish this policy from the opt-in gzip and Doom changes.

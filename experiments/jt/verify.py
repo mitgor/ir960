@@ -10,16 +10,23 @@ from ir960 import compile_one
 from experiments.jt.fixtures import BRANCH, PACKED, SELECT
 
 
-def generate(out):
+def generate(out, advanced=False):
     original = json.loads(Path("results/current.json").read_text())
     if (
         hashlib.sha256((out / "default.s").read_bytes()).hexdigest()
         != original["sha256"]["ir960.s"]
     ):
         raise ValueError("default assembly changed")
-    lines = [".text", compile_one(PACKED, "packed", "pi", jt=True)]
+    lines = [".text", compile_one(PACKED, "packed", "pi", jt=True, jt_next=advanced)]
     lines.append(
-        compile_one(BRANCH, "choose", "i", jt=True, profile={"b0": {"b1": 1, "b2": 99}})
+        compile_one(
+            BRANCH,
+            "choose",
+            "i",
+            jt=True,
+            jt_next=advanced,
+            profile={"b0": {"b1": 1, "b2": 99}},
+        )
     )
     for op in ("Slt", "Uge", "Eq"):
         name = "pick" + op
@@ -27,12 +34,20 @@ def generate(out):
         boolean = select.replace("pick", "flag").replace(
             "  %3:i32 = Select %2, %0, %1\n  Ret %3", "  Ret %2"
         )
-        lines.append(compile_one(select, name, "ii", jt=True))
-        lines.append(compile_one(boolean, "flag" + op, "ii", jt=True))
+        lines.append(compile_one(select, name, "ii", jt=True, jt_next=advanced))
+        lines.append(compile_one(boolean, "flag" + op, "ii", jt=True, jt_next=advanced))
+    if advanced:
+        ir = "func __ftl_export.zero(i64) -> i32 {\nb0:\n  %0:i64 = Arg #0\n  Store.i8 %0, 0\n"
+        ir += "".join(
+            f"  %{i}:i64 = Add %0, {i}\n  Store.i8 %{i}, 0\n" for i in range(1, 15)
+        )
+        zero = compile_one(ir + "  Ret 0\n}\n", "zero", "p", jt_next=True)
+        assert "st " in zero and "stob " in zero
+        lines.append(zero)
     (out / "probes.s").write_text("\n".join(lines) + "\n")
 
 
-def verify(out):
+def verify(out, advanced=False):
     p = Image("probes", out)
 
     def run(name, *args):
@@ -58,6 +73,13 @@ def verify(out):
                     or run("flag" + op, x, y) != result
                 ):
                     raise ValueError((op, x, y))
+    if advanced:
+        for i in range(16):
+            addr = DST + 16 + i
+            p.cpu.mem[addr - 1 : addr + 16] = b"\xaa" * 17
+            run("zero", addr)
+            assert p.cpu.mem[addr - 1 : addr + 16] == b"\xaa" + bytes(15) + b"\xaa"
+        print("16 packed fill offsets including scalar tails verified")
     image = Image("ir960", out)
     expected = [
         access
@@ -78,4 +100,6 @@ def verify(out):
 
 
 if __name__ == "__main__":
-    (generate if "--generate" in sys.argv else verify)(Path(sys.argv[1]))
+    (generate if "--generate" in sys.argv else verify)(
+        Path(sys.argv[1]), "--jt-next" in sys.argv
+    )

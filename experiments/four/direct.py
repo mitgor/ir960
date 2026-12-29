@@ -88,6 +88,9 @@ def two_sided(p):
         p.word(k, v)
     p.hook("R_PointToDist", lambda c: c.r.__setitem__(16, unit))
     p.hook("R_ScaleFromGlobalAngle", lambda c: c.r.__setitem__(16, unit // 2))
+    # The specialized wall caller supplies a relative angle directly.
+    if "next_scale" in p.symbols:
+        p.hook("next_scale", lambda c: c.r.__setitem__(16, unit // 2))
     p.hook("R_CheckPlane", lambda c: None)
     p.hook("R_RenderSegLoop", lambda c: None)
     cases = 0

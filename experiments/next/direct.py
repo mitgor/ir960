@@ -338,6 +338,9 @@ def walls(p):
         p.word(k, v)
     p.hook("R_PointToDist", lambda c: c.r.__setitem__(16, 65536))
     p.hook("R_ScaleFromGlobalAngle", lambda c: c.r.__setitem__(16, 32768))
+    # The specialized wall caller supplies a relative angle directly.
+    if "next_scale" in p.symbols:
+        p.hook("next_scale", lambda c: c.r.__setitem__(16, 32768))
     checks = []
     p.hook("R_CheckPlane", lambda c: checks.append(tuple(c.r[17:19])))
     p.hook(
