@@ -1,9 +1,10 @@
-"""Both Doom scripts must meet all three criteria in the same build."""
+"""Both Doom scripts must meet all criteria in the same build."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from experiments.jt.icache.balance import dispatch
 from experiments.jt.icache.live import columns, spans, sparse_offset
 from experiments.jt.icache.live_report import evaluate
 from experiments.jt.icache.lower import FIELDS, layout, relative
@@ -25,6 +26,42 @@ def route():
 
 
 class CacheStudy(unittest.TestCase):
+    def test_balanced_dispatch(self):
+        for width in range(1, 161):
+            start, vertical, plain = dispatch(width)
+            for ptr, step in [(vertical, 16), (plain, 28)]:
+                self.assertEqual(ptr % step, 0)
+                skip = ptr // step
+                self.assertIn(skip, range(8))
+                addresses = [
+                    addr + 2 * k
+                    for addr in range(start, 160, 16)
+                    for k in range(skip if addr == start else 0, 8)
+                ]
+                self.assertEqual(addresses, list(range(160 - 2 * width, 160, 2)))
+        for width in (0, 161):
+            with self.assertRaises(ValueError):
+                dispatch(width)
+
+    def test_balanced_selection(self):
+        routes = {n: route() for n in ("640", "2000")}
+        for r in routes.values():
+            runs = r["runs"]
+            runs["sparse"] = runs.pop("next")
+            runs["balance"] = runs.pop("tag")
+            runs["sparse"]["complete_3d"].update(dmiss_rd=10, dmiss_wr=10)
+            runs["balance"]["complete_3d"].update(dmiss_rd=11, dmiss_wr=8)
+
+        def selected():
+            return choose(routes, ("balance",), control="sparse", reduce_data=True)
+
+        self.assertEqual(selected(), "balance")
+        candidate = routes["2000"]["runs"]["balance"]["complete_3d"]
+        candidate["dmiss_wr"] = 9
+        self.assertEqual(selected(), "sparse")
+        candidate.update(dmiss_wr=8, median_host_fps=98.999)
+        self.assertEqual(selected(), "sparse")
+
     def test_wide_loop_progress(self):
         for metric, fail in (
             ("median_host_fps", 98.999),

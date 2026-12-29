@@ -18,22 +18,31 @@ def verified(out, key, old):
     details = {k: read(checks / (k + ".json"))["swift"] for k in ("renderer", "extra")}
     details["private"] = read(checks / "cache.json")
     details["next"] = read(root / "checked.json")
-    assert details == old["checks"]
+    previous = old["checks"]
+    if "sparse" in previous:
+        previous = {k: v for k, v in previous["sparse"].items() if k != "boundaries"}
+    assert details == previous
     details["boundaries"] = read(root / "boundaries.json")
     expected = dict(floors=160, clips=128)
-    if key in ("live", "sparse"):
+    if key in ("live", "sparse", "balance"):
         expected["sparse"] = 160
+    if key == "balance":
+        expected.update(vertical=160, silhouettes=225)
     assert details["boundaries"] == expected
     return details
 
 
-def choose(doom, variants=VARIANTS):
+def choose(doom, variants=VARIANTS, *, control="next", reduce_data=False):
     """Require each individual route to pass every gate before ranking."""
+
+    def misses(view):
+        return view["dmiss_rd"] + view["dmiss_wr"]
+
     if set(doom) != {"640", "2000"}:
         raise ValueError("Both routes required")
     for route in doom.values():
         runs = route["runs"]
-        ref = runs["next"]["complete_3d"]
+        ref = runs[control]["complete_3d"]
         for key in variants:
             v = runs[key]["complete_3d"]
             runs[key]["pass"] = dict(
@@ -41,6 +50,8 @@ def choose(doom, variants=VARIANTS):
                 instructions=v["median_steps"] < 300000,
                 icache=v["imiss"] <= min(ref["imiss"], route["compact_imiss"]),
             )
+            if reduce_data:
+                runs[key]["pass"]["dcache"] = misses(v) < misses(ref)
     eligible = [
         k
         for k in variants
@@ -49,19 +60,21 @@ def choose(doom, variants=VARIANTS):
     return min(
         eligible,
         key=lambda k: sum(r["runs"][k]["complete_3d"]["imiss"] for r in doom.values()),
-        default="next",
+        default=control,
     )
 
 
-def record(out, variants, script, controls):
+def record(out, variants, script, controls, *, control="next"):
     ref = read(Path("results/swift.json"))
-    archive = Path("results/jt-next.json")
+    if control not in ("next", "sparse") or control not in controls:
+        raise ValueError("invalid control")
+    archive = Path(f"results/jt-{control}.json")
     old = read(archive)
     reference = Path("results/jt-compact.json")
     compact = read(reference)
     checks = {v: verified(out, v, old) for v in variants}
     result = dict(
-        previous="dae49b0",
+        previous="dae49b0" if control == "next" else "76b015f",
         cache_reference="a0fb296",
         archive_sha256=sha(archive),
         cache_reference_sha256=sha(reference),
@@ -89,7 +102,7 @@ def record(out, variants, script, controls):
         matched = None
         for key in (*controls, *variants):
             r = runs[key] = analyze(out, key, int(n), ref, count=len(result["trials"]))
-            if key in ("next", "o3"):
+            if key in controls:
                 saved = prior["runs"][key]
                 for k in ("image_sha256", "text_sha256", "window", "text_bytes"):
                     assert r[k] == saved[k], (key, n, k)
@@ -127,7 +140,9 @@ def record(out, variants, script, controls):
         ceiling = baseline["runs"]["compact"]["complete_3d"]
         assert ceiling["frames"] == len(matched)
         route["compact_imiss"] = ceiling["imiss"]
-    result["selected"] = choose(result["doom"], variants)
+    result["selected"] = choose(
+        result["doom"], variants, control=control, reduce_data=control == "sparse"
+    )
     return result
 
 

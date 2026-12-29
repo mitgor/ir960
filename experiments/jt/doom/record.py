@@ -8,7 +8,7 @@ import statistics
 import subprocess
 import sys
 
-from experiments.views.record import audit, objects, read, sha
+from experiments.views.record import audit, measure, objects, read, sha
 
 VARIANTS = ("plain", "o2", "o3", "general", "jt", "swift", "hybrid")
 
@@ -16,6 +16,12 @@ VARIANTS = ("plain", "o2", "o3", "general", "jt", "swift", "hybrid")
 def analyze(out, v, n, ref, count=2):
     run, numbers, model = audit(out, v, n, ref, [], count, v)
     assert model == ref["cache_model"]
+    if "complete_3d" not in run:
+        # The older view audit collected only window totals for the short
+        # validation scripts. Use the same selection on newly timed replays.
+        trials = [read(out / f"{v}.{n}.{i}.json") for i in range(1, count + 1)]
+        numbers, measurements = measure(trials)
+        run.update(measurements)
     if v in ("o2", "swift"):
         old = ref["doom"][str(n)]["runs"]["gcc30" if v == "o2" else v]
         for field in ("image_sha256", "text_sha256", "window"):

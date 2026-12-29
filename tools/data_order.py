@@ -30,6 +30,22 @@ def solve(rows, refs, rounds=1800):
     header = f"{len(rows)} {rounds}\n" + "".join(
         f"{a} {s} {align}\n" for a, s, align, _ in rows
     )
+    output = replay(header.encode() + refs)
+    rd, wr, size, rd2, wr2, size2, *order = map(int, output.split())
+    assert (
+        sorted(order) == list(range(len(rows)))
+        and rd2 + wr2 <= rd + wr
+        and size2 <= size
+    )
+    return dict(
+        rounds=rounds,
+        original=[rd, wr, size],
+        predicted=[rd2, wr2, size2],
+        order=[rows[i][3] for i in order],
+    )
+
+
+def replay(payload, *args):
     with tempfile.TemporaryDirectory() as tmp:
         solver = Path(tmp) / "order"
         subprocess.run(
@@ -47,17 +63,21 @@ def solve(rows, refs, rounds=1800):
             check=True,
         )
         result = subprocess.run(
-            [solver], input=header.encode() + refs, capture_output=True, check=True
+            [solver, *args], input=payload, capture_output=True, check=True
         )
-    rd, wr, size, rd2, wr2, size2, *order = map(int, result.stdout.split())
-    assert (
-        sorted(order) == list(range(len(rows)))
-        and rd2 + wr2 <= rd + wr
-        and size2 <= size
-    )
+    return result.stdout
+
+
+def slide(start, end, refs):
+    """Choose line padding for a static range with room to move by up to 4080 bytes."""
+    if start % 16 or not 0 <= start < end <= 0x40000000 - 4080:
+        raise ValueError("invalid static range")
+    if not refs or len(refs) % 8 or sys.byteorder != "little":
+        raise ValueError("need a little-endian address/PC trace")
+    header = f"1 0\n{start} {end - start} 16\n".encode()
+    output = replay(header + refs, "--slide")
+    rd, wr, initial, rd2, wr2, pad = map(int, output.split())
+    assert initial == 0 and pad in range(0, 4096, 16) and rd2 + wr2 <= rd + wr
     return dict(
-        rounds=rounds,
-        original=[rd, wr, size],
-        predicted=[rd2, wr2, size2],
-        order=[rows[i][3] for i in order],
+        start=start, end=end, original=[rd, wr], predicted=[rd2, wr2], padding=pad
     )

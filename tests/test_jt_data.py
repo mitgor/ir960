@@ -7,7 +7,7 @@ import sys
 import unittest
 
 from jt_data import version
-from tools.data_order import solve
+from tools.data_order import slide, solve
 
 
 class MemoryLoops(unittest.TestCase):
@@ -100,6 +100,17 @@ class Placement(unittest.TestCase):
     @staticmethod
     def trace(*addresses):
         return b"".join(struct.pack("<II", a, 0x100000) for a in addresses)
+
+    def test_slide(self):
+        # The second line in the range aliases a fixed line at 16.
+        trace = self.trace(16, 4112, 16, 0x80001010, 4112)
+        report = slide(4096, 4128, trace)
+        self.assertEqual(report["padding"], 16)
+        self.assertEqual(report["original"], [4, 1])
+        self.assertEqual(report["predicted"], [2, 0])
+        for start, end in ((4, 32), (16, 16), (0, 1 << 30)):
+            with self.assertRaises(ValueError):
+                slide(start, end, trace)
 
     def test_relocation(self):
         # The first private line conflicts with fixed line zero.

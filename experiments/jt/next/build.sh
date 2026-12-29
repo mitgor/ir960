@@ -5,6 +5,7 @@ x=$(cd "$2" && pwd)
 tc=${I960_TC:-${I960_WORK:-$HOME/Documents/i960-doom-repro-20261129}/tc}
 dir=experiments/jt/next
 case "${3:-next}" in
+    balance) python3 experiments/jt/icache/balance.py "$d" "$x" ;;
     live|sparse) python3 experiments/jt/icache/live.py "$d" "$x" "$3" ;;
     tag|local|fall) python3 experiments/jt/icache/lower.py "$d" "$x" "$3" ;;
     *) python3 "$dir/doom.py" "$d" "$x" "${3:-next}" ;;

@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <numeric>
 #include <random>
 #include <tuple>
@@ -35,9 +36,11 @@ static Score score(const std::vector<Ref>& trace, const Order& bases, unsigned s
     return {read + write, read, span};
 }
 
-int main() {
+int main(int argc, char **argv) {
+    const bool slide = argc == 2 && !std::strcmp(argv[1], "--slide");
+    if (argc != 1 && !slide) return 1;
     unsigned n, rounds;
-    if (scanf("%u%u", &n, &rounds) != 2 || n < 2 || n > 4096 || rounds > 100000) return 1;
+    if (scanf("%u%u", &n, &rounds) != 2 || (slide ? n != 1 : n < 2) || n > 4096 || rounds > 100000) return 1;
     std::vector<Object> objects(n);
     Order bases(n + 1), best(n);
     unsigned end = 0;
@@ -65,6 +68,22 @@ int main() {
     }
     if (trace.empty() || ferror(stdin)) return 6;
     auto initial = score(trace, bases, end-base), low = initial;
+    if (slide) {
+        // Move one contiguous static range relative to fixed code, heap and stack.
+        // Cover every set index exactly once, preferring less padding on ties.
+        if (base % 16 || end > 0x40000000 - 4080) return 2;
+        for (unsigned pad = 16; pad < 4096; pad += 16) {
+            bases[0] = base + pad;
+            auto trial = score(trace, bases, end - base + pad);
+            if (std::get<0>(trial) < std::get<0>(low)) low = trial;
+        }
+        for (auto s : {initial, low}) {
+            auto [total, reads, length] = s;
+            printf("%llu %llu %u\n", (unsigned long long)reads,
+                   (unsigned long long)(total-reads), length - (end-base));
+        }
+        return 0;
+    }
     std::iota(best.begin(), best.end(), 0);
     std::mt19937 rng(960);
     for (unsigned i = 0; i < rounds; ++i) {
