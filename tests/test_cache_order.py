@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.cache_order import objects, plan
+from tools.cache_order import objects, plan, search_orders
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,6 +80,19 @@ class CacheOrder(unittest.TestCase):
         self.assertEqual(improved["predicted_misses"], 3)
         self.assertEqual(improved["span_bytes"], 1025 * 16)
         self.assertEqual(plan(self.rows, trace, 64, self.solver), improved)
+
+    def test_multiple_starts(self):
+        trace = struct.pack("<3I", 0, 512, 1024) * 8
+        baseline = plan(self.rows, trace, 8, self.solver)
+        self.assertEqual(search_orders(self.rows, trace, 8, self.solver, 1), baseline)
+        best = search_orders(self.rows, trace, 8, self.solver, 6)
+        self.assertEqual(best, search_orders(self.rows, trace, 8, self.solver, 6))
+        self.assertEqual(best["scores"][0], baseline["predicted_misses"])
+        self.assertEqual(best["predicted_misses"], min(best["scores"]))
+        self.assertEqual(best["seed"], 960 + best["scores"].index(min(best["scores"])))
+        for invalid in (0, 65):
+            with self.assertRaises(ValueError):
+                search_orders(self.rows, trace, 8, self.solver, invalid)
 
     def test_preserve_size_and_alignment(self):
         rows = [("base", 0, 512, 1), ("aligned", 512, 512, 2), ("tail", 1024, 1, 1)]

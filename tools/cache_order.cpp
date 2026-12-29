@@ -3,6 +3,8 @@
 // stream of zero-based line numbers. Object zero stays at the image base.
 #include <algorithm>
 #include <array>
+#include <charconv>
+#include <cstring>
 #include <cstdint>
 #include <cstdio>
 #include <numeric>
@@ -42,7 +44,14 @@ static uint64_t misses(const Trace& lines, const Trace& map) {
     return count;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    unsigned seed = 960;
+    if (argc > 2) return 1;
+    if (argc == 2) {
+        const auto *end = argv[1] + std::strlen(argv[1]);
+        auto read = std::from_chars(argv[1], end, seed);
+        if (read.ec != std::errc{} || read.ptr != end) return 1;
+    }
     unsigned n, rounds;
     if (scanf("%u%u", &n, &rounds) != 2 || n < 3 || n > 4096) return 1;
     std::vector<Object> objects(n);
@@ -69,7 +78,7 @@ int main() {
     }
     if (lines.empty() || ferror(stdin)) return 6;
     Score original{misses(lines,map), end}, score = original;
-    std::mt19937 rng(960);
+    std::mt19937 rng(seed);
     for (unsigned i=0; i<rounds; ++i) {
         Order trial = best;
         // Local insertions and swaps with occasional larger perturbations.

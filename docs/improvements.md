@@ -4,6 +4,8 @@
 
 ## Backend milestones
 
+- [Compact Doom renderer](../results/jt-compact.md) fixes the instruction-cache regression on both routes and measures complete 3D frames against two IR960 builds and unrolled GCC -O3.
+
 - [300k Doom trial and compact gzip](../results/jt-sprint.md) measures six experimental renderer changes and private codec optimizations against the 0.5.3 port and optimized GCC.
 - [FTLC 0.5.3 port](../results/ftlc053.md) covers scalar folding, branch lowering and the matched Doom, gzip and RTEMS comparison.
 

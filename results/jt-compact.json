@@ -1,0 +1,945 @@
+{
+  "previous": "3461f2c",
+  "controls_sha256": "83dc0e7d49c2aef763383163e89170d1fab8a3909cb80215468c321a4e51f098",
+  "host": "arm64",
+  "pypy": "Python 3.12.15 (332f95ac5277, Dec 03 2026, 17:40:56)\n[PyPy 8.1.1 with GCC Apple LLVM 21.0.0 (clang-2100.4.1.1)]",
+  "order": {
+    "iterations": 2400,
+    "line_references": 1659524,
+    "original_misses": 42495,
+    "predicted_misses": 29783,
+    "span_bytes": 496256,
+    "order": [
+      "../../core.o",
+      "../cross/AM_clipMline.cross.o",
+      "../pairs/AM_drawWalls.pair.o",
+      "../jtbench/jt/P_MobjThinker.ir.o",
+      "../frames/doom_screen_copy.frame.o",
+      "../median/R_GetColumn.median.o",
+      "../cross/doom_span.cross.o",
+      "../jtbench/jt/Z_ChangeTag2.ir.o",
+      "../../R_DrawMaskedColumn.o",
+      "../views/R_MakeSpans.view.o",
+      "../../R_DrawColumnLow.o",
+      "../../R_DrawSpanLow.o",
+      "../swift/P_RunThinkers.swift.o",
+      "../../R_RenderSegLoop.o",
+      "../jtbench/jt/SlopeDiv.ir.o",
+      "../jtbench/jt/boxes.ir.o",
+      "../pairs/AM_drawFline.pair.o",
+      "../swift/R_StoreWallRange.swift.o",
+      "../swift/doom_nl_memset.swift.o",
+      "../../R_DrawPlanes.o",
+      "FixedMul.six.o",
+      "../cross/R_PointOnSide.cross.o",
+      "../../R_MapPlane.o",
+      "../swift/V_DrawPatch.swift.o",
+      "../fast/R_DrawSprite.fast.o",
+      "../views/R_PointToAngle.view.o",
+      "../pairs/doom_nl_memcpy.pair.o",
+      "../jtbench/jt/P_AproxDistance.ir.o",
+      "doom_column_c.six.o",
+      "../views/W_CacheLumpNum.view.o"
+    ],
+    "seed": 963,
+    "scores": [
+      31072,
+      30248,
+      30508,
+      29783,
+      30951,
+      30919
+    ]
+  },
+  "direct": {
+    "renderer": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    },
+    "extra": {
+      "transitions": 36,
+      "posts": 54,
+      "cache_hits": 16
+    },
+    "private": {
+      "opaque": 37,
+      "tall_posts": 135,
+      "sweep": 64,
+      "walls": 180,
+      "textures": 16,
+      "solid": 15,
+      "sprite_bins": 32,
+      "masked_posts": 80,
+      "flat_pages": 119,
+      "wall_cache": 73,
+      "wall_tiers": 72,
+      "fused_posts": 80,
+      "multi_post": 147,
+      "stationary_actors": 140,
+      "aligned_fills": 240,
+      "span_ends": 320
+    },
+    "compact": {
+      "columns": 569,
+      "scales": 1600,
+      "sprites": 144,
+      "points": 1024,
+      "planes": 256,
+      "ranges": 288,
+      "repeats": 2000
+    }
+  },
+  "new_entries": {
+    "R_ScaleFromGlobalAngle": 1498080,
+    "R_PointToDist": 1498336,
+    "R_DrawVisSprite": 1428928,
+    "R_RenderMaskedSegRange": 1429600,
+    "R_FindPlane": 1523968,
+    "R_CheckPlane": 1524144
+  },
+  "order_of_trials": [
+    [
+      "compact",
+      "sprint",
+      "portSwift",
+      "o3"
+    ],
+    [
+      "o3",
+      "portSwift",
+      "sprint",
+      "compact"
+    ]
+  ],
+  "doom": {
+    "640": {
+      "keys_sha256": "10a51428b21b394fcad36e834b703ec78395f0fb20e3e53da6a74bce03876e50",
+      "hashes_sha256": "ee739140606e2a4216e35c2c53a85f22be32664c05b2057fc31d71dffacce4b8",
+      "frames_matched": 640,
+      "runs": {
+        "o3": {
+          "image_sha256": "b171934243f135ea1517ddb8d1ada8d736c741e645590d4388a5b809741d78b1",
+          "elf_sha256": "f2d2611cd14fddea52d06f002a123aaecdbc47b473d9b193d41ed118ebf3b539",
+          "text_sha256": "2b526597382003aa76018ebef18178133ebf4b74d8606b5dac19d56d4cad65cf",
+          "addresses": {
+            "P_MobjThinker": "0x15e810"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 38840942,
+            "stores_far": 16297955,
+            "taken": 25859735,
+            "nottaken": 17657039,
+            "steps": 335710437,
+            "calls": 4179700,
+            "rets": 4179700,
+            "loads": 74931462,
+            "stores": 55057144,
+            "imiss": 1489223,
+            "dmiss_rd": 21300573,
+            "dmiss_wr": 46869806,
+            "rc_spill": 37663,
+            "rc_fill": 37663
+          },
+          "steps_per_frame": 531187.4003164558,
+          "renderer": {
+            "frames": 413,
+            "steps": 254675868,
+            "steps_per_frame": 616648.5907990314,
+            "median_steps": 615848,
+            "peak_steps": 959825,
+            "below_400k": 0,
+            "elapsed_ns": [
+              7039328073,
+              7193054539
+            ],
+            "host_fps": [
+              58.67037247263699,
+              57.416497784182866
+            ],
+            "median_host_fps": 58.043435128409925,
+            "phase_steps": {
+              "bsp_walls": 114241899,
+              "planes": 98104469,
+              "masked": 42329500
+            },
+            "imiss": 853525,
+            "dmiss_rd": 11182169
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 283208702,
+            "steps_per_frame": 685735.3559322034,
+            "median_steps": 691459,
+            "peak_steps": 1020014,
+            "below_400k": 0,
+            "elapsed_ns": [
+              8288192585,
+              8466269208
+            ],
+            "host_fps": [
+              49.82992320273166,
+              48.781817569626234
+            ],
+            "median_host_fps": 49.30587038617895,
+            "imiss": 1285908,
+            "dmiss_rd": 16406564,
+            "dmiss_wr": 31421865,
+            "below_300k": 0,
+            "middle_frames": [
+              [
+                548,
+                691459
+              ]
+            ]
+          },
+          "text_bytes": 389664,
+          "data_bytes": 62488,
+          "bss_bytes": 384160,
+          "linked_bytes": 836320,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            65.24881215353085,
+            63.711311948476904
+          ],
+          "median_window_host_fps": 64.48006205100387
+        },
+        "portSwift": {
+          "image_sha256": "2008b778a8ce812cb2be662406c7bb9ee1636f49a6e4081b96fdfb565ae14fde",
+          "elf_sha256": "bee7793ffd4b4999118f3a9fc21f64c5cf98b12d7eb6651ae627fec8b49d911d",
+          "text_sha256": "4f59548f074e1e896b47132d13668b4fcd84e06ea510376e60fa9e7814173bc5",
+          "addresses": {
+            "P_MobjThinker": "0x15c6f0"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 14385292,
+            "stores_far": 12094307,
+            "taken": 11156411,
+            "nottaken": 10586377,
+            "steps": 148555465,
+            "calls": 1768713,
+            "rets": 1768713,
+            "loads": 40100553,
+            "stores": 22047120,
+            "imiss": 1243096,
+            "dmiss_rd": 17407479,
+            "dmiss_wr": 19692173,
+            "rc_spill": 37591,
+            "rc_fill": 37591
+          },
+          "steps_per_frame": 235056.1155063291,
+          "renderer": {
+            "frames": 413,
+            "steps": 114644225,
+            "steps_per_frame": 277588.9225181598,
+            "median_steps": 273800,
+            "peak_steps": 545316,
+            "below_400k": 374,
+            "elapsed_ns": [
+              4165827009,
+              4336786256
+            ],
+            "host_fps": [
+              99.13997847431979,
+              95.23180890656282
+            ],
+            "median_host_fps": 97.1858936904413,
+            "phase_steps": {
+              "bsp_walls": 58433018,
+              "planes": 36201896,
+              "masked": 20009311
+            },
+            "imiss": 550315,
+            "dmiss_rd": 11294815
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 131913266,
+            "steps_per_frame": 319402.58111380145,
+            "median_steps": 316014,
+            "peak_steps": 577240,
+            "below_400k": 360,
+            "elapsed_ns": [
+              5131077916,
+              5344980375
+            ],
+            "host_fps": [
+              80.4899100659067,
+              77.26875891476028
+            ],
+            "median_host_fps": 78.87933449033349,
+            "imiss": 1004256,
+            "dmiss_rd": 14721950,
+            "dmiss_wr": 16888271,
+            "below_300k": 149,
+            "middle_frames": [
+              [
+                319,
+                316014
+              ]
+            ]
+          },
+          "text_bytes": 514912,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2617652,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            108.8399009832445,
+            104.54471911501105
+          ],
+          "median_window_host_fps": 106.69231004912777
+        },
+        "sprint": {
+          "image_sha256": "3e5d9e5065d31cbf62e86afdc7c3695c3e73c88fba1cdb2e44ca95fc9c98edda",
+          "elf_sha256": "786bee0ccb4e96b78351b3dbf62a2fb82e37896201f4c9e9e8ffbd159b80fad0",
+          "text_sha256": "659fd965d41f9a03984de67301362cf37ffbf4f300b32af035fa1cc855f8b853",
+          "addresses": {
+            "P_MobjThinker": "0x15cc30"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 14385292,
+            "stores_far": 12094307,
+            "taken": 10871882,
+            "nottaken": 10343474,
+            "steps": 146567290,
+            "calls": 1770796,
+            "rets": 1770796,
+            "loads": 40082422,
+            "stores": 22047120,
+            "imiss": 1419801,
+            "dmiss_rd": 17522604,
+            "dmiss_wr": 19700966,
+            "rc_spill": 37591,
+            "rc_fill": 37591
+          },
+          "steps_per_frame": 231910.26898734178,
+          "renderer": {
+            "frames": 413,
+            "steps": 112656050,
+            "steps_per_frame": 272774.93946731236,
+            "median_steps": 266565,
+            "peak_steps": 532628,
+            "below_400k": 374,
+            "elapsed_ns": [
+              4057586484,
+              4068499621
+            ],
+            "host_fps": [
+              101.7846450417149,
+              101.51162307309946
+            ],
+            "median_host_fps": 101.64813405740718,
+            "phase_steps": {
+              "bsp_walls": 57601356,
+              "planes": 35455521,
+              "masked": 19599173
+            },
+            "imiss": 714267,
+            "dmiss_rd": 11392805
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 129925091,
+            "steps_per_frame": 314588.59806295397,
+            "median_steps": 311295,
+            "peak_steps": 564552,
+            "below_400k": 367,
+            "elapsed_ns": [
+              5031744542,
+              5045036042
+            ],
+            "host_fps": [
+              82.07888865435967,
+              81.86264608652324
+            ],
+            "median_host_fps": 81.97076737044145,
+            "imiss": 1184340,
+            "dmiss_rd": 14829530,
+            "dmiss_wr": 16894517,
+            "below_300k": 166,
+            "middle_frames": [
+              [
+                524,
+                311295
+              ]
+            ]
+          },
+          "text_bytes": 508224,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2610964,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            110.90124022369551,
+            110.59299403612633
+          ],
+          "median_window_host_fps": 110.74711712991092
+        },
+        "compact": {
+          "image_sha256": "da30c798451fbbe282290bc205e571abfc29e7c246ec5495d6a2d0c0c7274c89",
+          "elf_sha256": "b432e736ab6c90a2f9b8ac8df95acf8d491edb6a0d23d4e32c9174ce24247a5e",
+          "text_sha256": "18c5e8bd010a774a09be3d565c9db5b8ef6cbac93b9a04ebd693243259eed985",
+          "addresses": {
+            "P_MobjThinker": "0x15be60"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 14385292,
+            "stores_far": 11871747,
+            "taken": 10289446,
+            "nottaken": 10324166,
+            "steps": 142552480,
+            "calls": 1443339,
+            "rets": 1443339,
+            "loads": 38338361,
+            "stores": 21904691,
+            "imiss": 1194167,
+            "dmiss_rd": 17266140,
+            "dmiss_wr": 19700517,
+            "rc_spill": 34709,
+            "rc_fill": 34709
+          },
+          "steps_per_frame": 225557.72151898735,
+          "renderer": {
+            "frames": 413,
+            "steps": 108641240,
+            "steps_per_frame": 263053.8498789346,
+            "median_steps": 253880,
+            "peak_steps": 523797,
+            "below_400k": 375,
+            "elapsed_ns": [
+              4112264922,
+              3976257083
+            ],
+            "host_fps": [
+              100.43127274960132,
+              103.8665235620028
+            ],
+            "median_host_fps": 102.14889815580206,
+            "phase_steps": {
+              "bsp_walls": 54858463,
+              "planes": 36614601,
+              "masked": 17168176
+            },
+            "imiss": 511327,
+            "dmiss_rd": 11150178
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 125910281,
+            "steps_per_frame": 304867.5084745763,
+            "median_steps": 298214,
+            "peak_steps": 555721,
+            "below_400k": 371,
+            "elapsed_ns": [
+              5130477292,
+              4932641249
+            ],
+            "host_fps": [
+              80.49933300435706,
+              83.72796219139755
+            ],
+            "median_host_fps": 82.1136475978773,
+            "imiss": 960837,
+            "dmiss_rd": 14577899,
+            "dmiss_wr": 16895931,
+            "below_300k": 208,
+            "middle_frames": [
+              [
+                316,
+                298214
+              ]
+            ]
+          },
+          "text_bytes": 496256,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2598996,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            108.54820165885945,
+            113.00123121135144
+          ],
+          "median_window_host_fps": 110.77471643510545
+        }
+      }
+    },
+    "2000": {
+      "keys_sha256": "42df26e396207ac68236cd7cde5a25acbaed097fda6690973f91431fe7e51737",
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "frames_matched": 2000,
+      "runs": {
+        "o3": {
+          "image_sha256": "b171934243f135ea1517ddb8d1ada8d736c741e645590d4388a5b809741d78b1",
+          "elf_sha256": "f2d2611cd14fddea52d06f002a123aaecdbc47b473d9b193d41ed118ebf3b539",
+          "text_sha256": "2b526597382003aa76018ebef18178133ebf4b74d8606b5dac19d56d4cad65cf",
+          "addresses": {
+            "P_MobjThinker": "0x15e810"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 123002511,
+            "stores_far": 31119862,
+            "taken": 68158649,
+            "nottaken": 34714355,
+            "steps": 762560383,
+            "calls": 8570768,
+            "rets": 8570768,
+            "loads": 166137552,
+            "stores": 161642643,
+            "imiss": 3325787,
+            "dmiss_rd": 54058944,
+            "dmiss_wr": 145136977,
+            "rc_spill": 44234,
+            "rc_fill": 44234
+          },
+          "steps_per_frame": 382811.437248996,
+          "renderer": {
+            "frames": 750,
+            "steps": 428803746,
+            "steps_per_frame": 571738.328,
+            "median_steps": 613111.0,
+            "peak_steps": 1012933,
+            "below_400k": 206,
+            "elapsed_ns": [
+              11498589839,
+              11890913712
+            ],
+            "host_fps": [
+              65.22538941742316,
+              63.07336998359676
+            ],
+            "median_host_fps": 64.14937970050997,
+            "phase_steps": {
+              "bsp_walls": 229647762,
+              "planes": 143661378,
+              "masked": 55494606
+            },
+            "imiss": 1571941,
+            "dmiss_rd": 17873578
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 476690212,
+            "steps_per_frame": 635586.9493333333,
+            "median_steps": 678211.0,
+            "peak_steps": 1081456,
+            "below_400k": 180,
+            "elapsed_ns": [
+              13434643957,
+              13914474459
+            ],
+            "host_fps": [
+              55.82581886058985,
+              53.90070621854451
+            ],
+            "median_host_fps": 54.863262539567174,
+            "imiss": 2301546,
+            "dmiss_rd": 27087044,
+            "dmiss_wr": 57736243,
+            "below_300k": 0,
+            "middle_frames": [
+              [
+                1944,
+                677879
+              ],
+              [
+                1945,
+                678543
+              ]
+            ]
+          },
+          "text_bytes": 389664,
+          "data_bytes": 62488,
+          "bss_bytes": 384160,
+          "linked_bytes": 836320,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            95.98756074302094,
+            92.97277525702673
+          ],
+          "median_window_host_fps": 94.48016800002384
+        },
+        "portSwift": {
+          "image_sha256": "2008b778a8ce812cb2be662406c7bb9ee1636f49a6e4081b96fdfb565ae14fde",
+          "elf_sha256": "bee7793ffd4b4999118f3a9fc21f64c5cf98b12d7eb6651ae627fec8b49d911d",
+          "text_sha256": "4f59548f074e1e896b47132d13668b4fcd84e06ea510376e60fa9e7814173bc5",
+          "addresses": {
+            "P_MobjThinker": "0x15c6f0"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 27515761,
+            "stores_far": 23988449,
+            "taken": 24087702,
+            "nottaken": 23672872,
+            "steps": 296969827,
+            "calls": 3686286,
+            "rets": 3686286,
+            "loads": 79587326,
+            "stores": 48628295,
+            "imiss": 2929729,
+            "dmiss_rd": 37967071,
+            "dmiss_wr": 43893799,
+            "rc_spill": 44021,
+            "rc_fill": 44021
+          },
+          "steps_per_frame": 149081.23845381525,
+          "renderer": {
+            "frames": 750,
+            "steps": 194786999,
+            "steps_per_frame": 259715.99866666668,
+            "median_steps": 288250.5,
+            "peak_steps": 545316,
+            "below_400k": 623,
+            "elapsed_ns": [
+              6655419753,
+              6701672500
+            ],
+            "host_fps": [
+              112.69011239477865,
+              111.91236217526297
+            ],
+            "median_host_fps": 112.30123728502082,
+            "phase_steps": {
+              "bsp_walls": 112451566,
+              "planes": 53025769,
+              "masked": 29309664
+            },
+            "imiss": 939633,
+            "dmiss_rd": 18182555
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 222608521,
+            "steps_per_frame": 296811.3613333333,
+            "median_steps": 324573.0,
+            "peak_steps": 578602,
+            "below_400k": 610,
+            "elapsed_ns": [
+              8001581248,
+              8074735459
+            ],
+            "host_fps": [
+              93.7314734118913,
+              92.8822998360967
+            ],
+            "median_host_fps": 93.306886623994,
+            "imiss": 1710928,
+            "dmiss_rd": 24129432,
+            "dmiss_wr": 28979349,
+            "below_300k": 336,
+            "middle_frames": [
+              [
+                1163,
+                324544
+              ],
+              [
+                1556,
+                324602
+              ]
+            ]
+          },
+          "text_bytes": 514912,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2617652,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            186.7596020698533,
+            183.95204627390999
+          ],
+          "median_window_host_fps": 185.35582417188164
+        },
+        "sprint": {
+          "image_sha256": "3e5d9e5065d31cbf62e86afdc7c3695c3e73c88fba1cdb2e44ca95fc9c98edda",
+          "elf_sha256": "786bee0ccb4e96b78351b3dbf62a2fb82e37896201f4c9e9e8ffbd159b80fad0",
+          "text_sha256": "659fd965d41f9a03984de67301362cf37ffbf4f300b32af035fa1cc855f8b853",
+          "addresses": {
+            "P_MobjThinker": "0x15cc30"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 27515761,
+            "stores_far": 23988449,
+            "taken": 23607525,
+            "nottaken": 23209130,
+            "steps": 293954231,
+            "calls": 3693162,
+            "rets": 3693162,
+            "loads": 79571422,
+            "stores": 48628295,
+            "imiss": 3218464,
+            "dmiss_rd": 38102170,
+            "dmiss_wr": 43919208,
+            "rc_spill": 44021,
+            "rc_fill": 44021
+          },
+          "steps_per_frame": 147567.38504016065,
+          "renderer": {
+            "frames": 750,
+            "steps": 191771403,
+            "steps_per_frame": 255695.204,
+            "median_steps": 283823.0,
+            "peak_steps": 532628,
+            "below_400k": 641,
+            "elapsed_ns": [
+              6464609920,
+              6471767245
+            ],
+            "host_fps": [
+              116.01628084003559,
+              115.88797489270645
+            ],
+            "median_host_fps": 115.95212786637103,
+            "phase_steps": {
+              "bsp_walls": 110936877,
+              "planes": 52191027,
+              "masked": 28643499
+            },
+            "imiss": 1214150,
+            "dmiss_rd": 18323023
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 219592925,
+            "steps_per_frame": 292790.56666666665,
+            "median_steps": 320489.0,
+            "peak_steps": 569691,
+            "below_400k": 613,
+            "elapsed_ns": [
+              7815205332,
+              7816959293
+            ],
+            "host_fps": [
+              95.96676838790958,
+              95.94523546663683
+            ],
+            "median_host_fps": 95.9560019272732,
+            "imiss": 2015821,
+            "dmiss_rd": 24268686,
+            "dmiss_wr": 29000766,
+            "below_300k": 343,
+            "middle_frames": [
+              [
+                1556,
+                320430
+              ],
+              [
+                1163,
+                320548
+              ]
+            ]
+          },
+          "text_bytes": 508224,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2610964,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            189.925983854255,
+            189.3212855218049
+          ],
+          "median_window_host_fps": 189.62363468802994
+        },
+        "compact": {
+          "image_sha256": "da30c798451fbbe282290bc205e571abfc29e7c246ec5495d6a2d0c0c7274c89",
+          "elf_sha256": "b432e736ab6c90a2f9b8ac8df95acf8d491edb6a0d23d4e32c9174ce24247a5e",
+          "text_sha256": "18c5e8bd010a774a09be3d565c9db5b8ef6cbac93b9a04ebd693243259eed985",
+          "addresses": {
+            "P_MobjThinker": "0x15be60"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 27515761,
+            "stores_far": 23732484,
+            "taken": 22615524,
+            "nottaken": 23030494,
+            "steps": 286749511,
+            "calls": 3050066,
+            "rets": 3050066,
+            "loads": 77044122,
+            "stores": 48556451,
+            "imiss": 2824625,
+            "dmiss_rd": 37734589,
+            "dmiss_wr": 44088899,
+            "rc_spill": 39356,
+            "rc_fill": 39356
+          },
+          "steps_per_frame": 143950.5577309237,
+          "renderer": {
+            "frames": 750,
+            "steps": 184566683,
+            "steps_per_frame": 246088.91066666666,
+            "median_steps": 274452.5,
+            "peak_steps": 523797,
+            "below_400k": 658,
+            "elapsed_ns": [
+              6205689413,
+              6331463203
+            ],
+            "host_fps": [
+              120.85683798948448,
+              118.45603077099649
+            ],
+            "median_host_fps": 119.65643438024048,
+            "phase_steps": {
+              "bsp_walls": 105721087,
+              "planes": 53875565,
+              "masked": 24970031
+            },
+            "imiss": 861200,
+            "dmiss_rd": 17955728
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 212388205,
+            "steps_per_frame": 283184.2733333333,
+            "median_steps": 311357.0,
+            "peak_steps": 555721,
+            "below_400k": 617,
+            "elapsed_ns": [
+              7558537042,
+              7688373376
+            ],
+            "host_fps": [
+              99.22555063665453,
+              97.54989297751816
+            ],
+            "median_host_fps": 98.38772180708634,
+            "imiss": 1632287,
+            "dmiss_rd": 23894780,
+            "dmiss_wr": 29175895,
+            "below_300k": 353,
+            "middle_frames": [
+              [
+                1957,
+                311315
+              ],
+              [
+                1961,
+                311399
+              ]
+            ]
+          },
+          "text_bytes": 496256,
+          "data_bytes": 66264,
+          "bss_bytes": 2036468,
+          "linked_bytes": 2598996,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            193.87244813382804,
+            193.0631779866108
+          ],
+          "median_window_host_fps": 193.46781306021944
+        }
+      }
+    }
+  },
+  "profiler_sha256": {
+    "doomrun.py": "3ee20acc6be213dd500931bd5c5993d6aec3f038da430bc0f0844949113a0491",
+    "i960fast.py": "1d3208354dd8f6d77018e7d78885af412febcc6eb4662fec923345c03ba1c17f"
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "cache_model": {
+    "enabled": true,
+    "line_fill": false,
+    "store_valid": false,
+    "multi_valid": false,
+    "store_alloc": false,
+    "sdram": false,
+    "dcache_bytes": 4096,
+    "icache_bytes": 16384
+  },
+  "warm": 8
+}

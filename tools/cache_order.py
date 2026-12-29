@@ -1,6 +1,7 @@
 """Plan JT object order from a GNU ld map and an executed instruction-line trace."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -52,7 +53,7 @@ def objects(link_map, cwd):
         yield name, int(addr, 16) // 16, length // 16, alignment // 16
 
 
-def plan(rows, trace, rounds, solver):
+def plan(rows, trace, rounds, solver, seed=960):
     if not 0 <= rounds <= 100000 or sys.byteorder != "little":
         raise ValueError("need a little-endian host and 0..100000 iterations")
     header = f"{len(rows)} {rounds}\n" + "".join(
@@ -60,7 +61,10 @@ def plan(rows, trace, rounds, solver):
     )
     # The trace contains guest instruction line numbers relative to .text.
     result = subprocess.run(
-        [solver], input=header.encode() + trace, capture_output=True, check=True
+        [solver, str(seed)],
+        input=header.encode() + trace,
+        capture_output=True,
+        check=True,
     )
     before, after, span, *order = map(int, result.stdout.split())
     if sorted(order) != list(range(len(rows))) or order[0] != 0 or after > before:
@@ -75,6 +79,27 @@ def plan(rows, trace, rounds, solver):
     )
 
 
+def search_orders(rows, trace, rounds, solver, starts):
+    """Use a stable seed order, including for ties across worker threads."""
+    if not 1 <= starts <= 64:
+        raise ValueError("need 1..64 starts")
+
+    def search(seed):
+        return plan(rows, trace, rounds, solver, seed)
+
+    if starts == 1:
+        return search(960)
+    with ThreadPoolExecutor(max_workers=min(6, starts)) as pool:
+        plans = list(pool.map(search, range(960, 960 + starts)))
+    best = min(
+        range(starts),
+        key=lambda i: (plans[i]["predicted_misses"], plans[i]["span_bytes"]),
+    )
+    return dict(
+        plans[best], seed=960 + best, scores=[p["predicted_misses"] for p in plans]
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("map", type=Path)
@@ -86,7 +111,15 @@ def main():
         "--cwd", type=Path, default=Path.cwd(), help="original linker directory"
     )
     parser.add_argument("--rounds", type=int, default=2400)
+    parser.add_argument(
+        "--starts",
+        type=int,
+        default=1,
+        help="independent deterministic searches (1..64)",
+    )
     args = parser.parse_args()
+    if not 1 <= args.starts <= 64:
+        parser.error("--starts must be in 1..64")
     rows = list(objects(args.map, args.cwd))
     with tempfile.TemporaryDirectory() as temp:
         solver = Path(temp) / "order"
@@ -101,7 +134,8 @@ def main():
             ],
             check=True,
         )
-        result = plan(rows, args.trace.read_bytes(), args.rounds, solver)
+        trace = args.trace.read_bytes()
+        result = search_orders(rows, trace, args.rounds, solver, args.starts)
     args.output.write_text("\n".join(result["order"]) + "\n")
     print(json.dumps(result, indent=2))
 
