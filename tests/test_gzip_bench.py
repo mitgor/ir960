@@ -63,6 +63,38 @@ class GzipBenchmark(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_controls(after, before)
 
+    def test_compact_receipt(self):
+        before = json.loads((HERE / "packed.json").read_text())
+        after = json.loads((HERE / "compact.json").read_text())
+        check_controls(after, before)
+        row = after["runs"]["ir"]
+        self.assertEqual(set(row["cases"]), set(after["inputs"]))
+        for phase in ("encode", "decode"):
+            self.assertEqual(sum(r[phase] for r in row["cases"].values()), row[phase])
+            self.assertLess(row[phase], before["runs"]["ir"][phase])
+        self.assertLess(row["code_bytes"], after["runs"]["o3u"]["code_bytes"])
+
+    def test_compact_crc_and_slots(self):
+        from jt_patterns import crc_constant, clear_halfword_slots
+
+        init, table = crc_constant("Ltest")
+        self.assertIn("lda Ltest,g2", init)
+        words = [
+            int(x, 16)
+            for line in table.splitlines()
+            if line.startswith(".long ")
+            for x in line[6:].split(",")
+        ]
+        self.assertEqual(len(words), 256)
+        # Compare every single byte with the host's public CRC interface.
+        for b in range(256):
+            self.assertEqual(
+                (words[255 ^ b] ^ 0xFFFFFF) ^ 0xFFFFFFFF, zlib.crc32(bytes([b]))
+            )
+        for size in (0, 31, 33, 1 << 30):
+            with self.assertRaises(ValueError):
+                clear_halfword_slots("Lclear", size)
+
     def test_all_fixed_codes(self):
         encode, decode = tables()
         self.assertEqual((len(encode), len(decode)), (288, 512))

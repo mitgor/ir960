@@ -64,6 +64,13 @@ cmpobne 0,g4,Lcrc_row
     return init.replace("Lcrc_", prefix), s.replace("Lcrc_", prefix)
 
 
+CRC_BYTE = """and r8,g5,g6
+ld (g2)[g6*4],g6
+shro 8,g5,g5
+xor g5,g6,g5
+"""
+
+
 def crc_words(start, loop):
     """Process four bytes per iteration. g0 is word-aligned, g3 = n-3
     for n >= 4. g4 returns the byte index and g5 the state for the tail.
@@ -71,11 +78,6 @@ def crc_words(start, loop):
     """
     # Packed little-endian words. Only whole groups reach this loop.
     # The existing scalar tail uses g4 as the byte index.
-    step = """and r8,g5,g6
-ld (g2)[g6*4],g6
-shro 8,g5,g5
-xor g5,g6,g5
-"""
     return (
         (
             """Lgz_crc_b5:
@@ -87,7 +89,7 @@ ld (g7),r4
 addo 4,g7,g7
 xor r4,g5,g5
 """
-            + step * 4
+            + CRC_BYTE * 4
             + """addo 4,g4,g4
 cmpobl g4,g3,Lgz_crc_b6
 """
@@ -243,3 +245,68 @@ b {label}
     return base.replace(f"{label}_bulk:\n", header).replace(
         f"cmpoble 4,g5,{label}_bulk", f"cmpoble 4,g5,{label}_overlap"
     )
+
+
+def crc_constant(prefix):
+    """Private scratch ABI only. The caller cannot observe the scratch table."""
+    entries = [hex(crc_entry(i)) for i in range(256)]
+    pool = ".align 4\n" + prefix + ":\n"
+    for i in range(0, 256, 8):
+        pool += ".long " + ",".join(entries[i : i + 8]) + "\n"
+    return f"ldconst 0xffffffff,r9\nldconst 0xff,r8\nlda {prefix},g2\n", pool
+
+
+def crc_strips(start, loop):
+    """Four word-aligned loads per strip. Enter at the residual word count."""
+    # g3 = n-3. Address the last four words relative to a running end.
+    # Never dereference a partial word, even on the first strip.
+    step = "xor r4,g5,g5\n" + CRC_BYTE * 4
+    s = f"""{start}:
+mov r9,g5
+andnot 3,g1,g4
+addo g0,g4,g7
+and 12,g4,r5
+andnot 15,g4,r6
+subo r6,g7,r6
+cmpobe 0,r5,{loop}_next
+cmpobe 4,r5,{loop}_3
+cmpobe 8,r5,{loop}_2
+b {loop}_1
+{loop}_next:
+addo 16,r6,r6
+"""
+    for i in range(4):
+        s += f"{loop}_{i}:\nld {4 * i - 16}(r6),r4\n" + step
+    return s + f"cmpobne r6,g7,{loop}_next\n"
+
+
+def clear_halfword_slots(label, slots):
+    """Clear four-byte-aligned private storage at r7. Clobbers g0:g7."""
+    if slots < 32 or slots % 32 or slots >= 1 << 30:
+        raise ValueError("invalid short table")
+    return f"""mov r7,g0
+lda {slots * 2}(g0),g1
+movq 0,g4
+{label}_align:
+and 15,g0,g2
+cmpobe 0,g2,{label}_aligned
+st g4,(g0)
+addo 4,g0,g0
+b {label}_align
+{label}_aligned:
+lda -64(g1),g3
+cmpobg g0,g3,{label}_tail
+{label}:
+stq g4,(g0)
+stq g4,16(g0)
+stq g4,32(g0)
+stq g4,48(g0)
+lda 64(g0),g0
+cmpoble g0,g3,{label}
+{label}_tail:
+cmpobe g0,g1,{label}_done
+st g4,(g0)
+addo 4,g0,g0
+b {label}_tail
+{label}_done:
+"""

@@ -4,6 +4,7 @@
 
 ## Backend milestones
 
+- [300k Doom trial and compact gzip](../results/jt-sprint.md) measures six experimental renderer changes and private codec optimizations against the 0.5.3 port and optimized GCC.
 - [FTLC 0.5.3 port](../results/ftlc053.md) covers scalar folding, branch lowering and the matched Doom, gzip and RTEMS comparison.
 
 - [Data-cache optimization](../results/jt-data.md) adds two compiler loop transformations and an optional trace-based data placement step. It records both Doom routes against three GCC configurations.

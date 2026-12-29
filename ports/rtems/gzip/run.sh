@@ -9,12 +9,17 @@ port=ports/rtems/gzip
 mode=${2:-}
 extra=""
 case "$mode" in
-    ""|--tuned|--jt|--jt-tuned|--jt-packed) ;;
-    *) echo "usage: $0 OUT [--tuned|--jt|--jt-tuned|--jt-packed]" >&2; exit 2 ;;
+    ""|--tuned|--jt|--jt-tuned|--jt-packed|--jt-compact) ;;
+    *) echo "usage: $0 OUT [--tuned|--jt|--jt-tuned|--jt-packed|--jt-compact]" >&2; exit 2 ;;
 esac
 work=gzip
 receipt=$port/results.json
-if [[ $mode == --jt-packed ]]; then
+if [[ $mode == --jt-compact ]]; then
+    work=gzip-compact
+    receipt=$port/compact.json
+    mode=--tuned
+    extra=--jt-compact
+elif [[ $mode == --jt-packed ]]; then
     work=gzip-packed
     receipt=$port/packed.json
     mode=--tuned

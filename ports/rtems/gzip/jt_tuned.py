@@ -6,14 +6,17 @@ from jt_patterns import (
     packed_matches,
     bounded_match,
     clear_words,
+    clear_halfword_slots,
     forward_words,
     crc_setup,
+    crc_constant,
+    crc_strips,
     crc_words,
 )
 from ports.rtems.ten.loops import change
 
 
-def optimize(s, packed=False):
+def optimize(s, packed=False, *, compact=False):
     # This gate supplements the IR and wrapper checks. The bindings below
     # depend on register allocation, control flow and scratch lifetimes.
     if (
@@ -21,9 +24,12 @@ def optimize(s, packed=False):
         != "d9a1d6603c99587c50b80731d5946e2abec6d801b4afa01bf738a98050a8ce06"
     ):
         raise ValueError("unreviewed JT assembly")
-    init, data = crc_setup("Lcrc_")
+    if compact and not packed:
+        raise ValueError("compact codec requires the private packed ABI")
+    init, data = crc_constant("Lcrc_constant") if compact else crc_setup("Lcrc_")
+    crc_body = crc_strips if compact else crc_words
     s = change(s, "ldconst 0x1db71064,r13", "Lgz_crc_b2:", init)
-    s = change(s, "Lgz_crc_b5:", "Lgz_crc_b7:", crc_words("Lgz_crc_b5", "Lgz_crc_b6"))
+    s = change(s, "Lgz_crc_b5:", "Lgz_crc_b7:", crc_body("Lgz_crc_b5", "Lgz_crc_b6"))
     # Table outputs are bounded to nine bits. Keep all end, invalid
     # symbol and output capacity checks, off the literal fallthrough.
     s = change(
@@ -49,7 +55,14 @@ cmpobe g7,r14,Lgz_unpack_b23
     # r9 is dead through the hash computation. Keep byte zero for an
     # early reject without another read. Earlier candidates come from
     # this block's freshly cleared table and precede the current index.
-    s = change(s, "Lgz_block_b0:", "Lgz_block_b5:", clear_words("Lclear", 1024))
+    s = change(
+        s,
+        "Lgz_block_b0:",
+        "Lgz_block_b5:",
+        clear_halfword_slots("Lclear", 1024)
+        if compact
+        else clear_words("Lclear", 1024),
+    )
     s = s.replace("_gz_block:\nldconst 0x400,r13\n", "_gz_block:\n")
     s = s.replace(
         "Lgz_block_b8:\nldob (r4)[r8*1],g0", "Lgz_block_b8:\nldob (r4)[r8*1],r9"
@@ -84,6 +97,8 @@ mov g1,r5
         "Lgz_unpack_b40:",
         (packed_matches if packed else forward_words)("Lcopy", "Lgz_unpack_b40"),
     )
+    if compact:
+        s = private_block(s)
     return (pack_literals(s) if packed else s) + data
 
 
@@ -128,3 +143,42 @@ Lliteral_flush:
 st r12,(r13)
 """
     return change(s, "Lgz_unpack_b11:", "Lgz_unpack_b16:", body)
+
+
+def private_block(s):
+    """Only gz_encode may call this block. Its length guard bounds i+1 by 4096."""
+    old = "ld (r7)[g0*4],r10\nst g2,(r7)[g0*4]"
+    if s.count(old) != 1 or "ldconst 0x1000,r14\ncmpobg r5,r14,Lgz_encode_b2" not in s:
+        raise ValueError("unverified offset bound")
+    s = s.replace(old, "ldos (r7)[g0*2],r10\nstos g2,(r7)[g0*2]")
+    # Literals are bytes. Inline the fixed table and bit writer, including
+    # zero at a fresh word boundary and the spill across a word.
+    return change(
+        s,
+        "Lgz_block_b16:",
+        "addo 1,r8,r8",
+        """Lgz_block_b16:
+ldob (r4)[r8*1],g2
+ldos _gz_encode_table[g2*2],g3
+ldconst 511,r14
+and r14,g3,g2
+shro 9,g3,g3
+shro 5,g1,g5
+and 31,g1,g4
+mov 0,g6
+cmpobe 0,g4,Lput_empty
+ld (r6)[g5*4],g6
+Lput_empty:
+shlo g4,g2,g7
+or g7,g6,g6
+st g6,(r6)[g5*4]
+addo g3,g1,g1
+addo g3,g4,g6
+ldconst 32,r14
+cmpoble g6,r14,Lput_done
+subo g4,r14,g4
+shro g4,g2,g2
+st g2,4(r6)[g5*4]
+Lput_done:
+""",
+    )
