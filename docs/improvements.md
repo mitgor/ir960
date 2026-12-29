@@ -4,6 +4,7 @@
 
 ## Backend milestones
 
+- [Shared-table Doom data placement](../results/jt-offset.md) reduced data misses on both routes with identical instruction counts. The long route lost 0.77% median FPS, so the existing layout stays preferred. Includes process CPU and elapsed timings.
 - [Doom cache placement](../results/jt-balance.md) reduced both kinds of cache misses on three scripts. The shared-table renderer stays preferred because the candidate lost median FPS.
 - [Shared Doom span table](../results/jt-wide.md) reduced instruction misses on both routes while keeping complete-frame medians under 300,000 and passing the median FPS check. Data misses rose slightly.
 - [Doom instruction-cache trials](../results/jt-icache.md) restored the earlier miss rates in three experimental builds. All three lost emulator FPS, so the previous renderer remains preferred.

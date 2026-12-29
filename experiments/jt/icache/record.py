@@ -24,7 +24,7 @@ def verified(out, key, old):
     assert details == previous
     details["boundaries"] = read(root / "boundaries.json")
     expected = dict(floors=160, clips=128)
-    if key in ("live", "sparse", "balance"):
+    if key in ("live", "sparse", "balance", "offset"):
         expected["sparse"] = 160
     if key == "balance":
         expected.update(vertical=160, silhouettes=225)

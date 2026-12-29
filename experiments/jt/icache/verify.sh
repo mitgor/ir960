@@ -6,7 +6,7 @@ shift 2
 for key in "$@"; do
     # In the previous test harness the two slots are named compact and next.
     ref=next
-    if [[ $key == balance ]]; then ref=sparse; fi
+    if [[ $key == balance || $key == offset ]]; then ref=sparse; fi
     x="$out/test-$key"
     mkdir -p "$x"
     cp "$out"/{ld,nm} "$x/"
@@ -17,7 +17,7 @@ for key in "$@"; do
     bash experiments/jt/next/verify.sh "$d" "$x"
     case "$key" in
         balance) pypy3 experiments/jt/icache/probes.py "$x" --sparse --balance ;;
-        live|sparse) pypy3 experiments/jt/icache/probes.py "$x" --sparse ;;
+        live|sparse|offset) pypy3 experiments/jt/icache/probes.py "$x" --sparse ;;
         *) pypy3 experiments/jt/icache/probes.py "$x" ;;
     esac
 done

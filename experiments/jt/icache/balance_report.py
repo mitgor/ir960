@@ -16,11 +16,11 @@ def static_range(path):
     return int(start, 16), int(bss, 16) + int(size, 16)
 
 
-def plan(out):
-    start, end = static_range(out / "flags.640.train.json.elf.map")
-    trace = out / "flags.refs"
-    obj = out / "flags.o"
-    data = read(out / "flags.640.train.json")
+def plan(out, key="flags"):
+    start, end = static_range(out / f"{key}.640.train.json.elf.map")
+    trace = out / f"{key}.refs"
+    obj = out / f"{key}.o"
+    data = read(out / f"{key}.640.train.json")
     assert data["image_sha256"] == sha(obj)
     result = slide(start, end, trace.read_bytes())
     result.update(trace_sha256=sha(trace), image_sha256=sha(obj))
