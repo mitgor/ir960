@@ -4,7 +4,10 @@ d=$(cd "$1" && pwd)
 x=$(cd "$2" && pwd)
 tc=${I960_TC:-${I960_WORK:-$HOME/Documents/i960-doom-repro-20261129}/tc}
 dir=experiments/jt/next
-python3 "$dir/doom.py" "$d" "$x" "${3:-next}"
+case "${3:-next}" in
+    tag|local|fall) python3 experiments/jt/icache/lower.py "$d" "$x" "$3" ;;
+    *) python3 "$dir/doom.py" "$d" "$x" "${3:-next}" ;;
+esac
 docker run --network none --pull never --rm --platform linux/amd64 \
     -v "$tc:/work/tc:ro" -v "$d:/doom:ro" -v "$x:/out" -w /doom/six \
     -e PATH=/work/tc/patched3/bin:/usr/local/bin:/usr/bin:/bin \

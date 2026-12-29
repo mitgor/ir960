@@ -33,6 +33,7 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] [Pack gzip decoder stores](ports/rtems/gzip/jt_tuned.py) while preserving sequential overlap and partial-word padding.
 - [x] Add [JT instruction weights](jt.py) and select wider fills with alignment guards. Compare both routes and all four gzip cases.
 - [x] Add [six opt-in JT extensions](results/jt-next.md) and evaluate specialized builds against the previous IR960 and unrolled GCC -O3. Reach both complete 3D medians below 300,000 instructions with no route losing median FPS. Record the instruction-cache cost and rejected variants.
+- [x] [Test compact wall, span and sprite paths](results/jt-icache.md) against the current renderer and unrolled GCC. Reject all three timed variants because both routes lost FPS.
 - [ ] Reduce the new renderer’s instruction misses toward the compact build while keeping both medians and FPS. Validate on a separate route.
 - [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.

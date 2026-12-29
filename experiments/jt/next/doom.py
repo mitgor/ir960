@@ -128,7 +128,7 @@ def project(s):
     return s
 
 
-def run(d, x, mode=Path("next")):
+def run(d, x, mode=Path("next"), *, lit_rows=52, raw_rows=44):
     if str(mode) not in ("next", "full"):
         raise ValueError(mode)
     full = str(mode) == "full"
@@ -204,8 +204,8 @@ addo g4,g0,g4
     p = x / "R_DrawColumnLow.s"
     s = p.read_text()
     for stem, lit, width in [
-        ("Llit", True, 52),
-        ("LR_DrawColumnLow_b5_pair_normal", False, 44),
+        ("Llit", True, lit_rows),
+        ("LR_DrawColumnLow_b5_pair_normal", False, raw_rows),
     ]:
         table = stem + "_sizes"
         loop = stem + "_loop"
