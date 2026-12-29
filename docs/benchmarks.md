@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Optimization history](improvements.md) · [Latest study](../results/swift.md) · [Roadmap](../ROADMAP.md)
 
-See the [FTLC 0.5.3 comparison](../results/ftlc053.md) for both Doom routes, gzip and RTEMS.
+See the [FTLC 0.5.5 comparison](../results/ftlc055.md) for both Doom routes, gzip and RTEMS.
 
 ## Choose a test
 
@@ -56,7 +56,7 @@ export I960_WORK="$HOME/Documents/i960-doom-repro-20261129"
 export FTLC_SOURCE="$I960_WORK/src/ftlc"
 mkdir -p "$I960_WORK/src" "$I960_WORK/var"
 git clone https://github.com/rysana-os/ftlc.git "$FTLC_SOURCE"
-curl -fLsS https://rysana.com/ftlc/releases/0.5.3/ftlc-a64-linux -o "$FTLC_SOURCE/ftlc-a64-linux"
+curl -fLsS https://rysana.com/ftlc/releases/0.5.5/ftlc-a64-linux -o "$FTLC_SOURCE/ftlc-a64-linux"
 ```
 
 Run the full benchmark from this repository and compare the report with the baseline.
@@ -70,4 +70,4 @@ An exact match produces no diff. Set `IR960_UNROLL=2` for the original unroll de
 
 Run `./run.sh --engine` for the [eight-function engine benchmark](../results/engine.md). This uses the pinned local v20 Doom sources, newlib and Freedoom. It compares the original GCC build, the prior column substitution, three column policies in the wider IR960 build and matched GCC rebuilds with and without two runtime substitutions.
 
-Run `./run.sh --study` for the kernel policies, mixed builds and application replays. See [additional local inputs and outputs](../results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against the pinned 0.5.3 or 0.4.28 checksums, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.
+Run `./run.sh --study` for the kernel policies, mixed builds and application replays. See [additional local inputs and outputs](../results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against the pinned 0.5.5 or 0.4.28 checksums, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.

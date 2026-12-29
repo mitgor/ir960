@@ -1,4 +1,4 @@
-"""Experimental scalar i960 backend for FTLC 0.5.3 --emit-ir reactor exports.
+"""Experimental scalar i960 backend for FTLC 0.5.5 --emit-ir reactor exports.
 
 The caller supplies a word/pointer ABI. FTLC represents wasm32 addresses as
 i64 inside the optimizer. Only low-word address arithmetic is supported.
@@ -45,7 +45,7 @@ def schedule_index_updates(body):
     """Fill a load-use gap with independent arithmetic, keeping all memory in order."""
     body = list(body)
     for i in range(len(body) - 3):
-        (first, op, _), (second, op2, addr), (_, op3, _), update = body[i : i + 4]
+        (first, op, _), (second, op2, _), (_, op3, _), update = body[i : i + 4]
         if (
             op == "Load.i8"
             and op2 == "Load.i8"
@@ -89,6 +89,7 @@ def compile_one(
                 profile=profile,
                 advanced=jt_next,
                 ordinary="Syscall.volatile_" not in text,
+                volatile_bytes="Syscall.volatile_write1 " in text,
             )
         except Pressure:
             pass
@@ -121,6 +122,7 @@ def emit_registers(
     profile=None,
     advanced=False,
     ordinary=False,
+    volatile_bytes=False,
 ):
     alu, loads, stores = ALU, LOAD, STORE
     if module:
@@ -311,7 +313,9 @@ def emit_registers(
     # register frame. Locals in this frame survive the return.
     across = set()
     nonleaf = any(
-        op.startswith("Call.") for body in blocks.values() for _, op, _ in body
+        op.startswith(("Call.", "Tail."))
+        for body in blocks.values()
+        for _, op, _ in body
     )
     changed = True
     while changed:
@@ -329,7 +333,7 @@ def emit_registers(
                     for x in now:
                         graph[x].add(d)
                         graph[d].add(x)
-                if op.startswith("Call."):
+                if op.startswith(("Call.", "Tail.")):
                     across.update(now)
                 now.update(v for v in inputs(op, a) if var(v))
             if live[b] != now:
@@ -382,14 +386,16 @@ def emit_registers(
         "r" + str(i) for i in range(4, 12 if wide or module else 16)
     ]
 
-    if module and module.extra_locals and not wide:
-        # r3 normally holds a rematerialized address. r13 is needed for
-        # indirect calls and wide operations. Neither is used by scalar
-        # modules containing only direct calls and no symbol addresses.
-        if not module.addresses and not any(
-            op.startswith("Call.ir_indirect") for op, _, _ in ops.values()
-        ):
-            pool.extend(("r3", "r13"))
+    # Reserve r3 for rematerialized addresses and r13 for indirect calls
+    # or wide arithmetic. Scalar modules that need neither can reuse both.
+    if (
+        module
+        and module.extra_locals
+        and not wide
+        and not module.addresses
+        and not any(op.startswith("Call.ir_indirect") for op, _, _ in ops.values())
+    ):
+        pool.extend(("r3", "r13"))
 
     # Prefer the destination of the next ABI move when interference allows.
     hints = {}
@@ -398,7 +404,7 @@ def emit_registers(
             for d, op, a in body:
                 if advanced and op == "Ret" and a and var(a[0]):
                     hints.setdefault(a[0], "g0")
-                if op.startswith("Call."):
+                if op.startswith(("Call.", "Tail.")):
                     if compact and op == "Call.ir_error3":
                         # Favor argument registers at hot calls over diagnostics.
                         continue
@@ -532,7 +538,7 @@ def emit_registers(
             if d in skip or op in ("Arg", "Phi"):
                 continue
             dst = regs.get(d)
-            if op.startswith("Call."):
+            if op.startswith(("Call.", "Tail.")):
                 target = "_" + op[5:]
                 if module and op[5:] in (
                     "ir_indirect0",
@@ -546,6 +552,13 @@ def emit_registers(
                     else:
                         target = f"({reg(ptr)})"
                 body.extend(parallel((f"g{i}", reg(v)) for i, v in enumerate(a)))
+                if op.startswith("Tail."):
+                    require(
+                        not module or not module.frame,
+                        "musttail with a live local frame",
+                    )
+                    emit(f"bx {target}")
+                    break
                 emit(f"callx {target}")
                 if dst and dst != "g0":
                     emit(f"mov g0,{dst}")
@@ -729,7 +742,8 @@ def emit_registers(
                 body = jt_next.forward(body)
                 if free:
                     body = jt_next.zeros(body, free[0], name)
-        body = jt_policy.costed_loops(version(body, free), free)
+        if not volatile_bytes:
+            body = jt_policy.costed_loops(version(body, free), free)
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
     )

@@ -1,11 +1,12 @@
 """Measure checked board payloads and replay gzip with fixed buffers."""
 
-from pathlib import Path
-import sys
 import json
 import shutil
-from experiments.ftlc053.rtems import instrument, cache, measure, direct
-from ports.rtems.gzip import record, boundaries
+import sys
+from pathlib import Path
+
+from experiments.ftlc053.rtems import cache, direct, instrument, measure
+from ports.rtems.gzip import boundaries, record
 from ports.rtems.gzip.cache import cases, read, replay
 
 
@@ -30,17 +31,22 @@ def kernel(r, out, src):
     (out / "kernel.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
-def gzip(r, out):
+def gzip(r, out, prior=None):
     base = read("compact.json")
     now = json.loads((out / "codec/results.json").read_text())
     assert now["inputs"] == base["inputs"] and now["runs"]["o3u"] == base["runs"]["o3u"]
+    previous = (
+        base if prior is None else json.loads((prior / "results.json").read_text())
+    )
+    assert previous["inputs"] == base["inputs"]
+    previous_binary = (prior or r / "gzip-compact") / "tuned"
     variants = {
         "o3u": base["runs"]["o3u"],
-        "prior": base["runs"]["ir"],
+        "prior": previous["runs"]["ir"],
         "next": now["runs"]["ir"],
     }
     for key, path in zip(
-        variants, (r / "cache/o3u", r / "gzip-compact/tuned", out / "codec/tuned")
+        variants, (r / "cache/o3u", previous_binary, out / "codec/tuned")
     ):
         for ext in (".elf", ".sym"):
             shutil.copy(path.with_suffix(ext), out / "cache" / (key + ext))

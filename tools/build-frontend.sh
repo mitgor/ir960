@@ -33,6 +33,7 @@ bootstrap=${FTLC_BOOTSTRAP:-"$source_dir/$name"}
 [[ $bootstrap = /* ]] || bootstrap="$PWD/$bootstrap"
 cd "$tmp"
 patch -p1 < "$root/volatile.patch"
+patch -p1 < "$root/export.patch"
 output=ir960-front
 if [[ ${IR960_MODULES:-0} == 1 || ${IR960_RTEMS:-0} == 1 ]]; then
     output=ir960-module-front
@@ -48,7 +49,7 @@ elif [[ ${IR960_OFFLINE:-0} == 1 ]]; then
     echo "Missing offline bootstrap $bootstrap" >&2
     exit 1
 else
-    curl -fsSL "https://rysana.com/ftlc/releases/0.5.3/$name" -o bootstrap
+    curl -fsSL "https://rysana.com/ftlc/releases/0.5.5/$name" -o bootstrap
 fi
 python3 - "$name" "$root/tools/bootstrap-0.4.28.sha256" <<'PY'
 import hashlib, pathlib, sys

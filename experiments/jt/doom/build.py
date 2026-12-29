@@ -1,15 +1,16 @@
 """Rebuild matching GCC and IR960 substitutions using the recorded v20 inputs."""
 
 import json
-from pathlib import Path
-import sys
 import subprocess
-from experiments.ten import lower as ten
+import sys
+from pathlib import Path
+
 from experiments.next import lower as nxt
-from experiments.swift.lower import generate
-from modules import Module, definition
-from jt import schedule_transfers
 from experiments.six.record import sha
+from experiments.swift.lower import generate
+from experiments.ten import lower as ten
+from jt import schedule_transfers
+from modules import Module, definition
 
 
 def lower_ir(root, dest, jt):
@@ -55,19 +56,8 @@ def lower_ir(root, dest, jt):
         (dest / (n + ".ir.s")).write_text(".text\n" + nxt.rename(asm) + "\n")
 
 
-def build(root, directory_name="jtbench"):
-    out = root / directory_name
-    pins = json.loads(Path("results/swift.json").read_text())
-    for name in ("swift", "gcc30"):
-        assert (
-            sha(root / "swift" / (name + ".o"))
-            == pins["doom"]["640"]["runs"][name]["image_sha256"]
-        )
-    for directory, jt in (("general", False), ("jt", True)):
-        dest = out / directory
-        dest.mkdir(exist_ok=True)
-        lower_ir(root, dest, jt)
-    for level in ("o2", "o3", "plain"):
+def split_gcc(out, levels):
+    for level in levels:
         dest = out / level
         for collection, folder in ((ten.units, dest), (nxt.units, dest / "next")):
             for unit, names in collection.items():
@@ -86,6 +76,21 @@ def build(root, directory_name="jtbench"):
                                 assert ".bss\t" + old + "," in gcc
                                 text = text.replace(old, new)
                     (dest / (n + ".gcc.s")).write_text(text)
+
+
+def build(root, directory_name="jtbench"):
+    out = root / directory_name
+    pins = json.loads(Path("results/swift.json").read_text())
+    for name in ("swift", "gcc30"):
+        assert (
+            sha(root / "swift" / (name + ".o"))
+            == pins["doom"]["640"]["runs"][name]["image_sha256"]
+        )
+    for directory, jt in (("general", False), ("jt", True)):
+        dest = out / directory
+        dest.mkdir(exist_ok=True)
+        lower_ir(root, dest, jt)
+    split_gcc(out, ("o2", "o3", "plain"))
     for name, code in generate(root).items():
         assert code == (root / "swift" / (name + ".swift.s")).read_text()
         if name in ("R_DrawSpanLow", "R_DrawColumnLow", "R_MapPlane"):

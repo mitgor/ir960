@@ -4,6 +4,8 @@
 
 ## Backend milestones
 
+- [FTLC 0.5.5 port](../results/ftlc055.md) adds six compiler and validation changes while preserving the previous benchmark code.
+
 - [Shared-table Doom data placement](../results/jt-offset.md) reduced data misses on both routes with identical instruction counts. The long route lost 0.77% median FPS, so the existing layout stays preferred. Includes process CPU and elapsed timings.
 - [Doom cache placement](../results/jt-balance.md) reduced both kinds of cache misses on three scripts. The shared-table renderer stays preferred because the candidate lost median FPS.
 - [Shared Doom span table](../results/jt-wide.md) reduced instruction misses on both routes while keeping complete-frame medians under 300,000 and passing the median FPS check. Data misses rose slightly.

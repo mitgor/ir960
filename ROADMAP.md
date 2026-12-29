@@ -41,6 +41,10 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
 
+## FTLC 0.5.5
+
+- [x] [Six port steps](results/ftlc055.md) cover loop bounds, control flow, mandatory tail calls, C compatibility, external symbols and low-word arithmetic. Both Doom routes kept their previous guest images.
+
 ## Earlier milestones
 
 **First release goal** — Link one IR960-compiled function into a GCC-built i960 application, reproduce its outputs exactly, and measure the effect on the whole application. Keep GCC as the default and make each substitution reversible at link time.

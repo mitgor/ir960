@@ -1,0 +1,29 @@
+--- a/src/ir/print.cpp
++++ b/src/ir/print.cpp
+@@ -49,3 +49,3 @@
+             if (i->ty != Ty::None) std::fprintf(out, "%%%d:%s = ", i->id, ty_name(i->ty));
+-            std::fprintf(out, "%s", op_name(i->op));
++            std::fprintf(out, "%s", i->op == Op::Call && i->musttail ? "MustTail" : op_name(i->op));
+             if (i->op == Op::Load || i->op == Op::Store) std::fprintf(out, ".%s%s", i->mem_signed && i->op == Op::Load ? "s" : "", ty_name(i->mem));
+--- a/src/ir/lower.cpp
++++ b/src/ir/lower.cpp
+@@ -479,3 +479,4 @@
+         UnorderedSet<const Func*> uncallable;
+-        if (!undefined.empty()) uncallable = never_taken(sh, mod, seen, undefined);
++        // Separately linked i960 modules can receive callbacks from other objects.
++        if (opts.link && !undefined.empty()) uncallable = never_taken(sh, mod, seen, undefined);
+         for (auto [g, u] : undefined) {
+--- a/src/front/sema_library.cpp
++++ b/src/front/sema_library.cpp
+@@ -4749,3 +4749,10 @@
+             }
+-            seq = comma(seq, rt_call("memset", {cast(at, ptr(void_type)), int_lit(0, int_type), int_lit(i64(j - i), long_type)}, loc));
++            // The wasm32 memset expander permits unaligned words. Keep small
++            // i960 padding runs byte-wide through store merging and unrolling.
++            if (j - i > 64) fatal(loc, "IR960 cannot inline this padding run");
++            for (usize k = i; k < j; ++k) {
++                Expr* byte = binary(ExprKind::Add, var_ref(v, loc), int_lit(i64(k), long_type), loc);
++                Expr* dst = cast(byte, ptr(qualified_type(uchar_type, false)));
++                seq = comma(seq, assign(deref(dst, loc), int_lit(0, int_type)));
++            }
+         }

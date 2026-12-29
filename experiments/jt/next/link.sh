@@ -2,7 +2,11 @@
 set -euo pipefail
 r=$(cd "$1" && pwd)
 out=$(cd "$2" && pwd)
-python3 experiments/jt/next/work.py "$r" "$out"
+if [[ $# == 3 ]]; then
+    python3 experiments/ftlc055/prepare.py "$r" "$out" "$3"
+else
+    python3 experiments/jt/next/work.py "$r" "$out"
+fi
 docker run --network none --pull never --rm --platform linux/amd64 \
   -v "$I960_ROOT:/i960:ro" -v "$I960_WORK/tc:/work/tc:ro" -v "$out:/out" -v "$r:/old:ro" -v "$PWD:/port:ro" -w /out \
   -e PATH=/work/tc/patched3/bin:/usr/local/bin:/usr/bin:/bin \

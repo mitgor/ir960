@@ -13,7 +13,7 @@ python3 ir960.py --help
 
 The [fixture](../tests/kernels.ir) contains the original seven export bodies. It reproduces the original assembly with the baseline unroll decisions. Its input hash differs from a full frontend dump, which includes other functions.
 
-To compile C, follow [the Docker quick start](../README.md#compile-c). The submodule supplies the original FTLC source. [The build script](../tools/build-frontend.sh) archives the pinned commit in a temporary directory, applies [volatile.patch](../volatile.patch), checks the Linux bootstrap against the archived 0.5.3 checksums or the [pinned 0.4.28 checksums](../tools/bootstrap-0.4.28.sha256), and runs [build-front.sh](../build-front.sh). The modified exporter lands in `build/ir960-front`. Its wasm32 reactor configuration provides the pointer layout. IR960 consumes SSA before WebAssembly emission. No WebAssembly runtime runs on the target.
+To compile C, follow [the Docker quick start](../README.md#compile-c). The submodule supplies the original FTLC source. [The build script](../tools/build-frontend.sh) archives the pinned commit in a temporary directory, applies [volatile.patch](../volatile.patch) and [export.patch](../export.patch), checks the Linux bootstrap against the archived 0.5.5 checksums or the [pinned 0.4.28 checksums](../tools/bootstrap-0.4.28.sha256), and runs [build-front.sh](../build-front.sh). The modified exporter lands in `build/ir960-front`. Its wasm32 reactor configuration provides the pointer layout. IR960 consumes SSA before WebAssembly emission. No WebAssembly runtime runs on the target.
 
 On Linux arm64 or amd64, the native path can use the same bootstrap directly. It needs Git, Bash, Python, patch, tar and curl for the download. The Docker arm64 path is the measured setup. FTLC’s x86-64 bootstrap checks CPU features including AVX2, BMI2 and XSAVEOPT. Some emulators omit these features. On Apple silicon use the arm64 image.
 
@@ -25,11 +25,15 @@ python3 tools/compile-c.py --native kernels.c ring_space:iii
 
 For offline work, pre-load Alpine 3.22 if using Docker. Set `FTLC_SOURCE` to an existing Git checkout containing the [pinned commit](../ftlc.rev) and `FTLC_BOOTSTRAP` to a matching `ftlc-a64-linux` or `ftlc-x64-linux` file. The build also looks for that filename in FTLC_SOURCE. Both containers run with networking and pulling disabled. Rebuild after switching host architecture or frontend revisions.
 
-### FTLC 0.5.3 exporter
+### FTLC 0.5.5 exporter
 
-The exporter uses the scalar optimizer from FTLC 0.5.3. It lowers residual switches to branches because IR960 cannot resolve FTLC's private switch tables from the text dump. Ordinary volatile words and atomics keep separate encodings. Unsupported IR still fails validation. See [measurements and limitations](../results/ftlc053.md).
+The exporter uses the scalar optimizer from FTLC 0.5.5. It lowers residual switches to branches because IR960 cannot resolve FTLC's private switch tables from the text dump. Ordinary volatile words and atomics keep separate encodings. Unsupported IR still fails validation. See [measurements and limitations](../results/ftlc055.md).
 
 Use `IR960_MODULES=1 tools/build-frontend.sh` to build `build/ir960-module-front` for the reviewed Doom modules. `IR960_RTEMS=1` also applies the i960 GCC record layout and writes `build/ir960-rtems-front`. Both variants keep external globals mutable across separately compiled units.
+
+Direct `MustTail` calls need a reviewed import signature, at most eight register arguments, no active local frame and an immediate return of the result. Unsupported mandatory tail transfers fail compilation. Padding clears use zero-byte stores for runs up to 64 bytes in ordinary RAM. Bit fields retain byte masks. The [port tests](../experiments/ftlc055/probe.c) cover the RTEMS layout.
+
+The scalar `--jt` path also accepts wide multiply, subtract and XOR chains ending only in low-word truncation. It walks phi inputs and consumers to exclude address use, shifts and high-word observations. The reviewed module path keeps its separate word ABI and body digest checks.
 
 ## JT speed mode
 

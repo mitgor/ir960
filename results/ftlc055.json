@@ -1,0 +1,986 @@
+{
+  "previous": "e745e4d9af9ade9df73c45c99ffbd3a4abbe8d4e",
+  "ftlc": "04df8fc49ed89a7cdd3d308a9ba25953f9fbec10",
+  "host": "arm64",
+  "trials": 4,
+  "flags": [
+    "-O3",
+    "-funroll-loops"
+  ],
+  "shared_image": true,
+  "checks": {
+    "checked": {
+      "palettes": 128,
+      "clips": 321,
+      "animations": 128,
+      "columns": 569,
+      "scales": 1600,
+      "sprites": 144,
+      "points": 1024,
+      "planes": 256,
+      "ranges": 288,
+      "repeats": 2000
+    },
+    "boundaries": {
+      "floors": 160,
+      "clips": 128,
+      "sparse": 160
+    },
+    "verify/cache": {
+      "opaque": 37,
+      "tall_posts": 135,
+      "sweep": 64,
+      "walls": 180,
+      "textures": 16,
+      "solid": 15,
+      "sprite_bins": 32,
+      "masked_posts": 80,
+      "flat_pages": 119,
+      "wall_cache": 73,
+      "wall_tiers": 72,
+      "fused_posts": 80,
+      "multi_post": 147,
+      "stationary_actors": 140,
+      "aligned_fills": 240,
+      "span_ends": 320
+    },
+    "renderer": {
+      "R_StoreWallRange": 5,
+      "R_DrawSprite": 16,
+      "P_MobjThinker": 48,
+      "R_DrawPlanes": 20,
+      "W_CacheLumpNum": 4,
+      "Z_ChangeTag2": 16,
+      "R_PointToAngle": 225,
+      "R_GetColumn": 16,
+      "SlopeDiv": 633,
+      "P_RunThinkers": 27,
+      "span_widths": 320,
+      "masked_sprites": 5,
+      "two_sided": 16,
+      "AM_clipMline": 6561,
+      "R_MapPlane": 512,
+      "R_DrawSpanLow": 517,
+      "R_RenderSegLoop": 512,
+      "AM_drawWalls": 6,
+      "R_DrawColumnLow": 165,
+      "V_DrawPatch": 201,
+      "doom_nl_memcpy": 12544,
+      "paired_columns": 580,
+      "paired_spans": 517,
+      "backgrounds": 14,
+      "lines": 7154
+    },
+    "extra": {
+      "transitions": 36,
+      "posts": 54,
+      "cache_hits": 16
+    }
+  },
+  "cache_model": {
+    "enabled": true,
+    "line_fill": false,
+    "store_valid": false,
+    "multi_valid": false,
+    "store_alloc": false,
+    "sdram": false,
+    "dcache_bytes": 4096,
+    "icache_bytes": 16384
+  },
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "doom": {
+    "640": {
+      "runs": {
+        "port": {
+          "image_sha256": "53373845903bfada447a9f0a8ff90ce528cc0f6804e3c5eac7868cf106d79aab",
+          "elf_sha256": "a1533882af52296838ce162dac19bddd2f8dae0f68959ee8a063247d74e0d12a",
+          "text_sha256": "5d33b2f0df5f0e8e6b4ba079175bcf858aca181ce0cb9b9d58ee020d1f1738e8",
+          "addresses": {
+            "P_MobjThinker": "0x15eaf0"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 13767756,
+            "stores_far": 11783068,
+            "taken": 9709522,
+            "nottaken": 9982353,
+            "steps": 137552647,
+            "calls": 1443339,
+            "rets": 1443339,
+            "loads": 36931790,
+            "stores": 21240572,
+            "imiss": 1235379,
+            "dmiss_rd": 17098121,
+            "dmiss_wr": 19078375,
+            "rc_spill": 34709,
+            "rc_fill": 34709
+          },
+          "steps_per_frame": 217646.59335443037,
+          "renderer": {
+            "frames": 413,
+            "steps": 105143012,
+            "steps_per_frame": 254583.5641646489,
+            "median_steps": 248345,
+            "peak_steps": 501266,
+            "below_400k": 380,
+            "elapsed_ns": [
+              3760470120,
+              3708728043,
+              3682140813,
+              3684249334
+            ],
+            "host_fps": [
+              109.82669369009639,
+              111.3589336321148,
+              112.163010860932,
+              112.09881920548649
+            ],
+            "median_host_fps": 111.72887641880064,
+            "phase_steps": {
+              "bsp_walls": 52979592,
+              "planes": 35360845,
+              "masked": 16802575
+            },
+            "imiss": 527744,
+            "dmiss_rd": 11144245
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 121431337,
+            "steps_per_frame": 294022.607748184,
+            "median_steps": 290081,
+            "peak_steps": 530823,
+            "below_400k": 374,
+            "elapsed_ns": [
+              4640839958,
+              4572224500,
+              4544975751,
+              4549705417
+            ],
+            "host_fps": [
+              88.99251078203201,
+              90.32802304436277,
+              90.86957172634649,
+              90.77510786892337
+            ],
+            "median_host_fps": 90.55156545664306,
+            "imiss": 998573,
+            "dmiss_rd": 14490570,
+            "dmiss_wr": 16406842
+          },
+          "text_bytes": 499696,
+          "data_bytes": 66264,
+          "bss_bytes": 2036548,
+          "linked_bytes": 2602516,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            119.91823928906699,
+            122.06824358428288,
+            122.4049878210407,
+            122.44154741995729
+          ],
+          "median_window_host_fps": 122.2366157026618,
+          "host_samples": {
+            "trials": [
+              {
+                "start": 1798563961.263424,
+                "cpus": 16,
+                "load": [
+                  4.9150390625,
+                  7.6943359375,
+                  7.02197265625
+                ],
+                "cpu_ns": 4640147000,
+                "cpu_to_wall": 0.9998506826336889
+              },
+              {
+                "start": 1798564028.126936,
+                "cpus": 16,
+                "load": [
+                  4.45654296875,
+                  6.966796875,
+                  6.796875
+                ],
+                "cpu_ns": 4569846000,
+                "cpu_to_wall": 0.9994797936977942
+              },
+              {
+                "start": 1798564082.423821,
+                "cpus": 16,
+                "load": [
+                  4.126953125,
+                  6.43701171875,
+                  6.60791015625
+                ],
+                "cpu_ns": 4543217000,
+                "cpu_to_wall": 0.9996130340190236
+              },
+              {
+                "start": 1798564124.7982452,
+                "cpus": 16,
+                "load": [
+                  4.11962890625,
+                  6.14501953125,
+                  6.49169921875
+                ],
+                "cpu_ns": 4549222000,
+                "cpu_to_wall": 0.9998937476263422
+              }
+            ],
+            "median_cpu_to_wall": 0.9997318583263562
+          }
+        },
+        "o3": {
+          "image_sha256": "b171934243f135ea1517ddb8d1ada8d736c741e645590d4388a5b809741d78b1",
+          "elf_sha256": "f2d2611cd14fddea52d06f002a123aaecdbc47b473d9b193d41ed118ebf3b539",
+          "text_sha256": "2b526597382003aa76018ebef18178133ebf4b74d8606b5dac19d56d4cad65cf",
+          "addresses": {
+            "P_MobjThinker": "0x15e810"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 38840942,
+            "stores_far": 16297955,
+            "taken": 25859735,
+            "nottaken": 17657039,
+            "steps": 335710437,
+            "calls": 4179700,
+            "rets": 4179700,
+            "loads": 74931462,
+            "stores": 55057144,
+            "imiss": 1489223,
+            "dmiss_rd": 21300573,
+            "dmiss_wr": 46869806,
+            "rc_spill": 37663,
+            "rc_fill": 37663
+          },
+          "steps_per_frame": 531187.4003164558,
+          "renderer": {
+            "frames": 413,
+            "steps": 254675868,
+            "steps_per_frame": 616648.5907990314,
+            "median_steps": 615848,
+            "peak_steps": 959825,
+            "below_400k": 0,
+            "elapsed_ns": [
+              6650204417,
+              6615995364,
+              6575078708,
+              6758214923
+            ],
+            "host_fps": [
+              62.10335413814393,
+              62.42446937724305,
+              62.812936291925524,
+              61.11081176102455
+            ],
+            "median_host_fps": 62.26391175769349,
+            "phase_steps": {
+              "bsp_walls": 114241899,
+              "planes": 98104469,
+              "masked": 42329500
+            },
+            "imiss": 853525,
+            "dmiss_rd": 11182169
+          },
+          "complete_3d": {
+            "frames": 413,
+            "steps": 283208702,
+            "steps_per_frame": 685735.3559322034,
+            "median_steps": 691459,
+            "peak_steps": 1020014,
+            "below_400k": 0,
+            "elapsed_ns": [
+              7787784041,
+              7754550167,
+              7702557042,
+              7925091041
+            ],
+            "host_fps": [
+              53.03177358613147,
+              53.25905321465954,
+              53.61855780463819,
+              52.112966004222336
+            ],
+            "median_host_fps": 53.145413400395505,
+            "imiss": 1285908,
+            "dmiss_rd": 16406564,
+            "dmiss_wr": 31421865
+          },
+          "text_bytes": 389664,
+          "data_bytes": 62488,
+          "bss_bytes": 384160,
+          "linked_bytes": 836320,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            69.36465384289268,
+            69.52912117776171,
+            70.12586441466478,
+            68.31612239406707
+          ],
+          "median_window_host_fps": 69.4468875103272,
+          "host_samples": {
+            "trials": [
+              {
+                "start": 1798563969.3654,
+                "cpus": 16,
+                "load": [
+                  4.77392578125,
+                  7.572265625,
+                  6.98583984375
+                ],
+                "cpu_ns": 7786429000,
+                "cpu_to_wall": 0.9998260042917387
+              },
+              {
+                "start": 1798564016.255935,
+                "cpus": 16,
+                "load": [
+                  4.60302734375,
+                  7.12109375,
+                  6.84765625
+                ],
+                "cpu_ns": 7753642000,
+                "cpu_to_wall": 0.9998828859211119
+              },
+              {
+                "start": 1798564070.667542,
+                "cpus": 16,
+                "load": [
+                  4.060546875,
+                  6.5458984375,
+                  6.64892578125
+                ],
+                "cpu_ns": 7701394000,
+                "cpu_to_wall": 0.9998490057271036
+              },
+              {
+                "start": 1798564132.633055,
+                "cpus": 16,
+                "load": [
+                  4.0205078125,
+                  6.0576171875,
+                  6.45654296875
+                ],
+                "cpu_ns": 7884220000,
+                "cpu_to_wall": 0.9948428300963919
+              }
+            ],
+            "median_cpu_to_wall": 0.9998375050094211
+          }
+        }
+      },
+      "hashes_sha256": "ee739140606e2a4216e35c2c53a85f22be32664c05b2057fc31d71dffacce4b8",
+      "passes": true
+    },
+    "2000": {
+      "runs": {
+        "port": {
+          "image_sha256": "53373845903bfada447a9f0a8ff90ce528cc0f6804e3c5eac7868cf106d79aab",
+          "elf_sha256": "a1533882af52296838ce162dac19bddd2f8dae0f68959ee8a063247d74e0d12a",
+          "text_sha256": "5d33b2f0df5f0e8e6b4ba079175bcf858aca181ce0cb9b9d58ee020d1f1738e8",
+          "addresses": {
+            "P_MobjThinker": "0x15eaf0"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 25745905,
+            "stores_far": 23585030,
+            "taken": 21047640,
+            "nottaken": 22384011,
+            "steps": 275018231,
+            "calls": 3050066,
+            "rets": 3050066,
+            "loads": 73147544,
+            "stores": 46784661,
+            "imiss": 2911084,
+            "dmiss_rd": 37492165,
+            "dmiss_wr": 42463047,
+            "rc_spill": 39356,
+            "rc_fill": 39356
+          },
+          "steps_per_frame": 138061.3609437751,
+          "renderer": {
+            "frames": 750,
+            "steps": 177569337,
+            "steps_per_frame": 236759.116,
+            "median_steps": 262855.5,
+            "peak_steps": 501266,
+            "below_400k": 677,
+            "elapsed_ns": [
+              5803073497,
+              5818895632,
+              5843003886,
+              5811049245
+            ],
+            "host_fps": [
+              129.2418578513137,
+              128.89043685119665,
+              128.3586344683119,
+              129.06447155740804
+            ],
+            "median_host_fps": 128.97745420430235,
+            "phase_steps": {
+              "bsp_walls": 101566434,
+              "planes": 51849607,
+              "masked": 24153296
+            },
+            "imiss": 891809,
+            "dmiss_rd": 18143185
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 203608690,
+            "steps_per_frame": 271478.25333333336,
+            "median_steps": 297515.0,
+            "peak_steps": 530823,
+            "below_400k": 627,
+            "elapsed_ns": [
+              7006825584,
+              7025689125,
+              7056398584,
+              7019414251
+            ],
+            "host_fps": [
+              107.03848568924218,
+              106.75109397186714,
+              106.28651302387938,
+              106.84652211445612
+            ],
+            "median_host_fps": 106.79880804316163,
+            "imiss": 1699169,
+            "dmiss_rd": 23956125,
+            "dmiss_wr": 28274863
+          },
+          "text_bytes": 499696,
+          "data_bytes": 66264,
+          "bss_bytes": 2036548,
+          "linked_bytes": 2602516,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            210.4807546252633,
+            210.66050091806957,
+            209.60529689000114,
+            210.3816052403262
+          ],
+          "median_window_host_fps": 210.43117993279475,
+          "host_samples": {
+            "trials": [
+              {
+                "start": 1798563981.2662551,
+                "cpus": 16,
+                "load": [
+                  4.5810546875,
+                  7.43798828125,
+                  6.94482421875
+                ],
+                "cpu_ns": 7005905000,
+                "cpu_to_wall": 0.9998686161102537
+              },
+              {
+                "start": 1798564058.530383,
+                "cpus": 16,
+                "load": [
+                  3.89013671875,
+                  6.59912109375,
+                  6.6689453125
+                ],
+                "cpu_ns": 7024637000,
+                "cpu_to_wall": 0.9998502460070064
+              },
+              {
+                "start": 1798564112.6023722,
+                "cpus": 16,
+                "load": [
+                  4.05517578125,
+                  6.20166015625,
+                  6.51611328125
+                ],
+                "cpu_ns": 7050954000,
+                "cpu_to_wall": 0.9992284188690326
+              },
+              {
+                "start": 1798564144.642905,
+                "cpus": 16,
+                "load": [
+                  4.1640625,
+                  6.0224609375,
+                  6.43896484375
+                ],
+                "cpu_ns": 7018248000,
+                "cpu_to_wall": 0.99983385351565
+              }
+            ],
+            "median_cpu_to_wall": 0.9998420497613283
+          }
+        },
+        "o3": {
+          "image_sha256": "b171934243f135ea1517ddb8d1ada8d736c741e645590d4388a5b809741d78b1",
+          "elf_sha256": "f2d2611cd14fddea52d06f002a123aaecdbc47b473d9b193d41ed118ebf3b539",
+          "text_sha256": "2b526597382003aa76018ebef18178133ebf4b74d8606b5dac19d56d4cad65cf",
+          "addresses": {
+            "P_MobjThinker": "0x15e810"
+          },
+          "window": {
+            "pin_loads": 0,
+            "pin_stores": 0,
+            "pg_rd": 0,
+            "pg_wr": 0,
+            "pg_if": 0,
+            "bus_rd": 0,
+            "bus_wr": 0,
+            "bus_if": 0,
+            "stores_sub": 123002511,
+            "stores_far": 31119862,
+            "taken": 68158649,
+            "nottaken": 34714355,
+            "steps": 762560383,
+            "calls": 8570768,
+            "rets": 8570768,
+            "loads": 166137552,
+            "stores": 161642643,
+            "imiss": 3325787,
+            "dmiss_rd": 54058944,
+            "dmiss_wr": 145136977,
+            "rc_spill": 44234,
+            "rc_fill": 44234
+          },
+          "steps_per_frame": 382811.437248996,
+          "renderer": {
+            "frames": 750,
+            "steps": 428803746,
+            "steps_per_frame": 571738.328,
+            "median_steps": 613111.0,
+            "peak_steps": 1012933,
+            "below_400k": 206,
+            "elapsed_ns": [
+              11197824680,
+              11058187697,
+              10947110620,
+              11015732448
+            ],
+            "host_fps": [
+              66.97729437928653,
+              67.82304845517038,
+              68.51122876476423,
+              68.08444227747823
+            ],
+            "median_host_fps": 67.95374536632431,
+            "phase_steps": {
+              "bsp_walls": 229647762,
+              "planes": 143661378,
+              "masked": 55494606
+            },
+            "imiss": 1571941,
+            "dmiss_rd": 17873578
+          },
+          "complete_3d": {
+            "frames": 750,
+            "steps": 476690212,
+            "steps_per_frame": 635586.9493333333,
+            "median_steps": 678211.0,
+            "peak_steps": 1081456,
+            "below_400k": 180,
+            "elapsed_ns": [
+              13055304917,
+              12865907249,
+              12739204166,
+              12825324999
+            ],
+            "host_fps": [
+              57.44791138684057,
+              58.293596050779364,
+              58.87337939066044,
+              58.47805026839305
+            ],
+            "median_host_fps": 58.38582315958621,
+            "imiss": 2301546,
+            "dmiss_rd": 27087044,
+            "dmiss_wr": 57736243
+          },
+          "text_bytes": 389664,
+          "data_bytes": 62488,
+          "bss_bytes": 384160,
+          "linked_bytes": 836320,
+          "guest_heap": 6577024,
+          "max_frame_pointer": 15731136,
+          "window_host_fps": [
+            99.00660330430438,
+            100.57062194680358,
+            101.32342963326754,
+            100.61519071303412
+          ],
+          "median_window_host_fps": 100.59290632991886,
+          "host_samples": {
+            "trials": [
+              {
+                "start": 1798563993.4186828,
+                "cpus": 16,
+                "load": [
+                  4.439453125,
+                  7.2685546875,
+                  6.892578125
+                ],
+                "cpu_ns": 13042431000,
+                "cpu_to_wall": 0.9990138938093099
+              },
+              {
+                "start": 1798564036.0128,
+                "cpus": 16,
+                "load": [
+                  4.419921875,
+                  6.91748046875,
+                  6.7802734375
+                ],
+                "cpu_ns": 12863984000,
+                "cpu_to_wall": 0.999850515866252
+              },
+              {
+                "start": 1798564090.25941,
+                "cpus": 16,
+                "load": [
+                  4.19677734375,
+                  6.4130859375,
+                  6.59814453125
+                ],
+                "cpu_ns": 12737983000,
+                "cpu_to_wall": 0.9999041411077108
+              },
+              {
+                "start": 1798564156.750685,
+                "cpus": 16,
+                "load": [
+                  4.21875,
+                  5.97216796875,
+                  6.41552734375
+                ],
+                "cpu_ns": 12822037000,
+                "cpu_to_wall": 0.999743632305594
+              }
+            ],
+            "median_cpu_to_wall": 0.999797074085923
+          }
+        }
+      },
+      "hashes_sha256": "9f56d5afb98112a1a72f71dceff44c7f13ad74e9a0c7b64b7778b0a974ee6111",
+      "passes": true
+    }
+  },
+  "selected": "port",
+  "kernel": {
+    "gcc": {
+      "sha256": "6b5465bd30bb10479aa97d3f4cd233cfcce460b3d8df24f6a6ef950e8fd2e145",
+      "payload_bytes": 60900,
+      "text_bytes": 25776,
+      "kernel_instructions": 79535,
+      "selected_bytes": 1440,
+      "selected_instructions": 22862,
+      "functions": {
+        "_Workspace_Handler_initialization": {
+          "entries": 1,
+          "bytes": 224,
+          "instructions": 20500
+        },
+        "_Workspace_Allocate_or_fatal_error": {
+          "entries": 14,
+          "bytes": 64,
+          "instructions": 126
+        },
+        "_Thread_Handler_initialization": {
+          "entries": 1,
+          "bytes": 368,
+          "instructions": 1374
+        },
+        "_Heap_Allocate": {
+          "entries": 20,
+          "bytes": 208,
+          "instructions": 661
+        },
+        "_Thread_Set_priority": {
+          "entries": 4,
+          "bytes": 96,
+          "instructions": 76
+        },
+        "_Thread_Start": {
+          "entries": 3,
+          "bytes": 80,
+          "instructions": 48
+        },
+        "_Thread_queue_Initialize": {
+          "entries": 1,
+          "bytes": 144,
+          "instructions": 29
+        },
+        "_Heap_Initialize": {
+          "entries": 1,
+          "bytes": 112,
+          "instructions": 25
+        },
+        "_Watchdog_Handler_initialization": {
+          "entries": 1,
+          "bytes": 80,
+          "instructions": 14
+        },
+        "_Objects_Handler_initialization": {
+          "entries": 1,
+          "bytes": 64,
+          "instructions": 9
+        }
+      },
+      "imiss": 693,
+      "dmiss_rd": 346,
+      "dmiss_wr": 44405
+    },
+    "prior": {
+      "sha256": "f41afcfec6efef4523187380ecf7208762af02c619b28612050dedb0dbc1cc1a",
+      "payload_bytes": 61028,
+      "text_bytes": 25904,
+      "kernel_instructions": 61057,
+      "selected_bytes": 1568,
+      "selected_instructions": 4384,
+      "functions": {
+        "_Workspace_Handler_initialization": {
+          "entries": 1,
+          "bytes": 272,
+          "instructions": 2456
+        },
+        "_Workspace_Allocate_or_fatal_error": {
+          "entries": 14,
+          "bytes": 48,
+          "instructions": 70
+        },
+        "_Thread_Handler_initialization": {
+          "entries": 1,
+          "bytes": 528,
+          "instructions": 1091
+        },
+        "_Heap_Allocate": {
+          "entries": 20,
+          "bytes": 208,
+          "instructions": 581
+        },
+        "_Thread_Set_priority": {
+          "entries": 4,
+          "bytes": 96,
+          "instructions": 76
+        },
+        "_Thread_Start": {
+          "entries": 3,
+          "bytes": 80,
+          "instructions": 42
+        },
+        "_Thread_queue_Initialize": {
+          "entries": 1,
+          "bytes": 112,
+          "instructions": 28
+        },
+        "_Heap_Initialize": {
+          "entries": 1,
+          "bytes": 112,
+          "instructions": 24
+        },
+        "_Watchdog_Handler_initialization": {
+          "entries": 1,
+          "bytes": 64,
+          "instructions": 11
+        },
+        "_Objects_Handler_initialization": {
+          "entries": 1,
+          "bytes": 48,
+          "instructions": 5
+        }
+      },
+      "imiss": 690,
+      "dmiss_rd": 345,
+      "dmiss_wr": 44404,
+      "checks": {
+        "_Workspace_Handler_initialization": 128,
+        "_Heap_Initialize": 56,
+        "_Heap_Allocate": 304,
+        "_Workspace_Allocate_or_fatal_error": 144,
+        "_Thread_Set_priority": 256,
+        "_Thread_Start": 8,
+        "_Thread_queue_Initialize": 8,
+        "_Objects_Handler_initialization": 8,
+        "_Watchdog_Handler_initialization": 1,
+        "_Thread_Handler_initialization": 28
+      }
+    },
+    "next": {
+      "sha256": "f41afcfec6efef4523187380ecf7208762af02c619b28612050dedb0dbc1cc1a",
+      "payload_bytes": 61028,
+      "text_bytes": 25904,
+      "kernel_instructions": 61057,
+      "selected_bytes": 1568,
+      "selected_instructions": 4384,
+      "functions": {
+        "_Workspace_Handler_initialization": {
+          "entries": 1,
+          "bytes": 272,
+          "instructions": 2456
+        },
+        "_Workspace_Allocate_or_fatal_error": {
+          "entries": 14,
+          "bytes": 48,
+          "instructions": 70
+        },
+        "_Thread_Handler_initialization": {
+          "entries": 1,
+          "bytes": 528,
+          "instructions": 1091
+        },
+        "_Heap_Allocate": {
+          "entries": 20,
+          "bytes": 208,
+          "instructions": 581
+        },
+        "_Thread_Set_priority": {
+          "entries": 4,
+          "bytes": 96,
+          "instructions": 76
+        },
+        "_Thread_Start": {
+          "entries": 3,
+          "bytes": 80,
+          "instructions": 42
+        },
+        "_Thread_queue_Initialize": {
+          "entries": 1,
+          "bytes": 112,
+          "instructions": 28
+        },
+        "_Heap_Initialize": {
+          "entries": 1,
+          "bytes": 112,
+          "instructions": 24
+        },
+        "_Watchdog_Handler_initialization": {
+          "entries": 1,
+          "bytes": 64,
+          "instructions": 11
+        },
+        "_Objects_Handler_initialization": {
+          "entries": 1,
+          "bytes": 48,
+          "instructions": 5
+        }
+      },
+      "imiss": 690,
+      "dmiss_rd": 345,
+      "dmiss_wr": 44404,
+      "checks": {
+        "_Workspace_Handler_initialization": 128,
+        "_Heap_Initialize": 56,
+        "_Heap_Allocate": 304,
+        "_Workspace_Allocate_or_fatal_error": 144,
+        "_Thread_Set_priority": 256,
+        "_Thread_Start": 8,
+        "_Thread_queue_Initialize": 8,
+        "_Objects_Handler_initialization": 8,
+        "_Watchdog_Handler_initialization": 1,
+        "_Thread_Handler_initialization": 28
+      }
+    }
+  },
+  "gzip": {
+    "o3u": {
+      "code_bytes": 7328,
+      "encode": {
+        "steps": 1148005,
+        "imiss": 580,
+        "dmiss_rd": 16373,
+        "dmiss_wr": 5193
+      },
+      "decode": {
+        "steps": 940226,
+        "imiss": 467,
+        "dmiss_rd": 9785,
+        "dmiss_wr": 2090
+      }
+    },
+    "prior": {
+      "code_bytes": 7328,
+      "encode": {
+        "steps": 456959,
+        "imiss": 424,
+        "dmiss_rd": 19605,
+        "dmiss_wr": 1044
+      },
+      "decode": {
+        "steps": 308402,
+        "imiss": 421,
+        "dmiss_rd": 9890,
+        "dmiss_wr": 5809
+      }
+    },
+    "next": {
+      "code_bytes": 7328,
+      "encode": {
+        "steps": 456959,
+        "imiss": 424,
+        "dmiss_rd": 19605,
+        "dmiss_wr": 1044
+      },
+      "decode": {
+        "steps": 308402,
+        "imiss": 421,
+        "dmiss_rd": 9890,
+        "dmiss_wr": 5809
+      }
+    }
+  },
+  "gzip_inputs": {
+    "repeat": {
+      "bytes": 4096,
+      "sha256": "3b543c75071a421d08a2a12b3a335207c4c595f90c89ad0937c71904532df8a8",
+      "gzip_bytes": 80,
+      "gzip_sha256": "2be0edd3cbcd6c6541cecb071dbb49e8be236f001e17a806b547f93373498e82"
+    },
+    "source": {
+      "bytes": 4096,
+      "sha256": "9b04c1c6cabb71440fc07a13120cefc026e486e39acba140e95ab963694e5500",
+      "gzip_bytes": 1784,
+      "gzip_sha256": "0bacf8fcef6556965a87b6c95d055d561e49884919fd6ddd5e895ba5da054c49"
+    },
+    "binary": {
+      "bytes": 4096,
+      "sha256": "05bcaba6f92d815b783e3a6d1bdbe91c02dbfd5399b6c90f585d71bced8a5023",
+      "gzip_bytes": 1293,
+      "gzip_sha256": "c72db4b2488300608f6f57aad5ac295c8ef0e904ef7bda3ea79fad59438a95ca"
+    },
+    "noise": {
+      "bytes": 4096,
+      "sha256": "75d11f19f76c517e62e499958e5968ac1b0f374441bdcca6154bc1bc9d1dadf6",
+      "gzip_bytes": 4337,
+      "gzip_sha256": "f58c321476e34994af85d879f9a8eadb016d5a4ef37374bbab5fdd515370ca23"
+    }
+  },
+  "codec_asm_sha256": {
+    "prior": "e20708ecb27c7cfaea8f0c95b29a8c5e34ae69291c8d6473cb7a5b0045d6f4fb",
+    "next": "e20708ecb27c7cfaea8f0c95b29a8c5e34ae69291c8d6473cb7a5b0045d6f4fb"
+  }
+}

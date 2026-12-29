@@ -24,6 +24,7 @@ cp "$bootstrap" "$out/source/ftlc-a64-linux"
     }
     chmod +x ftlc-a64-linux
     patch -p1 < "$port/volatile.patch" >&2
+    patch -p1 < "$port/export.patch" >&2
 )
 front=(docker run --rm --pull never --platform linux/arm64 --network none -v "$out/source:/src"
        -v "$port:/port:ro" -w /src -e FTLC_NOCACHE=1 -e CXX=./ftlc-a64-linux alpine:3.22)

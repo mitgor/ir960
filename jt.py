@@ -88,7 +88,7 @@ def schedule(body, inputs, loads):
         crossed = set()
         for j in range(i + 1, min(i + 6, len(body))):
             d, kind, values = body[j]
-            if kind.startswith("Call.") or kind in (
+            if kind.startswith(("Call.", "Tail.")) or kind in (
                 "Phi",
                 "Arg",
                 "Br",
@@ -144,7 +144,7 @@ def narrow_bytes(blocks, ops, uses, skip):
         positions = {d: i for i, (d, _, _) in enumerate(body) if d}
         removed = set()
 
-        def match(v, op, immediate=None):
+        def match(v, op, immediate=None, positions=positions):
             if v not in positions or v in skip or uses[v] != 1:
                 return None
             kind, a, _ = ops[v]
@@ -220,14 +220,14 @@ def schedule_transfers(asm):
         rf"^(ld(?:ob|os)? [^\n,]+,({reg}))\n"
         rf"(st(?:ob|os)? \2,(-?\d*\(({reg})\)))\n"
         rf"(addo (\d+|{reg}),({reg}),({reg}))$",
-        re.M,
+        re.MULTILINE,
     )
 
     def fill(m):
         load, value, store, _, base, add, x, y, dst = m.groups()
         if value in (x, y, dst) or base == dst:
             return m[0]
-        return "\n".join((load, add, store))
+        return f"{load}\n{add}\n{store}"
 
     return pattern.sub(fill, asm)
 
