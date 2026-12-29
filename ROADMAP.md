@@ -37,7 +37,7 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] [Reduce instruction misses with shared span dispatch](results/jt-wide.md) while keeping both complete-frame medians below 300,000 and preserving median emulator FPS against `dae49b0`.
 - [x] [Test shorter loops and data placement](results/jt-balance.md) on both Doom routes and a separate script. Recover the cache losses in the experiment. Keep the shared-table build because median FPS fell.
 - [x] [Isolate data placement on the shared-table renderer](results/jt-offset.md). Record process CPU and elapsed time. Reject the shift after a long-route median FPS loss despite fewer data misses.
-- [ ] Repeat the paired comparison on an idle host. Require unchanged instruction counts and instruction misses, fewer data misses, sub-300,000 medians and no FPS loss on either route.
+- [ ] [Retest automatic Doom data placement on an idle host](results/jt-offset.md#idle-host-retest). Record host load and CPU share for all four pairs per route. Require unchanged instruction counts and instruction misses, fewer data misses, sub-300,000 medians and no FPS loss on either route.
 - [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
 

@@ -36,13 +36,26 @@ The [planner](../tools/data_order.py) captured static and other data references 
 
 The [linker step](../experiments/jt/icache/build.sh) appended 2,896 unexecuted bytes at the end of the text section. This moves the start of static data from `0x179ff0` to `0x17ab40` and shifts BSS by the same amount. It costs 2,896 bytes of linked memory. Both builds use the same [30-object order](../experiments/jt/icache/sparse.rsp) and the original shared-table loops. This experiment excludes the shorter wall and span loops and the silhouette changes from the previous trial.
 
-## Measurement and reproduction
+## Idle-host retest
 
-Use the [archived build prerequisites](jt-wide.md) and the same pinned Freedoom WAD. Run from the repository root with the local toolchain image available. The [runner](../experiments/jt/icache/run-offset.sh) builds the control, collects its trace, selects one offset, and checks both images offline.
+**Pending.** Repeat the data-only experiment from `6348f97` against the shared-table renderer from `76b015f`. Keep the unpadded renderer preferred until a clean comparison passes. The loaded run missed the long-route FPS requirement by 0.77%, and each build won two of four pairs.
+
+1. **Check the host.** Wait for the other emulator jobs and heavy builds to finish. Check `uptime` and Activity Monitor for a few minutes. Look for load settling near this Mac’s idle level and sustained CPU headroom. Keep the same power mode and avoid starting other workloads during the run.
+2. **Repeat the full comparison.** Use the [offline prerequisites](jt-compact.md#offline-reproduction) and run the command below from the repository root. The local `build/jt-doom-root` file points to the archived Doom build. On another checkout, set `DOOM_BUILD` to that directory. The runner rebuilds both images and runs all 16 replays. Leave the shorter-loop experiment out of this comparison.
 
 ```sh
+DOOM_BUILD="${DOOM_BUILD:-$(cat build/jt-doom-root)}"
 bash experiments/jt/icache/run-offset.sh "$DOOM_BUILD"
 ```
+
+3. **Check timing quality before judging FPS.** Open `results.json` in the new `build/offset.*` directory printed by the runner. For each route and build, inspect `host_cpu.trials`. Compare the one-minute load (`load[0]`) and process CPU share (`cpu_to_wall`) across all four pairs. A quiet run should give both builds similar, stable shares near one logical CPU. If competing jobs return or CPU shares swing widely, preserve the run as inconclusive and repeat the entire comparison. Keep every trial.
+4. **Verify the same experiment.** Compare both image hashes and `layout.padding` with the [loaded run](jt-offset.json). Expect 2,896 bytes of padding, matching frame hashes, and the same per-frame instructions and instruction misses. The two instruction medians should remain 290,081 and 297,515. Investigate any mismatch before comparing timings.
+5. **Decide on each route separately.** Compare `offset` with `sparse` from the same session. Require all four `placement` checks on both routes and top-level `selected` equal to `offset`. Reject any loss of median wall-clock FPS, even if CPU time improves. The historical 83.56 FPS is context only.
+6. **Preserve both studies.** Save the new JSON under a dated name such as `results/jt-offset-idle-YYYYMMDD-HHMMSS.json`. Append the date, commit, load and CPU-share ranges, four FPS samples, medians, cache counts and decision here. Keep the loaded results intact and update the [roadmap](../ROADMAP.md) after a clean rerun.
+
+## Measurement and reproduction
+
+The [runner](../experiments/jt/icache/run-offset.sh) uses the pinned Freedoom WAD and local toolchain image. It builds the control, collects its trace, selects one offset, and checks both images offline.
 
 Each of the [four rounds](../experiments/jt/icache/offset-time.sh) runs both images consecutively for each route in fresh PyPy processes. The placed image runs first in rounds one and four and second in rounds two and three. The first eight frames are warm-up. Measure the entire interval of every subsequent frame calling `R_RenderPlayerView`, including game logic, HUD, presentation and frame hashing. This selects 413 and 750 frames per trial. Every replay checks all frame hashes against the saved oracle.
 
