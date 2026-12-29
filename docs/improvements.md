@@ -4,6 +4,7 @@
 
 ## Backend milestones
 
+- [Shared Doom span table](../results/jt-wide.md) reduced instruction misses on both routes while keeping complete-frame medians under 300,000 and passing the median FPS check. Data misses rose slightly.
 - [Doom instruction-cache trials](../results/jt-icache.md) restored the earlier miss rates in three experimental builds. All three lost emulator FPS, so the previous renderer remains preferred.
 - [Six more JT optimizations](../results/jt-next.md) bring both Doom medians below 300,000 instructions. Includes the FPS acceptance rule, rejected variants, cache tradeoffs and the gzip and RTEMS comparisons.
 - [Compact Doom renderer](../results/jt-compact.md) fixes the instruction-cache regression on both routes and measures complete 3D frames against two IR960 builds and unrolled GCC -O3.

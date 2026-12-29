@@ -8,7 +8,7 @@ import sys
 from experiments.median.probes import AREA, BASE, LIGHT, setup
 
 
-def floors(images):
+def floors(images, sparse=False):
     for p in images:
         a = p.symbols
         for k, v in dict(
@@ -35,6 +35,9 @@ def floors(images):
         p.put(a["distscale"], *[65536 + 139 * x for x in range(160)])
         p.put(a["xtoviewangle"], *[13107200 * (80 - x) for x in range(160)])
         p.put(a["zlight"], *([LIGHT] * 128))
+        if sparse:
+            start = a["ir_sparse"]
+            p.mem[start : start + 4096] = p.mem[BASE : BASE + 4096]
         p.put(a["ir_shades"], a["ir_shaded"])
         # A nonuniform first page, with unique colors at row boundaries.
         for y in range(64):
@@ -52,7 +55,12 @@ def floors(images):
             p.put(plane, 65536 * 32, 0, 0, left, left + width - 1)
             p.mem[plane + 20 : plane + 664] = bytes([71]) * 322 + bytes([74]) * 322
             p.mem[AREA] = bytes([83]) * 64032
+            if sparse:
+                # Keep the heat counter below the threshold for conversion.
+                p.put(a["ir_shades"], 0)
             p.call("R_DrawPlanes")
+            if sparse:
+                assert p.get("ir_shades") == 4 * width, (width, p.get("ir_shades"))
             assert p.mem[AREA] != bytes([83]) * 64032
             states.append(p.mem[AREA])
         assert states[0] == states[1], width
@@ -126,5 +134,7 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     paths = [root / (key + ".640.1.json.elf") for key in ("compact", "next")]
     checks = {fn.__name__: fn([setup(p) for p in paths]) for fn in (floors, clips)}
+    if "--sparse" in sys.argv[2:]:
+        checks["sparse"] = floors([setup(p) for p in paths], sparse=True)
     print(checks)
     (root / "boundaries.json").write_text(json.dumps(checks, indent=2) + "\n")

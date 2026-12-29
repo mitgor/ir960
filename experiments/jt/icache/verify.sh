@@ -13,5 +13,8 @@ for key in "$@"; do
         cp "$out/$key.640.1.json.$ext" "$x/next.640.1.json.$ext"
     done
     bash experiments/jt/next/verify.sh "$d" "$x"
-    pypy3 experiments/jt/icache/probes.py "$x"
+    case "$key" in
+        live|sparse) pypy3 experiments/jt/icache/probes.py "$x" --sparse ;;
+        *) pypy3 experiments/jt/icache/probes.py "$x" ;;
+    esac
 done

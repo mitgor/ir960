@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from experiments.jt.icache.live import columns, spans, sparse_offset
+from experiments.jt.icache.live_report import evaluate
 from experiments.jt.icache.lower import FIELDS, layout, relative
 from experiments.jt.icache.record import choose, VARIANTS
 
@@ -23,6 +25,63 @@ def route():
 
 
 class CacheStudy(unittest.TestCase):
+    def test_wide_loop_progress(self):
+        for metric, fail in (
+            ("median_host_fps", 98.999),
+            ("imiss", 102),
+            ("median_steps", 300000),
+        ):
+            routes = {n: route() for n in ("640", "2000")}
+            for r in routes.values():
+                r["compact_imiss"] = 99
+                runs = r["runs"]
+                runs["live"] = runs.pop("tag")
+                for run in runs.values():
+                    run["complete_3d"]["frames"] = 20
+            result = dict(doom=routes, selected=choose(routes, ("live",)))
+            evaluate(result)
+            self.assertTrue(result["both_improved"])
+            self.assertEqual(result["selected"], "next")
+            routes["2000"]["runs"]["live"]["complete_3d"][metric] = fail
+            evaluate(result)
+            self.assertFalse(result["both_improved"])
+
+    def test_column_loads(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            p = root / "R_DrawColumnLow.s"
+            repeat = "ldq Lrepeat_size[r8*16],r8\n"
+            unit = "ldq Lunit_size[g5*16],r8\n"
+            p.write_text(repeat + 6 * unit)
+            columns(root)
+            self.assertEqual(p.read_text(), repeat + 6 * unit.replace("ldq", "ldt"))
+            with self.assertRaises(ValueError):
+                columns(root)
+
+    def test_sparse_offsets(self):
+        for width in range(1, 161):
+            adjust, target = sparse_offset(width)
+            self.assertEqual(target % 28, 0)
+            skip = target // 28
+            self.assertIn(skip, range(32))
+            stores = [
+                offset + 2 * pixel
+                for offset in range(adjust, 320, 64)
+                for pixel in range(skip if offset == adjust else 0, 32)
+            ]
+            self.assertEqual(stores, list(range(320 - 2 * width, 320, 2)))
+        for bad in (0, 161):
+            with self.assertRaises(ValueError):
+                sparse_offset(bad)
+
+    def test_span_table_shape(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            p = root / "R_MapPlane.s"
+            p.write_text(".long 0,_ir_bulk+20,64512,1\n" * 160)
+            with self.assertRaises(ValueError):
+                spans(root)
+
     def test_gate(self):
         for metric, value in [
             ("median_host_fps", 98.99),

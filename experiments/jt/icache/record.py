@@ -20,7 +20,10 @@ def verified(out, key, old):
     details["next"] = read(root / "checked.json")
     assert details == old["checks"]
     details["boundaries"] = read(root / "boundaries.json")
-    assert details["boundaries"] == dict(floors=160, clips=128)
+    expected = dict(floors=160, clips=128)
+    if key in ("live", "sparse"):
+        expected["sparse"] = 160
+    assert details["boundaries"] == expected
     return details
 
 

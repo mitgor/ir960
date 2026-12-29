@@ -5,7 +5,7 @@ d=$(cd "$1" && pwd)
 x=$(cd "$2" && pwd)
 key=$3
 dir=experiments/jt/icache
-case "$key" in tag|local|fall) ;; *) exit 2 ;; esac
+case "$key" in tag|local|fall|live|sparse) ;; *) exit 2 ;; esac
 bash experiments/jt/next/build.sh "$d" "$x" "$key"
 order=$key
 if [[ $key == fall ]]; then order=tag; fi
