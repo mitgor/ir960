@@ -48,6 +48,8 @@ The first command after the export builds the scalar exporter, checks the seven-
 | Assembly and validation | [ELF driver](../tools/ir960-cc), [assembler examples](i960/assembler.md), [interpreter](../i960fast.py), [kernel harness](../bench.py), [tests](../tests/). The interpreter measures guest work. Host wall time and physical timing have different meanings. |
 | Optional ports | [RTEMS](../ports/rtems/README.md), [gzip](../ports/rtems/gzip/README.md) and [self-hosted subset](../ports/rtems/selfhost/README.md). Only the small C subset builds itself. The full FTLC and Python toolchain runs on the host. |
 
+Use the [i960 Doom benchmark guide](doom-benchmark.md) for the exact protocol and [gzip study](../ports/rtems/gzip/study/README.md) for codec trials.
+
 ## Baselines and decisions to preserve
 
 The [seven kernels](benchmarks.md#measured-results) isolate general code generation. Use patched3 GCC 3.3.6 at `-O2` and `-O2 -funroll-loops` for the historical controls. For application comparisons use the same inputs and link layout as the previous compiler with `-O3 -funroll-loops`. State which flags were used. Identify hand-specialized modules separately.

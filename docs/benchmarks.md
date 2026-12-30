@@ -4,6 +4,8 @@
 
 Begin with the [standalone compiler checks](compiler-handoff.md#first-checks). Use the [FTLC 0.5.5 comparison](../results/ftlc055.md) as the historical control for optional application tests. Keep benchmark sources, runtime, inputs and timing boundaries fixed when measuring a compiler change.
 
+See the [i960 Doom benchmark guide](doom-benchmark.md) for the frozen inputs, offline replay, four-round comparison and hardware rate calculation. The [gzip harness](../ports/rtems/gzip/README.md) remains an independent compiler benchmark.
+
 ## Choose a test
 
 | Command | What it exercises | Additional inputs |

@@ -49,6 +49,8 @@ The [0.5.8 standalone comparison](results/ftlc058.md) covers seven kernels, with
 
 The [integration study](results/ftlc055.md) uses `-O3 -funroll-loops` for gzip, RTEMS and the fixed Doom benchmark. These workloads include reviewed specializations. The [hardware report](results/card055.md) and [emulator measurements](docs/compiler-handoff.md#baselines-and-decisions-to-preserve) cover different timing boundaries. The 0.5.8 port preserved the measured code.
 
+[Run the fixed i960 Doom benchmark](docs/doom-benchmark.md) · [Reproduce gzip experiments](ports/rtems/gzip/README.md)
+
 ## Find your way around
 
 | Task | Start here |

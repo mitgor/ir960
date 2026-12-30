@@ -28,6 +28,11 @@ See the [Apple Silicon transfer assessment](apple-silicon.md) for native macOS p
 | [Intel manual library](i960/README.md) | 16 source documents and a local Markdown converter |
 | [FTLC maintenance](upstream.md) | Check upstream, review both patches and validate a prospective update |
 
+## Application benchmarks
+
+- [i960 Doom protocol, controls and replay commands](doom-benchmark.md)
+- [gzip compression and decompression](../ports/rtems/gzip/README.md) and [optimization study](../ports/rtems/gzip/study/README.md)
+
 ## Experiments
 
 The [optimization history](improvements.md) links each step to its source, report and JSON. Start with the [kernel comparison](../results/README.md), follow [the first mixed engine](../results/engine.md), or jump to [the 0.5.8 compiler verification](../results/ftlc058.md). The [measurement guide](benchmarks.md) explains the different denominators, external inputs and timing limits.
