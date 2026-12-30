@@ -1,6 +1,6 @@
 --- a/src/front/sema_classes.cpp
 +++ b/src/front/sema_classes.cpp
-@@ -3606,6 +3606,11 @@
+@@ -3651,6 +3651,11 @@
      }
      if (cxx() && off == 0 && !sd->is_union) off = 1;
      align = max(align, align_as);

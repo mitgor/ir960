@@ -1,4 +1,4 @@
-"""Experimental scalar i960 backend for FTLC 0.4.28 --emit-ir reactor exports.
+"""Experimental scalar i960 backend for FTLC 0.5.5 --emit-ir reactor exports.
 
 The caller supplies a word/pointer ABI. FTLC represents wasm32 addresses as
 i64 inside the optimizer. Only low-word address arithmetic is supported.
@@ -45,7 +45,7 @@ def schedule_index_updates(body):
     """Fill a load-use gap with independent arithmetic, keeping all memory in order."""
     body = list(body)
     for i in range(len(body) - 3):
-        (first, op, _), (second, op2, addr), (_, op3, _), update = body[i : i + 4]
+        (first, op, _), (second, op2, _), (_, op3, _), update = body[i : i + 4]
         if (
             op == "Load.i8"
             and op2 == "Load.i8"
@@ -67,7 +67,9 @@ def compile_one(
     *,
     jt=False,
     profile=None,
+    jt_next=False,
 ):
+    jt = jt or jt_next
     require(jt or profile is None, "profiles require --jt")
 
     def validated():
@@ -79,7 +81,16 @@ def compile_one(
     # An additional pointer or a rescheduled operation can extend live ranges.
     if jt:
         try:
-            return emit_registers(name, validated(), schedule, jt=True, profile=profile)
+            return emit_registers(
+                name,
+                validated(),
+                schedule,
+                jt=True,
+                profile=profile,
+                advanced=jt_next,
+                ordinary="Syscall.volatile_" not in text,
+                volatile_bytes="Syscall.volatile_write1 " in text,
+            )
         except Pressure:
             pass
     try:
@@ -101,7 +112,18 @@ class Pressure(Exception):
     pass
 
 
-def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=None):
+def emit_registers(
+    name,
+    parsed,
+    schedule,
+    module=None,
+    *,
+    jt=False,
+    profile=None,
+    advanced=False,
+    ordinary=False,
+    volatile_bytes=False,
+):
     alu, loads, stores = ALU, LOAD, STORE
     if module:
         alu, loads, stores = module.tables
@@ -146,7 +168,9 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
         skip.update(module.addresses)
     if jt:
         jt_policy.narrow_bytes(blocks, ops, uses, skip)
-    if compact and not jt:
+    if compact and (
+        not jt or jt_policy.issue("modify") <= jt_policy.issue("and", "and", "or")
+    ):
         module.combine_masks(blocks, ops, uses, skip)
 
     def address(p):
@@ -231,6 +255,10 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     order = module.layout(blocks, succ) if tune else list(blocks)
     if jt:
         order = jt_policy.layout(order, succ, profile)
+        if advanced:
+            import jt_next
+
+            order = jt_next.chains(order, profile)
         jt_policy.streams(
             blocks,
             ops,
@@ -285,7 +313,9 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     # register frame. Locals in this frame survive the return.
     across = set()
     nonleaf = any(
-        op.startswith("Call.") for body in blocks.values() for _, op, _ in body
+        op.startswith(("Call.", "Tail."))
+        for body in blocks.values()
+        for _, op, _ in body
     )
     changed = True
     while changed:
@@ -303,7 +333,7 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                     for x in now:
                         graph[x].add(d)
                         graph[d].add(x)
-                if op.startswith("Call."):
+                if op.startswith(("Call.", "Tail.")):
                     across.update(now)
                 now.update(v for v in inputs(op, a) if var(v))
             if live[b] != now:
@@ -356,21 +386,25 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
         "r" + str(i) for i in range(4, 12 if wide or module else 16)
     ]
 
-    if module and module.extra_locals and not wide:
-        # r3 normally holds a rematerialized address. r13 is needed for
-        # indirect calls and wide operations. Neither is used by scalar
-        # modules containing only direct calls and no symbol addresses.
-        if not module.addresses and not any(
-            op.startswith("Call.ir_indirect") for op, _, _ in ops.values()
-        ):
-            pool.extend(("r3", "r13"))
+    # Reserve r3 for rematerialized addresses and r13 for indirect calls
+    # or wide arithmetic. Scalar modules that need neither can reuse both.
+    if (
+        module
+        and module.extra_locals
+        and not wide
+        and not module.addresses
+        and not any(op.startswith("Call.ir_indirect") for op, _, _ in ops.values())
+    ):
+        pool.extend(("r3", "r13"))
 
     # Prefer the destination of the next ABI move when interference allows.
     hints = {}
-    if module:
+    if module or advanced:
         for body in blocks.values():
             for d, op, a in body:
-                if op.startswith("Call."):
+                if advanced and op == "Ret" and a and var(a[0]):
+                    hints.setdefault(a[0], "g0")
+                if op.startswith(("Call.", "Tail.")):
                     if compact and op == "Call.ir_error3":
                         # Favor argument registers at hot calls over diagnostics.
                         continue
@@ -398,6 +432,13 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 color = next(
                     (r for r in pool if r.startswith("g") and r not in forbidden), None
                 )
+            if advanced:
+                # A phi web can carry a call/return preference across edges.
+                hint = next(
+                    (h for x, h in hints.items() if x in web and h not in forbidden),
+                    None,
+                )
+                color = hint or color
             color = color or hints.get(v)
             if not color or color in forbidden:
                 color = next((r for r in pool if r not in forbidden), None)
@@ -482,8 +523,10 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     if module and module.frame:
         emit(f"lda {module.frame}(sp),sp")
     saves = [(incoming, regs[v]) for v, incoming in args.items() if regs[v] != incoming]
-    if compact and not jt:
-        body.extend(module.save_args(saves))
+    if compact:
+        body.extend(
+            jt_policy.saves(saves, module.save_args) if jt else module.save_args(saves)
+        )
     else:
         for src, dst in saves:
             emit(f"mov {src},{dst}")
@@ -495,7 +538,7 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
             if d in skip or op in ("Arg", "Phi"):
                 continue
             dst = regs.get(d)
-            if op.startswith("Call."):
+            if op.startswith(("Call.", "Tail.")):
                 target = "_" + op[5:]
                 if module and op[5:] in (
                     "ir_indirect0",
@@ -509,6 +552,13 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                     else:
                         target = f"({reg(ptr)})"
                 body.extend(parallel((f"g{i}", reg(v)) for i, v in enumerate(a)))
+                if op.startswith("Tail."):
+                    require(
+                        not module or not module.frame,
+                        "musttail with a live local frame",
+                    )
+                    emit(f"bx {target}")
+                    break
                 emit(f"callx {target}")
                 if dst and dst != "g0":
                     emit(f"mov g0,{dst}")
@@ -529,7 +579,11 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 x, y = map(reg, a)
                 prefix = "cmpi" if op.startswith("S") else "cmpo"
                 emit(f"{prefix} {x},{y}")
-                emit(f"sel{CMP[op]} 0,1,{dst}" if jt else f"test{CMP[op]} {dst}")
+                emit(
+                    f"sel{CMP[op]} 0,1,{dst}"
+                    if jt and jt_policy.issue("sel") <= jt_policy.issue("test")
+                    else f"test{CMP[op]} {dst}"
+                )
             elif op == "Modify":
                 old, new, mask = map(reg, a)
                 if dst != old:
@@ -568,7 +622,7 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
                 mode, pair, _ = ops[test]
                 x, y = map(reg, pair)
                 suffix = CMP[mode]
-                if jt:
+                if jt and jt_policy.prefer_select():
                     prefix = "cmpi" if mode.startswith("S") else "cmpo"
                     emit(f"{prefix} {x},{y}")
                     emit(f"sel{suffix} {reg(no)},{reg(yes)},{dst}")
@@ -678,6 +732,18 @@ def emit_registers(name, parsed, schedule, module=None, *, jt=False, profile=Non
     if module:
         body = module.finish(body + extra)
         extra = []
+    if jt:
+        free = [r for r in pool if r.startswith("r") and 4 <= int(r[1:]) <= 11]
+        from jt_data import version
+
+        if advanced:
+            body = jt_next.unroll(jt_next.strength(body), extra)
+            if ordinary:
+                body = jt_next.forward(body)
+                if free:
+                    body = jt_next.zeros(body, free[0], name)
+        if not volatile_bytes:
+            body = jt_policy.costed_loops(version(body, free), free)
     return "\n".join(
         [".align 4", ".globl _" + name, "_" + name + ":", *init, *body, *extra]
     )
@@ -714,7 +780,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--profile", type=Path, help="JT branch counts JSON by export and source block"
     )
+    parser.add_argument(
+        "--jt-next", action="store_true", help="opt in to the next JT passes"
+    )
     a = parser.parse_args()
+    a.jt = a.jt or a.jt_next
     text = a.ir.read_text()
     output = [".text"]
     seen = set()
@@ -745,6 +815,7 @@ if __name__ == "__main__":
                     imports,
                     a.schedule,
                     jt=a.jt,
+                    jt_next=a.jt_next,
                     profile=profile.get(name),
                 )
             )

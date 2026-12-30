@@ -50,6 +50,19 @@ def instrument(program):
 """
         + marker,
     )
+    if os.environ.get("IR960_PROFILE_CPU") == "1":
+        # Sample only at the existing complete-frame boundary. The decision
+        # uses elapsed time, even when the host schedules other jobs.
+        marker = "        state['previous_ns'] = now"
+        replace(
+            marker,
+            marker
+            + """
+        cpu_now = time.process_time_ns()
+        if f > a.warm:
+            state['per_frame'][-1]['cpu_ns'] = cpu_now - state['previous_cpu_ns']
+        state['previous_cpu_ns'] = cpu_now""",
+        )
     return program
 
 

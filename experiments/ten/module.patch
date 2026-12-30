@@ -1,6 +1,6 @@
 --- a/src/ir/constants.cpp
 +++ b/src/ir/constants.cpp
-@@ -495,6 +495,9 @@
+@@ -502,6 +502,9 @@
          if (name == "environ" || name == "__ftl_envp" || name == "__ftl_tls_info") written[g] = taken[g] = 1;
          if (m.globals[g].readonly) written[g] = 0;
          if (m.globals[g].tls) taken[g] = 1;
@@ -12,7 +12,7 @@
      m.written_globals = std::move(written);
 --- a/src/ir/print.cpp
 +++ b/src/ir/print.cpp
-@@ -28,3 +28,11 @@
+@@ -31,3 +31,11 @@
  void print(const Module& m, FILE* out) {
 +    for (usize k=0; k<m.globals.size(); ++k)
 +        std::fprintf(out, "global #%u %s\n", unsigned(k), m.globals[k].name.c_str());

@@ -1,0 +1,167 @@
+{
+  "gcc": {
+    "code_bytes": 2656,
+    "encode": {
+      "steps": 2082080,
+      "imiss": 374,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 1512006,
+      "imiss": 343,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "hot": {
+    "code_bytes": 3472,
+    "encode": {
+      "steps": 2031408,
+      "imiss": 470,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 1463920,
+      "imiss": 465,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "o3": {
+    "code_bytes": 6496,
+    "encode": {
+      "steps": 1185668,
+      "imiss": 465,
+      "dmiss_rd": 16391,
+      "dmiss_wr": 5193
+    },
+    "decode": {
+      "steps": 981745,
+      "imiss": 351,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "o3u": {
+    "code_bytes": 7328,
+    "encode": {
+      "steps": 1148005,
+      "imiss": 580,
+      "dmiss_rd": 16373,
+      "dmiss_wr": 5193
+    },
+    "decode": {
+      "steps": 940226,
+      "imiss": 467,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2090
+    }
+  },
+  "general": {
+    "code_bytes": 8832,
+    "encode": {
+      "steps": 1220861,
+      "imiss": 572,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 1053726,
+      "imiss": 426,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "jt": {
+    "code_bytes": 8144,
+    "encode": {
+      "steps": 798759,
+      "imiss": 509,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 936011,
+      "imiss": 397,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "tuned": {
+    "code_bytes": 5632,
+    "encode": {
+      "steps": 675616,
+      "imiss": 408,
+      "dmiss_rd": 19262,
+      "dmiss_wr": 5210
+    },
+    "decode": {
+      "steps": 484867,
+      "imiss": 323,
+      "dmiss_rd": 10139,
+      "dmiss_wr": 17290
+    }
+  },
+  "jt_tuned": {
+    "code_bytes": 5712,
+    "encode": {
+      "steps": 525197,
+      "imiss": 373,
+      "dmiss_rd": 19509,
+      "dmiss_wr": 5229
+    },
+    "decode": {
+      "steps": 337415,
+      "imiss": 302,
+      "dmiss_rd": 10229,
+      "dmiss_wr": 17290
+    }
+  },
+  "cost": {
+    "code_bytes": 8144,
+    "encode": {
+      "steps": 796711,
+      "imiss": 495,
+      "dmiss_rd": 16384,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 936011,
+      "imiss": 397,
+      "dmiss_rd": 9785,
+      "dmiss_wr": 2082
+    }
+  },
+  "packed": {
+    "code_bytes": 6128,
+    "encode": {
+      "steps": 525197,
+      "imiss": 373,
+      "dmiss_rd": 19493,
+      "dmiss_wr": 5189
+    },
+    "decode": {
+      "steps": 324150,
+      "imiss": 380,
+      "dmiss_rd": 10349,
+      "dmiss_wr": 6833
+    }
+  },
+  "experimental": {
+    "code_bytes": 5648,
+    "encode": {
+      "steps": 551849,
+      "imiss": 383,
+      "dmiss_rd": 19522,
+      "dmiss_wr": 5243
+    },
+    "decode": {
+      "steps": 372434,
+      "imiss": 286,
+      "dmiss_rd": 10185,
+      "dmiss_wr": 17290
+    }
+  }
+}

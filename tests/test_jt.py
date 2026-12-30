@@ -10,7 +10,18 @@ import unittest
 
 from experiments.jt.fixtures import BRANCH, PACKED, SELECT
 from ir960 import compile_one
-from jt import schedule, share_tests
+from jt import (
+    schedule,
+    share_tests,
+    schedule_transfers,
+    costed_loops,
+    stream_cost,
+    saves,
+    fill_threshold,
+    prefer_select,
+)
+from jt_patterns import crc_setup, clear_words, bounded_match
+from ports.rtems.gzip.jt_tuned import optimize
 from modules import Module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +29,72 @@ KERNELS = (ROOT / "tests/kernels.ir").read_text()
 
 
 class JT(unittest.TestCase):
+    def test_late_schedule(self):
+        store = "stob g4,12(g1)"
+        load = "ldob (g2),g4"
+        add = "addo 1,g2,g2"
+        src = "\n".join((load, store, add))
+        self.assertEqual(schedule_transfers(src), "\n".join((load, add, store)))
+        for hazard in (
+            "addo 1,g2,g1",
+            "addo 1,g4,g2",
+            "addo g4,g3,g3",
+            "addo 1,g2,g4",
+            "Ltarget:\n" + add,
+            "callx _foo\n" + add,
+        ):
+            code = src.replace(add, hazard)
+            self.assertEqual(schedule_transfers(code), code)
+
+    def test_jt_template_guards(self):
+        with self.assertRaises(ValueError):
+            optimize("unreviewed")
+        with self.assertRaises(ValueError):
+            clear_words("Lzero", 9)
+        with self.assertRaises(ValueError):
+            bounded_match("Lmatch", "Lend", 1)
+        with self.assertRaises(ValueError):
+            crc_setup("Ltest_", 1 << 32)
+        init, tables = crc_setup("Ltest_", 0x82F63B78)
+        self.assertIn("lda Ltest_low", init)
+        self.assertIn("Ltest_high:", tables)
+
+    def test_jt_costs(self):
+        self.assertEqual(stream_cost([0, 4], 8), (9, 3))
+        self.assertEqual(stream_cost([4, 8], 32), (6, 4))
+        self.assertEqual(fill_threshold(), 32)
+        self.assertTrue(prefer_select())
+        self.assertEqual(
+            saves([("g0", "r4"), ("g1", "r5")], Module.save_args),
+            ["mov g0,r4", "mov g1,r5"],
+        )
+
+    def test_fill_guards(self):
+        base = ["Lloop:", "stob g1,(g2)"] + [f"stob g1,{i}(g2)" for i in range(1, 8)]
+        base += ["addo 8,g2,g2", "subo 8,g3,g3", "cmpoble 8,g3,Lloop"]
+        self.assertIn("st r4,28(g2)", costed_loops(base, ["r4", "r5"]))
+        for free in ([], ["r4"], ["g1", "r4"], ["r4", "g3"]):
+            self.assertEqual(costed_loops(base, free), base)
+        for pos, change in (
+            (4, "stob g1,4(g2)"),
+            (5, "st g1,4(g2)"),
+            (6, "Ljoin:"),
+            (-1, "cmpibl 8,g3,Lloop"),
+        ):
+            test = base.copy()
+            test[pos] = change
+            self.assertEqual(costed_loops(test, ["r4", "r5"]), test)
+
+    def test_zero_store_barriers(self):
+        move = "mov 0,r12"
+        store = "st r12,(g1)"
+        self.assertEqual(
+            costed_loops([move, store, move, store], []), [move, store, store]
+        )
+        for gap in ["Ljoin:", "ld (g1),r12", "callx _f", "addo 1,r12,r12"]:
+            code = [move, store, gap, move, store]
+            self.assertEqual(costed_loops(code, []), code)
+
     def test_packed(self):
         with self.assertRaises(ValueError):
             compile_one(PACKED, "packed", "pi")
@@ -49,8 +126,8 @@ class JT(unittest.TestCase):
     def test_stream(self):
         asm = compile_one(KERNELS, "copy_page", "pp", jt=True)
         loop = asm.split("Lcopy_page_b2:")[1].split("Lcopy_page_b3:")[0]
-        self.assertNotIn("[", loop)
-        self.assertEqual(loop.count("addo 8,"), 2)
+        self.assertEqual(loop.count("*4]"), 4)
+        self.assertNotIn("addo 8,", loop)
         # Keep the counter word-sized so a nonzero seed is legal without
         # relying on the validator's separate i64 induction proof.
         nonzero = """func __ftl_export.sum(i64) -> i32 {
@@ -72,6 +149,9 @@ b2:
   Ret %9
 }
 """
+        self.assertNotIn(
+            "*1]", compile_one(nonzero.replace("b0: 1", "b0: 0"), "sum", "p", jt=True)
+        )
         self.assertIn("*1]", compile_one(nonzero, "sum", "p", jt=True))
 
     def test_compare_and_select(self):

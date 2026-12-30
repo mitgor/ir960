@@ -1,0 +1,170 @@
+{
+  "codec_sha256": "3e03e97062da46361bb7331dd9da3f17a05bb2d4010c7a6d752167cbe1a99b75",
+  "image_sha256": "f93986cdfebcbfa8746ee210675557314c40d5d3801e8b59b82318fafd7ac6dc",
+  "inputs": {
+    "repeat": {
+      "bytes": 4096,
+      "sha256": "3b543c75071a421d08a2a12b3a335207c4c595f90c89ad0937c71904532df8a8",
+      "gzip_bytes": 80,
+      "gzip_sha256": "2be0edd3cbcd6c6541cecb071dbb49e8be236f001e17a806b547f93373498e82"
+    },
+    "source": {
+      "bytes": 4096,
+      "sha256": "9b04c1c6cabb71440fc07a13120cefc026e486e39acba140e95ab963694e5500",
+      "gzip_bytes": 1784,
+      "gzip_sha256": "0bacf8fcef6556965a87b6c95d055d561e49884919fd6ddd5e895ba5da054c49"
+    },
+    "binary": {
+      "bytes": 4096,
+      "sha256": "05bcaba6f92d815b783e3a6d1bdbe91c02dbfd5399b6c90f585d71bced8a5023",
+      "gzip_bytes": 1293,
+      "gzip_sha256": "c72db4b2488300608f6f57aad5ac295c8ef0e904ef7bda3ea79fad59438a95ca"
+    },
+    "noise": {
+      "bytes": 4096,
+      "sha256": "75d11f19f76c517e62e499958e5968ac1b0f374441bdcca6154bc1bc9d1dadf6",
+      "gzip_bytes": 4337,
+      "gzip_sha256": "f58c321476e34994af85d879f9a8eadb016d5a4ef37374bbab5fdd515370ca23"
+    }
+  },
+  "runs": {
+    "gcc": {
+      "code_bytes": 2656,
+      "encode": 2082080,
+      "decode": 1512006,
+      "cases": {
+        "repeat": {
+          "encode": 280335,
+          "decode": 266610
+        },
+        "source": {
+          "encode": 500565,
+          "decode": 391332
+        },
+        "binary": {
+          "encode": 438110,
+          "decode": 360501
+        },
+        "noise": {
+          "encode": 863070,
+          "decode": 493563
+        }
+      }
+    },
+    "hot": {
+      "code_bytes": 3472,
+      "encode": 2031408,
+      "decode": 1463920,
+      "cases": {
+        "repeat": {
+          "encode": 267667,
+          "decode": 252873
+        },
+        "source": {
+          "encode": 487897,
+          "decode": 379926
+        },
+        "binary": {
+          "encode": 425442,
+          "decode": 348307
+        },
+        "noise": {
+          "encode": 850402,
+          "decode": 482814
+        }
+      }
+    },
+    "o3": {
+      "code_bytes": 6496,
+      "encode": 1185668,
+      "decode": 981745,
+      "cases": {
+        "repeat": {
+          "encode": 170675,
+          "decode": 167092
+        },
+        "source": {
+          "encode": 291871,
+          "decode": 252841
+        },
+        "binary": {
+          "encode": 260223,
+          "decode": 231133
+        },
+        "noise": {
+          "encode": 462899,
+          "decode": 330679
+        }
+      }
+    },
+    "o3u": {
+      "code_bytes": 7328,
+      "encode": 1148005,
+      "decode": 940226,
+      "cases": {
+        "repeat": {
+          "encode": 161076,
+          "decode": 155352
+        },
+        "source": {
+          "encode": 282669,
+          "decode": 241972
+        },
+        "binary": {
+          "encode": 250960,
+          "decode": 219899
+        },
+        "noise": {
+          "encode": 453300,
+          "decode": 323003
+        }
+      }
+    },
+    "ir": {
+      "code_bytes": 5712,
+      "encode": 525197,
+      "decode": 337415,
+      "cases": {
+        "repeat": {
+          "encode": 51571,
+          "decode": 39144
+        },
+        "source": {
+          "encode": 141221,
+          "decode": 105904
+        },
+        "binary": {
+          "encode": 120608,
+          "decode": 89704
+        },
+        "noise": {
+          "encode": 211797,
+          "decode": 102663
+        }
+      }
+    },
+    "resident": {
+      "code_bytes": 5524,
+      "encode": 4097410,
+      "decode": 3430292,
+      "cases": {
+        "repeat": {
+          "encode": 540829,
+          "decode": 582228
+        },
+        "source": {
+          "encode": 1005599,
+          "decode": 874972
+        },
+        "binary": {
+          "encode": 881586,
+          "decode": 798017
+        },
+        "noise": {
+          "encode": 1669396,
+          "decode": 1175075
+        }
+      }
+    }
+  }
+}

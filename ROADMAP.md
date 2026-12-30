@@ -22,10 +22,28 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 - [x] Publish the independent compiler and [object driver](tools/ir960-cc) with RTEMS as an optional consumer.
 - [x] Make the six initial policies available through [`--jt`](docs/compiler.md#jt-speed-mode) in the IR, C and object drivers. Preserve old commands and default hashes.
 - [x] Compare the [seven standalone kernels](results/jt.md) against the default and optimized GCC. Record instruction counts and linked spans. Keep executed work separate from physical timing.
-- [ ] Reduce the extra pointer updates on page copies. Test loop termination by the end address when the trip count is proven. Measure cache effects and timing before enabling the policy by default.
+- [x] [Remove extra page-copy updates](results/jt-replay.md) by sharing one scaled index across both streams. Preserve the existing trip count and volatile access sequence.
 - [x] Rebuild the reviewed gzip module with [general policies](results/jt.md#gzip), verify every stream and measure it separately from the six hand-specialized probes.
-- [ ] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Retain pixel and palette hashes on both routes, add unrolled GCC -O3 alongside -O2 and measure complete-frame medians, cache events, memory and FPS.
+- [x] Integrate the [reviewed JT gzip build](ports/rtems/gzip/jt_tuned.py) with reusable CRC, clear and match kernels. Check the original experimental baseline and count cache misses.
+- [x] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Check both routes with [plain and unrolled GCC controls](results/jt-replay.md), complete-frame medians, cache events, memory and FPS.
+- [x] [Isolate Doom link placement](results/jt-cost.md) with identical instruction sequences and restored renderer addresses.
+- [x] [Reduce JT data-cache misses](results/jt-data.md) using aligned block copies, adjacent duplicate byte stores and automatic placement of private rendering data. Replay both routes against the previous auto-placed builds and optimized GCC.
+- [x] [Retain the previous Swift + JT layout](results/jt-data.md#preferred-layout-and-regression-check) and flag regressions separately on both Doom routes. Keep private data placement available for experiments.
+- [x] [Choose JT link order automatically](results/jt-auto.md) from short instruction traces. Compare ordinary and hand-placed images on both routes without increasing text size.
+- [x] [Pack gzip decoder stores](ports/rtems/gzip/jt_tuned.py) while preserving sequential overlap and partial-word padding.
+- [x] Add [JT instruction weights](jt.py) and select wider fills with alignment guards. Compare both routes and all four gzip cases.
+- [x] Add [six opt-in JT extensions](results/jt-next.md) and evaluate specialized builds against the previous IR960 and unrolled GCC -O3. Reach both complete 3D medians below 300,000 instructions with no route losing median FPS. Record the instruction-cache cost and rejected variants.
+- [x] [Test compact wall, span and sprite paths](results/jt-icache.md) against the current renderer and unrolled GCC. Reject all three timed variants because both routes lost FPS.
+- [x] [Reduce instruction misses with shared span dispatch](results/jt-wide.md) while keeping both complete-frame medians below 300,000 and preserving median emulator FPS against `dae49b0`.
+- [x] [Test shorter loops and data placement](results/jt-balance.md) on both Doom routes and a separate script. Recover the cache losses in the experiment. Keep the shared-table build because median FPS fell.
+- [x] [Isolate data placement on the shared-table renderer](results/jt-offset.md). Record process CPU and elapsed time. Reject the shift after a long-route median FPS loss despite fewer data misses.
+- [ ] [Retest automatic Doom data placement on an idle host](results/jt-offset.md#idle-host-retest). Record host load and CPU share for all four pairs per route. Require unchanged instruction counts and instruction misses, fewer data misses, sub-300,000 medians and no FPS loss on either route.
+- [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
 - [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
+
+## FTLC 0.5.5
+
+- [x] [Six port steps](results/ftlc055.md) cover loop bounds, control flow, mandatory tail calls, C compatibility, external symbols and low-word arithmetic. Both Doom routes kept their previous guest images.
 
 ## Earlier milestones
 

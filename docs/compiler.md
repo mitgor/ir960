@@ -13,7 +13,7 @@ python3 ir960.py --help
 
 The [fixture](../tests/kernels.ir) contains the original seven export bodies. It reproduces the original assembly with the baseline unroll decisions. Its input hash differs from a full frontend dump, which includes other functions.
 
-To compile C, follow [the Docker quick start](../README.md#compile-c). The submodule supplies the original FTLC source. [The build script](../tools/build-frontend.sh) archives the pinned commit in a temporary directory, applies [volatile.patch](../volatile.patch), verifies the Linux bootstrap against the archived checksums, and runs [build-front.sh](../build-front.sh). The modified exporter lands in `build/ir960-front`. Its wasm32 reactor configuration provides the pointer layout. IR960 consumes SSA before WebAssembly emission. No WebAssembly runtime runs on the target.
+To compile C, follow [the Docker quick start](../README.md#compile-c). The submodule supplies the original FTLC source. [The build script](../tools/build-frontend.sh) archives the pinned commit in a temporary directory, applies [volatile.patch](../volatile.patch) and [export.patch](../export.patch), checks the Linux bootstrap against the archived 0.5.5 checksums or the [pinned 0.4.28 checksums](../tools/bootstrap-0.4.28.sha256), and runs [build-front.sh](../build-front.sh). The modified exporter lands in `build/ir960-front`. Its wasm32 reactor configuration provides the pointer layout. IR960 consumes SSA before WebAssembly emission. No WebAssembly runtime runs on the target.
 
 On Linux arm64 or amd64, the native path can use the same bootstrap directly. It needs Git, Bash, Python, patch, tar and curl for the download. The Docker arm64 path is the measured setup. FTLC’s x86-64 bootstrap checks CPU features including AVX2, BMI2 and XSAVEOPT. Some emulators omit these features. On Apple silicon use the arm64 image.
 
@@ -24,6 +24,16 @@ python3 tools/compile-c.py --native kernels.c ring_space:iii
 ```
 
 For offline work, pre-load Alpine 3.22 if using Docker. Set `FTLC_SOURCE` to an existing Git checkout containing the [pinned commit](../ftlc.rev) and `FTLC_BOOTSTRAP` to a matching `ftlc-a64-linux` or `ftlc-x64-linux` file. The build also looks for that filename in FTLC_SOURCE. Both containers run with networking and pulling disabled. Rebuild after switching host architecture or frontend revisions.
+
+### FTLC 0.5.5 exporter
+
+The exporter uses the scalar optimizer from FTLC 0.5.5. It lowers residual switches to branches because IR960 cannot resolve FTLC's private switch tables from the text dump. Ordinary volatile words and atomics keep separate encodings. Unsupported IR still fails validation. See [measurements and limitations](../results/ftlc055.md).
+
+Use `IR960_MODULES=1 tools/build-frontend.sh` to build `build/ir960-module-front` for the reviewed Doom modules. `IR960_RTEMS=1` also applies the i960 GCC record layout and writes `build/ir960-rtems-front`. Both variants keep external globals mutable across separately compiled units.
+
+Direct `MustTail` calls need a reviewed import signature, at most eight register arguments, no active local frame and an immediate return of the result. Unsupported mandatory tail transfers fail compilation. Padding clears use zero-byte stores for runs up to 64 bytes in ordinary RAM. Bit fields retain byte masks. The [port tests](../experiments/ftlc055/probe.c) cover the RTEMS layout.
+
+The scalar `--jt` path also accepts wide multiply, subtract and XOR chains ending only in low-word truncation. It walks phi inputs and consumers to exclude address use, shifts and high-word observations. The reviewed module path keeps its separate word ABI and body digest checks.
 
 ## JT speed mode
 
@@ -37,12 +47,46 @@ tools/ir960-cc -o build/column.o --jt kernels.c column:pppiii
 
 The [ELF driver](../tools/ir960-cc) uses `i960-elf-as` on PATH or the assembler specified by `I960_AS`. Set `IR960_NATIVE=1` for a native Linux exporter. `I960_TC` selects the local Docker cross-toolchain. The [old port command](../ports/rtems/ir960-cc) forwards arguments to the same executable.
 
-- **Addressing.** Repeated accesses in a self-loop can use advancing pointers if an argument supplies the base, all incoming indices start at zero and the stride is a small positive constant. The original loop counter and tail remain. The mode recognizes a single-use packed little-endian byte extraction and retains the original load position. It accepts a variable logical shift by `(i & 3) << 3`, whose maximum is 24. A volatile word read retains its width.
+- **Addressing.** Repeated accesses in a self-loop can use advancing pointers if an argument supplies the base, all incoming indices start at zero and the stride is a small positive constant. When two streams share an index, the backend retains scaled addressing so one increment serves both. The original loop counter and tail remain. The mode recognizes a single-use packed little-endian byte extraction and retains the original load position. It accepts a variable logical shift by `(i & 3) << 3`, whose maximum is 24. A volatile word read retains its width.
 - **Scheduling.** Fill immediate load and multiply dependency gaps with independent word arithmetic. Never move a memory operation or cross a call or block boundary. Avoid extending the lifetime of an input used by crossed instructions.
 - **Conditions.** Emit `sel<cc> 0,1,dst` for Boolean words. Use the false input first and true input second for value selection. Reuse an adjacent compare if its operands survive the select.
 - **Layout.** Invert comparisons or bit branches when the true edge falls through. Each successor keeps its own phi copies. Optionally supply observed branch counts as described below.
 - **Instruction choice.** Reviewed modules can request `Module(jt=True, extended=True)`. The mode keeps mask operations and individual argument moves instead of combining them into microcoded operations.
 - **Registers.** Give multiply results early access to available scratch globals and avoid r3. Values live across calls stay in locals. On pressure the public scalar driver retries the original allocation before its existing stack fallback. Reviewed modules retain their explicit pressure failure.
+
+### Experimental JT extensions
+
+Use `--jt-next` in place of `--jt` with any of the three commands above. This enables JT and the [additional passes](../jt_next.py). Use the same `--profile` format for measured edge counts. With no profile the additional placement step leaves the order alone.
+
+The allocator shares argument and return register preferences across compatible phi nodes. The backend groups hot edges, folds scaled address calculations and unrolls simple fixed countdown loops within a code budget. It can forward full words within a straight-line block and combine consecutive byte clears into aligned word stores. Use ordinary RAM for these operations. The two new memory passes are disabled when the input IR contains a volatile syscall. Misaligned clears fall back to bytes.
+
+Run `bash experiments/jt/run.sh --jt-next` for the standalone checks. The [Doom, gzip and RTEMS results](../results/jt-next.md) also depend on specialized code generation for pinned inputs. The command-line flag alone does not reproduce those images.
+
+### JT cost decisions
+
+The [JT policy](../jt.py) compares relative instruction costs for indexed and advancing streams, conditional values, argument saves and mask updates. It removes duplicate zero materializations between stores. An ordinary eight-byte fill loop can use aligned word stores after proving the address sequence, unsigned backedge and availability of two scratch registers. The byte loop handles short inputs and the residual group. The compiler does not widen volatile word operations. The [benchmarks](../results/jt-cost.md) distinguish this policy from the opt-in gzip and Doom changes.
+
+### JT memory loops and data placement
+
+The [JT loop pass](../jt_data.py) runs after register allocation. A recognized 32-byte loop can switch from four ordered 8-byte copies to two 16-byte copies if both pointers are 16-byte aligned and four consecutive aligned local registers are available. An 8-byte overlap still takes the original path. A separate pattern replaces eight pairs of identical byte stores with halfword stores after runtime checks for adjacency and alignment. The loop retains both pointer updates. Unrecognized loops, tails and volatile word operations keep their original code.
+
+For link-time data placement, [tools.data_order.solve](../tools/data_order.py) takes address-sorted tuples of start, length, alignment and symbol name plus a little-endian trace of 32-bit address and PC pairs. Bit 31 of the address marks a store. Inputs must identify movable, independent objects within a private region. The caller must enforce symbol ownership and the actual ABI alignment, then verify the linked addresses. Keep fixed memory, aliases, externally mapped buffers and ABI-defined layouts out of the region. The [Doom driver](../experiments/jt/data/banks.py) demonstrates this for a pinned set of zero-initialized objects. Pass `--experimental-data-placement` to the data study to compare that layout with the preferred Swift + JT image. General JT keeps its memory loop optimizations in either mode. [Measurements and reproduction](../results/jt-data.md)
+
+### Automatic JT link order
+
+Use [cache_order.py](../tools/cache_order.py) as an optional link step after compiling your objects. Supply the original GNU i960 `ld -r -Map` output and a trace of instruction line numbers from the same layout. Store each change of line as a little-endian unsigned 32-bit value, `(pc - text_base) >> 4`. Keep the original link directory for resolving object paths.
+
+```sh
+python3 tools/cache_order.py "$DOOM_BUILD/jtcost/cost.map" \
+  "$DOOM_BUILD/jtauto/cost.lines" "$DOOM_BUILD/jtauto/choices.rsp" \
+  --cwd "$DOOM_BUILD/six"
+(cd "$DOOM_BUILD/six" && i960-elf-ld -r -Map ../jtauto/choices.map \
+  -o ../jtauto/choices.o @../jtauto/choices.rsp)
+```
+
+A little-endian host and a C++17 compiler are required. The tool prints the predicted cache scores and writes a response file with one input per line. Use 3–4,096 unique i960 ELF32 objects with a single executable `.text` section each, aligned and sized in whole 16-byte lines. The first object stays at offset zero. The planner models ordinary alignment padding. Custom gaps, archives, paths containing whitespace and order-sensitive links are unsupported.
+
+Moving objects can also move data or affect initialization and symbol resolution. Use reorderable inputs, check final addresses and validate the new program against an independent replay. See the [Doom measurements and runner](../results/jt-auto.md) for a complete example.
 
 ### Optional branch counts
 

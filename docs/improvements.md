@@ -4,6 +4,24 @@
 
 ## Backend milestones
 
+- [Native RTEMS card tests](../results/card055.md) compare IR960 and unrolled GCC on the AcceleRAID 160.
+
+- [FTLC 0.5.5 port](../results/ftlc055.md) adds six compiler and validation changes while preserving the previous benchmark code.
+
+- [Shared-table Doom data placement](../results/jt-offset.md) reduced data misses on both routes with identical instruction counts. The long route lost 0.77% median FPS, so the existing layout stays preferred. Includes process CPU and elapsed timings.
+- [Doom cache placement](../results/jt-balance.md) reduced both kinds of cache misses on three scripts. The shared-table renderer stays preferred because the candidate lost median FPS.
+- [Shared Doom span table](../results/jt-wide.md) reduced instruction misses on both routes while keeping complete-frame medians under 300,000 and passing the median FPS check. Data misses rose slightly.
+- [Doom instruction-cache trials](../results/jt-icache.md) restored the earlier miss rates in three experimental builds. All three lost emulator FPS, so the previous renderer remains preferred.
+- [Six more JT optimizations](../results/jt-next.md) bring both Doom medians below 300,000 instructions. Includes the FPS acceptance rule, rejected variants, cache tradeoffs and the gzip and RTEMS comparisons.
+- [Compact Doom renderer](../results/jt-compact.md) fixes the instruction-cache regression on both routes and measures complete 3D frames against two IR960 builds and unrolled GCC -O3.
+
+- [300k Doom trial and compact gzip](../results/jt-sprint.md) measures six experimental renderer changes and private codec optimizations against the 0.5.3 port and optimized GCC.
+- [FTLC 0.5.3 port](../results/ftlc053.md) covers scalar folding, branch lowering and the matched Doom, gzip and RTEMS comparison.
+
+- [Data-cache optimization](../results/jt-data.md) adds two compiler loop transformations and an optional trace-based data placement step. It records both Doom routes against three GCC configurations.
+- [Automatic JT placement](../results/jt-auto.md) chooses link order from twelve short-route views and checks the result on both routes.
+- [JT cost and cache study](../results/jt-cost.md) evaluates aligned fills, packed decoding and renderer placement. See the [Apple Silicon assessment](apple-silicon.md) for the separate FTLC branch and native M4 Max results.
+- [JT follow-up](../results/jt-replay.md) covers shared indexing, the reviewed gzip fast paths and two Doom routes. It separates general compiler changes from workload-specific optimizations.
 - [JT speed mode](../results/jt.md) adds opt-in address, scheduling, selection, layout and allocation policies to the standalone compiler. The comparison covers all seven kernels and the shared gzip module.
 
 The [prototype](../results.json) established seven scalar exports and a baseline assembly hash. Address folding used displacement and scaled modes. Ring arithmetic and ready-bit lookup gained most on synthetic tests. FNV alone remained two instructions behind unrolled GCC over 64,768 bytes.

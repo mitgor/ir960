@@ -44,7 +44,7 @@ report["source"] = {
         )
     },
     "gcc": "3.3.6 patched3 -mrp -ffreestanding -O2 and -O2 -funroll-loops, runner -Os -fno-builtin",
-    "ftlc": "17864652475cad8da4daf2b5b71571fd75eecd27",
+    "ftlc": Path("ftlc.rev").read_text().strip(),
     "sha256": {
         str(p.relative_to(out)): digest(p)
         for p in [

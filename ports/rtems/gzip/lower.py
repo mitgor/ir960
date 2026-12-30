@@ -25,7 +25,7 @@ ABI = dict(
 )
 
 
-def generate(out, tuned=False, jt=False):
+def generate(out, tuned=False, jt=False, packed=False, compact=False):
     text = (out / "codec.ir").read_text()
     bodies = {k: definition(text, k) for k in ABI}
     signatures = {k: ("i" * len(v), "i32") for k, v in ABI.items()}
@@ -55,8 +55,20 @@ def generate(out, tuned=False, jt=False):
                 v, k, ABI[k], hashlib.sha256(v.encode()).hexdigest(), signatures, {}
             )
         )
-    (out / "ir.s").write_text("\n".join(lines + data) + "\n")
+    asm = "\n".join(lines + data) + "\n"
+    if tuned and jt:
+        from ports.rtems.gzip.jt_tuned import optimize
+
+        asm = optimize(asm, packed, compact=compact)
+    (out / "ir.s").write_text(asm)
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]), "--tuned" in sys.argv, "--jt" in sys.argv)
+    compact = "--jt-compact" in sys.argv
+    generate(
+        Path(sys.argv[1]),
+        "--tuned" in sys.argv or compact,
+        "--jt" in sys.argv or "--jt-packed" in sys.argv or compact,
+        "--jt-packed" in sys.argv or compact,
+        compact,
+    )

@@ -3,19 +3,28 @@
 set -euo pipefail
 port=$(cd "$(dirname "$0")" && pwd)
 work=${I960_WORK:-"$HOME/Documents/i960-doom-repro-20261129"}
-source_dir=${FTLC_SOURCE:-"$work/src/ftlc"}
+source_dir=${FTLC_SOURCE:-"$port/vendor/ftlc"}
 rev=$(cat "$port/ftlc.rev")
 mkdir -p "$work/var"
 out=$(mktemp -d "$work/var/ir960.XXXXXXXX")
 echo "Build directory $out" >&2
 mkdir "$out/source"
 git -C "$source_dir" archive "$rev" | tar -xf - -C "$out/source"
-cp "$source_dir/ftlc-a64-linux" "$out/source/"
+bootstrap=${FTLC_BOOTSTRAP:-"$source_dir/ftlc-a64-linux"}
+if [[ -z ${FTLC_BOOTSTRAP:-} && ! -f $bootstrap ]]; then
+    bootstrap="$work/src/ftlc/ftlc-a64-linux"
+fi
+cp "$bootstrap" "$out/source/ftlc-a64-linux"
 (
     cd "$out/source"
-    grep '  ftlc-a64-linux$' checksums.txt | shasum -a 256 -c - >&2
+    sha=$(shasum -a 256 ftlc-a64-linux)
+    grep -Fxq "$sha" checksums.txt "$port/tools/bootstrap-0.4.28.sha256" || {
+        echo "FTLC bootstrap checksum mismatch" >&2
+        exit 1
+    }
     chmod +x ftlc-a64-linux
     patch -p1 < "$port/volatile.patch" >&2
+    patch -p1 < "$port/export.patch" >&2
 )
 front=(docker run --rm --pull never --platform linux/arm64 --network none -v "$out/source:/src"
        -v "$port:/port:ro" -w /src -e FTLC_NOCACHE=1 -e CXX=./ftlc-a64-linux alpine:3.22)

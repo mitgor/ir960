@@ -61,6 +61,8 @@ def emit_stack(name, parsed, alu, cmp, loads, stores):
                 emit("lda 64(fp),sp")
                 emit("ret")
                 continue
+            if op.startswith("Tail."):
+                raise ValueError("musttail requires a spill-free register frame")
             if op.startswith("Call."):
                 for i, v in enumerate(a):
                     read(v, f"g{i}")

@@ -3,11 +3,10 @@ import re
 import sys
 from pathlib import Path
 
-from prepare import units
+from experiments.ten.prepare import units
 
 from modules import Module, definition
 
-out = Path(sys.argv[1])
 manifest = Path(__file__).with_name("reviewed.json")
 imports = {
     n: ("i" * a, ty)
@@ -43,35 +42,47 @@ def rename(asm):
 
 
 reviewed = json.loads(manifest.read_text())
-for u, names in units.items():
-    text = (out / (u + ".ir")).read_text()
-    gcc = (out / (u + ".gcc.s")).read_text()
-    for name in names:
-        body = definition(text, name)
-        abi, digest = reviewed[name]
-        tune = ("--tune" in sys.argv or "--three" in sys.argv) and name in (
-            "R_RenderSegLoop",
-            "AM_drawFline",
-        )
-        compact = "--three" in sys.argv and name in (
-            "AM_clipMline",
-            "R_DrawSpanLow",
-            "R_MapPlane",
-        )
-        # Reviewed scalar definitions have separate storage in the v20 image.
-        words = ("_ds_x1", "_ds_x2", "_ds_y") if name == "R_DrawSpanLow" else ()
-        asm = Module(tune=tune, compact=compact, distinct_words=words).compile(
-            body, name, abi, digest, imports, symbols
-        )
-        (out / (name + ".ir.s")).write_text(".text\n" + rename(asm) + "\n")
-        # Extract the selected GCC definition and any referenced diagnostics.
-        body = gcc.split("\t.globl _" + name + "\n")[1]
-        body = re.split(
-            r"^(?:\s*\.align 4$|\s*\.(?:bss|comm|globl)|\s*\.data$)", body, flags=re.M
-        )[0]
-        for label in sorted(set(re.findall(r"\bLC\d+\b", body))):
-            (literal,) = re.findall("^" + label + r":\n(?:\s*\.ascii .*\n)+", gcc, re.M)
-            body += literal
-        (out / (name + ".gcc.s")).write_text(
-            ".text\n.align 4\n.globl _" + name + "\n" + rename(body) + "\n"
-        )
+
+
+def generate(out, dest, mode, jt=False):
+    for u, names in units.items():
+        text = (out / (u + ".ir")).read_text()
+        gcc = (out / (u + ".gcc.s")).read_text()
+        for name in names:
+            body = definition(text, name)
+            abi, digest = reviewed[name]
+            tune = (mode in ("--tune", "--three")) and name in (
+                "R_RenderSegLoop",
+                "AM_drawFline",
+            )
+            compact = mode == "--three" and name in (
+                "AM_clipMline",
+                "R_DrawSpanLow",
+                "R_MapPlane",
+            )
+            # Reviewed scalar definitions have separate storage in the v20 image.
+            words = ("_ds_x1", "_ds_x2", "_ds_y") if name == "R_DrawSpanLow" else ()
+            asm = Module(
+                tune=tune, compact=compact, distinct_words=words, jt=jt
+            ).compile(body, name, abi, digest, imports, symbols)
+            (dest / (name + ".ir.s")).write_text(".text\n" + rename(asm) + "\n")
+            # Extract the selected GCC definition and any referenced diagnostics.
+            body = gcc.split("\t.globl _" + name + "\n")[1]
+            body = re.split(
+                r"^(?:\s*\.align 4$|\s*\.(?:bss|comm|globl)|\s*\.data$)",
+                body,
+                flags=re.M,
+            )[0]
+            for label in sorted(set(re.findall(r"\bLC\d+\b", body))):
+                (literal,) = re.findall(
+                    "^" + label + r":\n(?:\s*\.ascii .*\n)+", gcc, re.M
+                )
+                body += literal
+            (dest / (name + ".gcc.s")).write_text(
+                ".text\n.align 4\n.globl _" + name + "\n" + rename(body) + "\n"
+            )
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    generate(out, out, sys.argv[2] if len(sys.argv) > 2 else "")

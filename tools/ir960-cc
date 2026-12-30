@@ -2,7 +2,7 @@
 # Assemble selected freestanding C exports into one i960 ELF relocatable.
 set -euo pipefail
 if [[ $# -lt 4 || $1 != -o || $2 != *.o ]]; then
-    echo "Usage: $0 -o output.o [--jt] input.c name:signature [...]" >&2
+    echo "Usage: $0 -o output.o [--jt|--jt-next] input.c name:signature [...]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)

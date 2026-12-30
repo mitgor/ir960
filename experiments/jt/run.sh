@@ -6,10 +6,15 @@ tc=${I960_TC:-"${I960_WORK:-$HOME/Documents/i960-doom-repro-20261129}/tc"}
 export PYTHONPATH=. IR960_UNROLL=a
 out=$(mktemp -d "$PWD/build/jt.XXXXXXXX")
 echo "Build directory $out"
+mode=${1:---jt}
+case "$mode" in
+    --jt|--jt-next) ;;
+    *) echo "Expected --jt or --jt-next" >&2; exit 2 ;;
+esac
 exports=(frame_fnv:pi stage_frame:ppi column:pppiii ready_index:i ring_space:iii copy_page:pp checked_page:ppi)
-python3 tools/compile-c.py --jt --save-ir "$out/input.ir" kernels.c "${exports[@]}" > "$out/ir960.s"
+python3 tools/compile-c.py "$mode" --save-ir "$out/input.ir" kernels.c "${exports[@]}" > "$out/ir960.s"
 python3 ir960.py "$out/input.ir" "${exports[@]}" > "$out/default.s"
-python3 experiments/jt/verify.py "$out" --generate
+python3 experiments/jt/verify.py "$out" "$mode" --generate
 docker run --rm --pull never --platform linux/amd64 --network none \
     --user "$(id -u):$(id -g)" -v "$tc:/work/tc:ro" -v "$PWD:/port:ro" -v "$out:/out" \
     -w /out i960-repro-toolchain:22.04 bash -ec '
@@ -20,5 +25,5 @@ docker run --rm --pull never --platform linux/amd64 --network none \
     i960-elf-nm -n probes.elf >probes.sym
     '
 "${IR960_PYTHON:-python3}" bench.py "$out" > "$out/results.json"
-python3 experiments/jt/verify.py "$out"
-cmp results/jt.json "$out/results.json"
+python3 experiments/jt/verify.py "$out" "$mode"
+if [[ $mode == --jt ]]; then cmp results/jt-copy.json "$out/results.json"; fi

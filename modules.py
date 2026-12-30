@@ -8,18 +8,37 @@ allowed to lose high bits here. This mode is separate from the public CLI.
 import hashlib
 import re
 from collections import Counter
+from typing import ClassVar
 
 from ir960 import ALU, CMP, LOAD, STORE, emit_registers
-from validate import parse, require
+from validate import RETURNS_TWICE, parse, require
 
 
 def definition(text, name):
     """Resolve numeric FTLC IDs before checking the reviewed body."""
-    g = dict(re.findall(r"^global (#\d+) (.+)$", text, re.M))
-    s = dict(re.findall(r"^string (#\d+) ([0-9a-f]+)$", text, re.M))
-    (body,) = re.findall(r"^func " + re.escape(name) + r"\(.*?^}", text, re.M | re.S)
-    body = re.sub(r"GlobalAddr (#\d+)", lambda m: "GlobalAddr " + g[m[1]], body)
-    return re.sub(r"StrAddr (#\d+)", lambda m: "StrAddr " + s[m[1]], body)
+
+    def bindings(kind, pattern):
+        entries = re.findall(
+            r"^" + kind + r" (#\d+) (" + pattern + r")$", text, re.MULTILINE
+        )
+        values = dict(entries)
+        require(len(values) == len(entries), f"duplicate {kind} ID")
+        return values
+
+    symbols = {
+        "GlobalAddr": bindings("global", r".+"),
+        "StrAddr": bindings("string", r"[0-9a-f]+"),
+    }
+
+    def resolve(m):
+        kind, key = m.groups()
+        require(key in symbols[kind], f"{name} unresolved {kind} {key}")
+        return kind + " " + symbols[kind][key]
+
+    (body,) = re.findall(
+        r"^func " + re.escape(name) + r"\(.*?^}", text, re.MULTILINE | re.DOTALL
+    )
+    return re.sub(r"(GlobalAddr|StrAddr) (#\d+)", resolve, body)
 
 
 def merge_words(text):
@@ -30,7 +49,7 @@ def merge_words(text):
     have distinct identities. Only the earlier definition can replace a later one.
     """
     lines = text.splitlines()
-    copies = dict(re.findall(r"^  (%\d+):i32 = Copy (%\d+)$", text, re.M))
+    copies = dict(re.findall(r"^  (%\d+):i32 = Copy (%\d+)$", text, re.MULTILINE))
 
     def root(v):
         while v in copies:
@@ -52,7 +71,10 @@ def merge_words(text):
         first = {}
         refined = {}
         for d, (b, expression) in definitions.items():
-            key = (b, map_values(expression, lambda v: classes.get(v, v)))
+            key = (
+                b,
+                map_values(expression, lambda v, classes=classes: classes.get(v, v)),
+            )
             refined[d] = first.setdefault(key, d)
         if refined == classes:
             break
@@ -68,7 +90,14 @@ def merge_words(text):
 
 
 class Module:
-    inverse = {"e": "ne", "ne": "e", "l": "ge", "le": "g", "g": "le", "ge": "l"}
+    inverse: ClassVar = {
+        "e": "ne",
+        "ne": "e",
+        "l": "ge",
+        "le": "g",
+        "g": "le",
+        "ge": "l",
+    }
     tables = (
         {**ALU, "SDiv": "divi", "UDiv": "divo"},
         {**LOAD, "Load.i16": "ldos", "Load.si16": "ldis"},
@@ -135,7 +164,7 @@ class Module:
             kept = []
             for d, op, a in body:
                 symbol = words.get(a[0]) if a else None
-                if op.startswith("Call.") or op in self.tables[2]:
+                if op.startswith(("Call.", "Tail.")) or op in self.tables[2]:
                     if op == "Store.i32" and symbol:
                         pending.pop(symbol, None)
                         seen.pop(symbol, None)
@@ -177,7 +206,7 @@ class Module:
             pred = parents[b]
             seen = available.get(pred[0], {}).copy() if len(pred) == 1 else {}
             for d, op, a in body:
-                if op in self.tables[2] or op.startswith("Call."):
+                if op in self.tables[2] or op.startswith(("Call.", "Tail.")):
                     seen.clear()
                 elif op in self.tables[1]:
                     prev = seen.setdefault((op, a[0]), d)
@@ -278,13 +307,10 @@ class Module:
                 key = tokens.most_common(1)[0][0]
                 result.append(f"lda {self.values[key][1]},r3")
                 lines = [re.sub(key + r"\b", "r3", line) for line in lines]
+        barriers = {"callx _" + name[5:] for name in RETURNS_TWICE}
+        tail_ok = not self.frame and barriers.isdisjoint(lines)
         for line in lines:
-            if (
-                not self.frame
-                and line == "ret"
-                and result
-                and result[-1].startswith("callx ")
-            ):
+            if tail_ok and line == "ret" and result and result[-1].startswith("callx "):
                 result[-1] = "bx " + result[-1][6:]
                 continue
             if m := re.fullmatch(r"mov (@\d+),(\w+)", line):
@@ -310,6 +336,7 @@ class Module:
             and body.startswith(f"func {name}({params}) -> "),
             name,
         )
+        require("GlobalAddr __ftl_weak." not in body, f"{name} unresolved weak import")
         # i64 is FTLC's internal address type. Restrict this conversion to
         # the reviewed low-word operations and reject true wide accesses.
         require(
@@ -321,7 +348,9 @@ class Module:
         # Duplicate a shared comparison at its consumers so each can
         # lower to a fused compare-and-branch without a test register.
         predicates = dict(
-            re.findall(r"^  (%\d+):i32 = ((?:" + "|".join(CMP) + r") .*)$", body, re.M)
+            re.findall(
+                r"^  (%\d+):i32 = ((?:" + "|".join(CMP) + r") .*)$", body, re.MULTILINE
+            )
         )
         counts = Counter(re.findall(r"%\d+", body))
         conditions = Counter(re.findall(r"(?:Select|CondBr) (%\d+),", body))
@@ -334,7 +363,7 @@ class Module:
         aliases = {}
         args = []
         lines = []
-        counter = max(int(x[1:]) for x in counts) + 1
+        counter = max((int(x[1:]) for x in counts), default=-1) + 1
         for line in body.splitlines():
             if line.startswith("b"):
                 seen.clear()
@@ -400,4 +429,11 @@ class Module:
         )
         if self.compact and self.distinct_words:
             self.forward_checked_words(parsed)
-        return emit_registers(name, parsed, False, self, jt=self.jt)
+        return emit_registers(
+            name,
+            parsed,
+            False,
+            self,
+            jt=self.jt,
+            volatile_bytes="Syscall.volatile_write1 " in body,
+        )

@@ -39,9 +39,16 @@ See the [compiler guide](docs/compiler.md) for native Linux, offline use, signat
 
 ## Experimental 80960JT mode
 
-Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See [measurements and tradeoffs](results/jt.md) for the seven kernels and gzip. The default assembly is unchanged.
+Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See the [initial measurements](results/jt.md), [copy and replay study](results/jt-replay.md), [JT cost study](results/jt-cost.md), [automatic code placement](results/jt-auto.md) and [data-cache results on both Doom routes](results/jt-data.md). The default assembly is unchanged.
+
+For the Doom study, use `new` for general JT and `hybrid-auto` for Swift + JT. The [private data layout experiment](results/jt-data.md#preferred-layout-and-regression-check) is opt-in.
 
 ## What has been measured
+
+The [FTLC 0.5.5 port](results/ftlc055.md) preserves both Doom medians below 300,000 instructions and adds checked tail calls and padding clears.
+The [AcceleRAID 160 report](results/card055.md) covers physical gzip timings and a 32–33% gain in complete 3D FPS over unrolled GCC on both Doom routes.
+
+The [FTLC 0.5.3 port](results/ftlc053.md) compares both exporters and optimized GCC on Doom, gzip and RTEMS.
 
 The [seven standalone kernels](results/README.md) test the general backend. The separate [Doom studies](docs/improvements.md) combine 30 selected substitutions with reviewed assembly specializations and engine caches. The rest of the engine still uses GCC.
 

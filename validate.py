@@ -37,7 +37,7 @@ def parse(
     matches = re.findall(
         r"^func " + re.escape(symbol) + r"\(([^)]*)\) -> (\w+) \{\n(.*?)^\}",
         text,
-        re.M | re.S,
+        re.MULTILINE | re.DOTALL,
     )
     require(len(matches) == 1, f"expected one definition of {symbol}")
     params, result, body = matches[0]
@@ -46,6 +46,7 @@ def parse(
         and params == ", ".join("i64" if t == "p" else "i32" for t in abi),
         f"{name} signature {abi}",
     )
+    tails = set()
     blocks, ops, args, phi, edges, succ = {}, {}, {}, {}, defaultdict(list), {}
     locations = {}
     defined = set()
@@ -65,6 +66,15 @@ def parse(
         require(not d or d not in defined, ctx)
         if d:
             defined.add(d)
+        if op == "Syscall.volatile_write1":
+            # Byte-wide padding clears must never become wider RAM stores.
+            require(
+                ty == ("i32" if module else "i64")
+                and tail
+                and re.fullmatch(r"0, %\d+, 0", tail),
+                ctx,
+            )
+            op, d, ty, tail = "Store.i8", None, None, tail[3:]
         if op in ("Syscall.volatile_read4", "Syscall.volatile_write4"):
             require(ty == "i64" and tail and tail.startswith("0, "), ctx)
             tail = tail[3:]
@@ -73,6 +83,10 @@ def parse(
             else:
                 op, d, ty = "Store.i32", None, None
         require(not op.startswith("Call."), ctx)
+        require(not op.startswith("Tail."), ctx)
+        if op == "MustTail":
+            tails.add((b, len(blocks[b])))
+            op = "Call"
         if op == "Call":
             target, _, tail = (tail or "").partition(" ")
             require(
@@ -168,11 +182,12 @@ def parse(
                 )
             if op == "Load.i64":
                 require(ty == "i64", ctx)
-            if ty == "i64" and op == "Mul":
+            if ty == "i64" and op == "Mul" and not jt:
                 require(all(ops.get(v, ("",))[0] == "SExt" for v in a), ctx)
             if ty == "i64":
                 require(
-                    op
+                    (jt and op in ("Sub", "Xor"))
+                    or op
                     in (
                         "And",
                         "Or",
@@ -299,7 +314,7 @@ def parse(
             if op in cmp and any(map(wide, a)):
                 require(all(not var(v) or wide(v) for v in a), ctx)
 
-                def fits(v):
+                def fits(v, op=op):
                     if v in bounded:
                         return True
                     if op.startswith("S"):
@@ -336,8 +351,87 @@ def parse(
                 require(var(a[0]) and ops[a[0]][0] in cmp, ctx)
             if op in loads or op in stores or op in ("Load.i64", "Store.i64"):
                 require(wide(a[0]) != module, ctx)
+    if tails:
+        require(
+            not any(
+                op in RETURNS_TWICE for body in blocks.values() for _, op, _ in body
+            ),
+            "musttail in returns-twice function",
+        )
+        for b, i in tails:
+            body = blocks[b]
+            d, call, a = body[i]
+            require(
+                len(a) <= 8
+                and not call.startswith("Call.ir_indirect")
+                and body[i + 1 :] == [(None, "Ret", [d] if d else [])],
+                "musttail requires a direct register call and immediate return",
+            )
+            body[i] = (d, "Tail." + call[5:], a)
+    if jt:
+        narrow_low_words(blocks, ops, phi)
     combine_wide(blocks, ops, phi)
     return blocks, ops, args, phi, edges, succ
+
+
+RETURNS_TWICE = {
+    "Call." + n for n in ("setjmp", "_setjmp", "sigsetjmp", "__sigsetjmp", "vfork")
+}
+
+
+def narrow_low_words(blocks, ops, phi):
+    """Prove that a wide product or recurrence is observed only modulo 2**32.
+
+    Follow both directions through arithmetic and phi cycles. An address,
+    comparison, wide shift, or other consumer prevents narrowing. Arguments
+    of type i64 are pointers here, so require explicit integer extensions.
+    """
+    allowed = {"Add", "Sub", "Mul", "And", "Or", "Xor", "Phi"}
+    group = {d for d, (op, _, ty) in ops.items() if ty == "i64" and op in allowed}
+    users = defaultdict(list)
+    for body in blocks.values():
+        for d, op, args in body:
+            for v in phi[d] if op == "Phi" else args:
+                if v in group:
+                    users[v].append((d, op))
+    seen = set()
+    for root in group:
+        if root in seen or ops[root][0] not in ("Mul", "Sub", "Xor"):
+            continue
+        pending, component, valid, trunc = [root], set(), True, False
+        while pending:
+            d = pending.pop()
+            if d in component:
+                continue
+            component.add(d)
+            op, args, _ = ops[d]
+            for v in phi[d] if op == "Phi" else args:
+                if v in group:
+                    pending.append(v)
+                elif var(v) and ops[v][0] not in ("SExt", "ZExt"):
+                    valid = False
+            for user, kind in users[d]:
+                if user in group:
+                    pending.append(user)
+                elif kind == "Trunc":
+                    trunc = True
+                else:
+                    valid = False
+        seen.update(component)
+        if valid and trunc:
+            for d in component:
+                op, args, _ = ops[d]
+                ops[d] = (op, args, "i32")
+        else:
+            for d in component:
+                op, args, _ = ops[d]
+                require(
+                    op not in ("Sub", "Xor")
+                    and (
+                        op != "Mul" or all(ops.get(v, ("",))[0] == "SExt" for v in args)
+                    ),
+                    "wide arithmetic escapes the low word",
+                )
 
 
 def combine_wide(blocks, ops, phi):

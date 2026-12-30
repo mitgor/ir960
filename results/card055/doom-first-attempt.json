@@ -1,0 +1,32 @@
+{
+  "status": "incomplete",
+  "variant": "port",
+  "route_frames": 640,
+  "boot_id": "734cf095-4efe-4a74-8968-7470d11c2817",
+  "bdf": "0000:37:09.1",
+  "payload_sha256": "7d11234d94c961389933cc4d7f58277e3e758ccf89371e8333250150c76870d8",
+  "engine_sha256": "5d4a4febf253a67c1862faad65846386813a8b92fcd596c8640f11f57d809237",
+  "wad_sha256": "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d",
+  "source": "Transcribed from the live control snapshot, owner exception and subsequent PCI status reads",
+  "last_observed": {
+    "piatvr": "0xc0704000",
+    "wad_request": 5047,
+    "wad_reply": 5047,
+    "wad_status": 2,
+    "epoch": "0x57a2f5c9",
+    "frame": 297,
+    "ack": 297,
+    "frame_fnv": "0x7effa7c6",
+    "engine_file_fnv": "0xe6a94d18",
+    "eng1_error": 0
+  },
+  "owner_exception": "WAD1 request/reply order mismatch",
+  "subsequent_config_reads": {
+    "pci_id": "0xffffffff",
+    "piatvr": "0xffffffff",
+    "revision": "ff"
+  },
+  "ram1_return_confirmed": false,
+  "flash_writes": 0,
+  "fps": null
+}
