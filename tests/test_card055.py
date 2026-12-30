@@ -64,3 +64,29 @@ class CardTests(unittest.TestCase):
                 receipt.write_text(json.dumps(row | change))
                 with self.assertRaises(ValueError):
                     summarize(trace, receipt, oracle)
+
+    def test_doom_hardware_receipts(self):
+        from experiments.ftlc055.card.doom.summary import summarize
+
+        results = Path(__file__).resolve().parents[1] / "results"
+        oracle = json.loads((results / "ftlc055.json").read_text())
+        boots = set()
+        for n in (640, 2000):
+            for variant in ("o3", "port"):
+                with self.subTest(n=n, variant=variant):
+                    path = results / "card055" / f"doom-{variant}-{n}.json"
+                    row = json.loads(path.read_text())
+                    self.assertEqual(row["frames"], n)
+                    self.assertEqual(row["card"]["ids"], [0x1069, 0x50, 0x1069, 0x54])
+                    self.assertIsNone(row["card"]["driver"])
+                    self.assertTrue(row["cache_upper"] and row["engine_cached"])
+                    self.assertEqual(row["host_frame_fnv"], "native")
+                    self.assertNotIn(row["boot_id"], boots)
+                    boots.add(row["boot_id"])
+                    summary = summarize(None, path, oracle)
+                    reference = oracle["doom"][str(n)]["runs"][variant]
+                    self.assertEqual(
+                        summary["selected"], reference["complete_3d"]["frames"]
+                    )
+                    self.assertGreater(summary["fps_3d"], 0)
+                    self.assertGreater(summary["fps_window"], 0)

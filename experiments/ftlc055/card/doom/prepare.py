@@ -182,7 +182,7 @@ s = replace(
 s = replace(
     s,
     "        write(link, 4, elapsed & 0xffffffff)",
-    """        if elapsed > 200000 or (last_frame and time.monotonic() - card_times[-1] > 15):
+    """        if elapsed > (420000 if stop_after_frames == 2000 else 200000) or (last_frame and time.monotonic() - card_times[-1] > 15):
             shared["stop"].set()
         write(link, 4, elapsed & 0xffffffff)""",
 )
