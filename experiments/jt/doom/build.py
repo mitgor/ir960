@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from experiments.ftlc058.review import reviewed_digest
 from experiments.next import lower as nxt
 from experiments.six.record import sha
 from experiments.swift.lower import generate
@@ -47,7 +48,7 @@ def lower_ir(root, dest, jt):
     manifest = json.loads(Path("experiments/next/reviewed.json").read_text())
     for u, n in nxt.units.items():
         body = definition((root / "next" / (u + ".ir")).read_text(), n)
-        assert nxt.digest(body) == manifest[n]
+        reviewed_digest(n, body, manifest[n])
         if n == "R_DrawPlanes":
             body = nxt.plane_offsets(body)
         asm = Module(extended=True, jt=jt).compile(

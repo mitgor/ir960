@@ -22,7 +22,7 @@ Offline mode reads the HEAD of an existing local checkout. A pinned submodule no
 
 ## Review a candidate
 
-1. Work on a separate branch. Inspect changes to the IR printer, lowering, unrolling, optimizer, checksums and runtime. Keep the submodule and [revision file](../ftlc.rev) in sync. The current release is [0.5.5](https://github.com/rysana-os/ftlc/tree/04df8fc49ed89a7cdd3d308a9ba25953f9fbec10). See the [port and benchmark report](../results/ftlc055.md).
+1. Work on a separate branch. Inspect changes to the IR printer, lowering, unrolling, optimizer, checksums and runtime. Keep the submodule and [revision file](../ftlc.rev) in sync. The current release is [0.5.8](https://github.com/rysana-os/ftlc/tree/5028e2fc99af1d34d73efc2f833dcba5f1f20f1d). See the [port and benchmark report](../results/ftlc058.md).
 2. In a disposable archive, check [volatile.patch](../volatile.patch) first, then [export.patch](../export.patch) and [module.patch](../experiments/ten/module.patch) on top. Verify plain volatile word accesses are distinguishable from atomics, mutable external globals stay mutable and global and string bindings are printed.
 3. Check bootstrap URLs in [the standalone build](../tools/build-frontend.sh) and the [historical reproduction instructions](benchmarks.md). Check the new checksums and license notices. Rebuild the exporter and inspect the IR before updating any reference.
 4. Exercise [rejected inputs](../tests/reject.c), ABI calls, spills, aliases, edge lengths and the seven-kernel comparison. The fixture tests alone exercise saved IR. A new exporter needs fresh C inputs.

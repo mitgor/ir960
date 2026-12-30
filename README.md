@@ -6,14 +6,16 @@ IR960 is an experimental compiler for selected freestanding C functions on Intel
 
 IR960 builds freestanding code without an RTEMS checkout, headers or runtime. [RTEMS](ports/rtems/README.md) is an optional port and a test environment for [kernel functions](ports/rtems/nine/README.md), [gzip](ports/rtems/gzip/README.md) and the [self-hosted subset](ports/rtems/selfhost/README.md).
 
-**Current development** · [80960JT optimization roadmap](ROADMAP.md#80960jt-speed-mode) · [Intel manual findings](docs/i960/optimization.md) · [Six gzip experiments](ports/rtems/gzip/study/README.md)
+**Start here** · [Compiler session handoff](docs/compiler-handoff.md) · [Next compiler experiments](ROADMAP.md#next-compiler-experiments) · [FTLC 0.5.8 port](results/ftlc058.md)
+
+Use this repository for compiler development. Doom is an optional fixed benchmark. The engine, browser, transport and board runtime are developed separately.
 
 ## Try the backend
 
 With Python 3.9 or newer, try a recorded IR input. This path needs only Python and the IR960 files.
 
 ```sh
-git clone https://github.com/mitgor/ir960.git
+git clone --branch ftlc-0.5.8 https://github.com/mitgor/ir960.git
 cd ir960
 python3 ir960.py tests/kernels.ir ring_space:iii
 python3 -m unittest discover -s tests
@@ -39,25 +41,13 @@ See the [compiler guide](docs/compiler.md) for native Linux, offline use, signat
 
 ## Experimental 80960JT mode
 
-Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` to try the backend without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output and optional branch profiles. See the [initial measurements](results/jt.md), [copy and replay study](results/jt-replay.md), [JT cost study](results/jt-cost.md), [automatic code placement](results/jt-auto.md) and [data-cache results on both Doom routes](results/jt-data.md). The default assembly is unchanged.
-
-For the Doom study, use `new` for general JT and `hybrid-auto` for Swift + JT. The [private data layout experiment](results/jt-data.md#preferred-layout-and-regression-check) is opt-in.
+Run `python3 ir960.py --jt tests/kernels.ir copy_page:pp` without a toolchain. The [JT guide](docs/compiler.md#jt-speed-mode) covers C input, ELF output, profiles and the experimental `--jt-next` option. See the [Intel manual findings](docs/i960/optimization.md) for the reasoning behind these passes.
 
 ## What has been measured
 
-The [FTLC 0.5.5 port](results/ftlc055.md) preserves both Doom medians below 300,000 instructions and adds checked tail calls and padding clears.
-The [AcceleRAID 160 report](results/card055.md) covers physical gzip timings and a 32–33% gain in complete 3D FPS over unrolled GCC on both Doom routes.
+The [0.5.8 standalone comparison](results/ftlc058.md) covers seven kernels, with 540 checks per backend. Six use fewer instructions than patched GCC 3.3.6 at `-O2 -funroll-loops`. FNV costs two more instructions by default and one more in JT mode. Both IR960 modes span 1,296 bytes against 1,344 for unrolled GCC and 528 for plain `-O2`.
 
-The [FTLC 0.5.3 port](results/ftlc053.md) compares both exporters and optimized GCC on Doom, gzip and RTEMS.
-
-The [seven standalone kernels](results/README.md) test the general backend. The separate [Doom studies](docs/improvements.md) combine 30 selected substitutions with reviewed assembly specializations and engine caches. The rest of the engine still uses GCC.
-
-| Complete 3D frame | IR960 median instructions | Optimized GCC median | IR960 emulator FPS | GCC emulator FPS |
-|---|---:|---:|---:|---:|
-| Long route | 324,697 | 692,174.5 | 101.28 | 58.17 |
-| Short route | 316,142 | 701,602 | 87.09 | 52.45 |
-
-The GCC reference is patched3 GCC 3.3.6 at `-O2 -funroll-loops`. The [latest Doom study](results/swift.md) trained its lighting profile on both timed routes. FPS measures host interpreter throughput. Physical card performance remains unverified. Patched GCC remains the production compiler. See [reproduction requirements](docs/benchmarks.md) and [raw measurements](results/swift.json).
+The [integration study](results/ftlc055.md) uses `-O3 -funroll-loops` for gzip, RTEMS and the fixed Doom benchmark. These workloads include reviewed specializations. The [hardware report](results/card055.md) and [emulator measurements](docs/compiler-handoff.md#baselines-and-decisions-to-preserve) cover different timing boundaries. The 0.5.8 port preserved the measured code.
 
 ## Find your way around
 

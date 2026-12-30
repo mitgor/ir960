@@ -3,8 +3,8 @@ import re
 import sys
 from pathlib import Path
 
+from experiments.ftlc058.review import reviewed_digest
 from experiments.ten.prepare import units
-
 from modules import Module, definition
 
 manifest = Path(__file__).with_name("reviewed.json")
@@ -50,7 +50,8 @@ def generate(out, dest, mode, jt=False):
         gcc = (out / (u + ".gcc.s")).read_text()
         for name in names:
             body = definition(text, name)
-            abi, digest = reviewed[name]
+            abi, original = reviewed[name]
+            digest = reviewed_digest(name, body, original)
             tune = (mode in ("--tune", "--three")) and name in (
                 "R_RenderSegLoop",
                 "AM_drawFline",

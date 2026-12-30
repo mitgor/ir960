@@ -49,7 +49,7 @@ elif [[ ${IR960_OFFLINE:-0} == 1 ]]; then
     echo "Missing offline bootstrap $bootstrap" >&2
     exit 1
 else
-    curl -fsSL "https://rysana.com/ftlc/releases/0.5.5/$name" -o bootstrap
+    curl -fsSL "https://rysana.com/ftlc/releases/0.5.8/$name" -o bootstrap
 fi
 python3 - "$name" "$root/tools/bootstrap-0.4.28.sha256" <<'PY'
 import hashlib, pathlib, sys
