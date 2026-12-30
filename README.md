@@ -46,6 +46,7 @@ For the Doom study, use `new` for general JT and `hybrid-auto` for Swift + JT. T
 ## What has been measured
 
 The [FTLC 0.5.5 port](results/ftlc055.md) preserves both Doom medians below 300,000 instructions and adds checked tail calls and padding clears.
+The [AcceleRAID 160 report](results/card055.md) covers physical gzip timings and the incomplete Doom trial.
 
 The [FTLC 0.5.3 port](results/ftlc053.md) compares both exporters and optimized GCC on Doom, gzip and RTEMS.
 
