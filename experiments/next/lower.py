@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+from experiments.ftlc058.review import reviewed_digest
 from experiments.next.prepare import units
 from modules import Module, definition
 from validate import require
@@ -110,7 +111,7 @@ if __name__ == "__main__":
     reviewed = json.loads(Path(__file__).with_name("reviewed.json").read_text())
     for unit, name in units.items():
         text = definition((out / (unit + ".ir")).read_text(), name)
-        require(digest(text) == reviewed[name], name)
+        reviewed_digest(name, text, reviewed[name])
         if name == "R_DrawPlanes":
             text = plane_offsets(text)
         (out / (name + ".gcc.s")).write_text(

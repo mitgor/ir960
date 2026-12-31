@@ -1,12 +1,30 @@
-# IR960 roadmap
+# IR960 compiler roadmap
 
-[Project home](README.md) · [Documentation](docs/README.md) · [All studies](docs/improvements.md)
+[Session handoff](docs/compiler-handoff.md) · [Compiler guide](docs/compiler.md) · [Test matrix](docs/benchmarks.md) · [Completed studies](docs/improvements.md)
+
+IR960 is a freestanding i960 compiler. Its primary target is the 80960JT core in the 80960RS. Keep the standard compiler usable from a clean checkout. Use representative applications as fixed tests. Runtime, engine and board development have separate owners and workspaces.
+
+## Current baseline
+
+- [x] Establish the standalone Python backend, C exporter, ELF driver, optional RTEMS port and [architecture references](docs/i960/README.md).
+- [x] Merge the [FTLC 0.5.5 baseline](results/ftlc055.md) in [PR #2](https://github.com/mitgor/ir960/pull/2). Capture [physical measurements](results/card055.md) separately from emulator results.
+- [x] Port [FTLC 0.5.8](results/ftlc058.md) on `ftlc-0.5.8`. Preserve address typing, verify unsigned intervals and check code identity against the previous study. Both JT modes reproduce the [seven-kernel run](results/ftlc058/jt.json).
+- [x] Verify the 0.5.8 exporter on [Linux x86-64 in CI](https://github.com/mitgor/ir960/actions/runs/52859179306) and [Linux arm64 locally](results/ftlc058.md). Both reproduced the seven-kernel assembly hash.
+
+## Next compiler experiments
+
+Work in this order. A successful experiment includes a small reproducer, a negative test that exercises the fallback, a comparison with previous IR960 and optimized GCC, and a written decision. Leave speculative passes opt-in.
+
+1. **Unsigned intervals and selects.** Extend the [range probe](experiments/ftlc058/range.c) to nonconstant bounds, signed crossings and intervals touching zero or UINT32_MAX. Record the optimized SSA and first unsupported form. Try a general lowering only where operand evaluation, wraparound and condition-code use are proven equivalent. Check both branch outcomes and a forced spill.
+2. **Pointer provenance.** Carry argument and result kinds from the exporter through validation. Cross-check them against explicit ABI signatures. Exercise pointer phis, integer truncation, casts and mixed calls. Keep the current i64 SSA distinction until an equally strict replacement passes.
+3. **Loop setup and register pressure.** Inspect the one-instruction FNV gap between JT and unrolled GCC O2. Try reusable address or induction simplification. Check zero trips, short tails, 24 live values, nested calls and cyclic copies. Reject extra spills or larger hot loops that erase the saving.
+4. **Memory traffic.** Profile stores and reloads in independent copy, fill and codec inputs. Evaluate alignment-aware loop versioning and spill placement. Require byte-for-byte output, unchanged volatile traces and fewer modeled misses without a throughput loss. Report the gzip decode write-miss gap separately.
+5. **Scheduling and layout.** Compare load-use spacing, branch fall-through and code alignment with training and test profiles kept separate. Vary link addresses and report I misses, D misses, text span and peak memory. Recheck previously [rejected placements](results/jt-offset.md) before proposing a default.
+6. **Cross-target qualification.** Run GCC callers and callees, recursion, register-window pressure and the optional RTEMS kernel tests. Track [subset self-hosting](ports/rtems/selfhost/README.md) independently from porting the full optimizer. Obtain separate hardware evidence before claiming cycle or board throughput improvements.
 
 ## 80960JT speed mode
 
-IR960 owns its frontend interface, validation, instruction selection, register allocation and ELF driver. The core must keep working in a fresh checkout with no external RTEMS tree. Platform startup, kernel archives, RTEMS tests and board-specific workloads belong under [ports/rtems](ports/rtems/README.md). This keeps the compiler usable for bare metal and other operating systems.
-
-**Goal** — offer an explicit JT speed mode while retaining the default assembly and its recorded hashes. The target is the 80960JT core integrated in the 80960RS. [Intel manual findings](docs/i960/optimization.md) motivate the work. The [gzip probes](ports/rtems/gzip/study/README.md) saved 20.35% of guest instructions using codec-specific rewrites. Track those separately from compiler-wide results.
+Default output stays stable. [`--jt`](docs/compiler.md#jt-speed-mode) and [`--jt-next`](docs/compiler.md#experimental-jt-extensions) are explicit options. The [manual findings](docs/i960/optimization.md) guide these policies.
 
 | Work item | First implementation | Evidence required before wider use |
 |---|---|---|
@@ -17,37 +35,9 @@ IR960 owns its frontend interface, validation, instruction selection, register a
 | 5. Instruction costs | Avoid expensive microcoded register moves and mask merges where simple instructions fit. | Compare linked size, instruction cache pressure and real timing before adopting a default. |
 | 6. Register allocation | Prefer safe globals for multiply results and avoid r3 for long operations. | Preserve ABI, test recursion, argument windows and pressure, measure deep calls and interrupt latency on hardware. |
 
-### Evaluation and release
-
-- [x] Publish the independent compiler and [object driver](tools/ir960-cc) with RTEMS as an optional consumer.
-- [x] Make the six initial policies available through [`--jt`](docs/compiler.md#jt-speed-mode) in the IR, C and object drivers. Preserve old commands and default hashes.
-- [x] Compare the [seven standalone kernels](results/jt.md) against the default and optimized GCC. Record instruction counts and linked spans. Keep executed work separate from physical timing.
-- [x] [Remove extra page-copy updates](results/jt-replay.md) by sharing one scaled index across both streams. Preserve the existing trip count and volatile access sequence.
-- [x] Rebuild the reviewed gzip module with [general policies](results/jt.md#gzip), verify every stream and measure it separately from the six hand-specialized probes.
-- [x] Integrate the [reviewed JT gzip build](ports/rtems/gzip/jt_tuned.py) with reusable CRC, clear and match kernels. Check the original experimental baseline and count cache misses.
-- [x] Try load scheduling in the [Doom shaded span](experiments/swift/planes.py). Check both routes with [plain and unrolled GCC controls](results/jt-replay.md), complete-frame medians, cache events, memory and FPS.
-- [x] [Isolate Doom link placement](results/jt-cost.md) with identical instruction sequences and restored renderer addresses.
-- [x] [Reduce JT data-cache misses](results/jt-data.md) using aligned block copies, adjacent duplicate byte stores and automatic placement of private rendering data. Replay both routes against the previous auto-placed builds and optimized GCC.
-- [x] [Retain the previous Swift + JT layout](results/jt-data.md#preferred-layout-and-regression-check) and flag regressions separately on both Doom routes. Keep private data placement available for experiments.
-- [x] [Choose JT link order automatically](results/jt-auto.md) from short instruction traces. Compare ordinary and hand-placed images on both routes without increasing text size.
-- [x] [Pack gzip decoder stores](ports/rtems/gzip/jt_tuned.py) while preserving sequential overlap and partial-word padding.
-- [x] Add [JT instruction weights](jt.py) and select wider fills with alignment guards. Compare both routes and all four gzip cases.
-- [x] Add [six opt-in JT extensions](results/jt-next.md) and evaluate specialized builds against the previous IR960 and unrolled GCC -O3. Reach both complete 3D medians below 300,000 instructions with no route losing median FPS. Record the instruction-cache cost and rejected variants.
-- [x] [Test compact wall, span and sprite paths](results/jt-icache.md) against the current renderer and unrolled GCC. Reject all three timed variants because both routes lost FPS.
-- [x] [Reduce instruction misses with shared span dispatch](results/jt-wide.md) while keeping both complete-frame medians below 300,000 and preserving median emulator FPS against `dae49b0`.
-- [x] [Test shorter loops and data placement](results/jt-balance.md) on both Doom routes and a separate script. Recover the cache losses in the experiment. Keep the shared-table build because median FPS fell.
-- [x] [Isolate data placement on the shared-table renderer](results/jt-offset.md). Record process CPU and elapsed time. Reject the shift after a long-route median FPS loss despite fewer data misses.
-- [ ] [Retest automatic Doom data placement on an idle host](results/jt-offset.md#idle-host-retest). Record host load and CPU share for all four pairs per route. Require unchanged instruction counts and instruction misses, fewer data misses, sub-300,000 medians and no FPS loss on either route.
-- [ ] Measure the instruction footprint of the extra decoder paths on independent corpora. Check hardware timing before changing defaults.
-- [ ] Compare RTEMS kernel and native compiler paths. Evaluate generated code on a physical 80960RS before enabling speed policies by default. Keep physical cycles, emulator FPS and guest instruction counts distinct.
-
-## FTLC 0.5.5
-
-- [x] [Six port steps](results/ftlc055.md) cover loop bounds, control flow, mandatory tail calls, C compatibility, external symbols and low-word arithmetic. Both Doom routes kept their previous guest images.
+See the [initial JT study](results/jt.md), [shared indexing](results/jt-replay.md), [instruction costs](results/jt-cost.md), [automatic placement](results/jt-auto.md) and [later passes](results/jt-next.md). Application-specific experiments remain historical evidence.
 
 ## Earlier milestones
-
-**First release goal** — Link one IR960-compiled function into a GCC-built i960 application, reproduce its outputs exactly, and measure the effect on the whole application. Keep GCC as the default and make each substitution reversible at link time.
 
 ## 0. Baseline established on 2026-12-27
 
@@ -81,38 +71,10 @@ The [interface limits](docs/compiler.md#signatures) still apply. Physical regist
 
 ## 4. Test mixed builds offline
 
-- [x] Link the original RAM1 staging loop, an extracted GCC helper and the same helper built by IR960. Verify every page, chained FNV, sequence, ACK, STOP and the host save regressions.
-- [x] Replace one actual Doom renderer symbol. The mixed image matched 168/168 and 2,000/2,000 frame hashes with 2.11% and 1.97% fewer executed instructions per frame.
-- [x] Expand to eight Doom functions and compare the same extracted C bodies against GCC with loop unrolling. Check the two newlib routines separately. The [engine study](results/engine.md) records direct tests, dynamic coverage and every replay configuration.
-- [x] [Profile remaining GCC functions and compile the next ten](results/top10.md). Compare the new ten in isolation and all twenty substitutions together. Measure host replay FPS separately from target instructions.
-- [x] [Tune `AM_drawFline` and `R_RenderSegLoop`](results/tune.md). Compare loads, branches and total instructions with both previous compilers. Check the mixed selection against an independent replay.
-- [x] [Optimize `AM_clipMline`, `R_DrawSpanLow` and `R_MapPlane`](results/three.md). Check per-function instructions and memory traffic, compare the last three substitutions against GCC in isolation and time all twenty on a new route.
-- [x] [Profile remaining GCC functions in the twenty-function image](results/next.md). Compile the next ten engine functions. Check each linked definition directly and compare emulator throughput against both GCC controls.
-- [x] [Optimize the four remaining renderer functions](results/four.md). Reuse sprite bounds and wall setup values, unroll plane traversal and move the zero-vector check in `R_PointToAngle`. Compare matched builds with separate accounting for `abs`, modeled cache misses and emulator FPS.
-- [x] [Optimize six hot functions in the 30-function engine](results/six.md). Specialize column addressing, span loops, wall state, fixed multiply, memory fills and screen copies. Validate exact accesses and compare both the previous IR960 build and optimized GCC controls.
-- [x] [Optimize memory copies, columns, fixed multiplication, spans, automap walls and patch drawing](results/cross.md). Account for inlined work across callers and callees. Rebuild both controls and measure each order of the three emulator builds.
-- [x] [Test paired pixels, texture reuse, post bounds, spans, short copies and cached automap walls](results/pairs.md). Beat 200,000 instructions per frame on the long replay. Separate the compiler-only profile and compare 3D views with automap frames.
-- [x] [Optimize the 3D renderer](results/views.md). Measure renderer and complete-frame instructions and FPS separately. Both routes average below 400,000 instructions in the renderer.
-- [x] [Bring the mean cost of complete 3D frames below 400,000 instructions on both routes](results/frames.md). Measure the five loop changes separately from stationary background reuse.
-- [x] [Lower the median complete 3D frame below 400,000 instructions on both routes](results/median.md). Specialize the low-detail plane and wall paths and compare all three builds across six FPS rounds.
-- [x] [Bring the median below 375,000 instructions on both routes](results/fast.md). Profile slow frames, specialize spans, solid walls and masked posts, index sprite visibility and compare FPS against previous IR960 and optimized GCC.
-- [x] [Bring the median below 350,000 instructions on both routes](results/lean.md). Verify complete-frame FPS and separate instruction, data-read and data-write misses. Shift wall code to reduce conflicts and test lighting reuse under cache pressure.
-- [x] [Reduce the wall-lighting cache and write misses](results/slim.md). The smaller banks and 16-bit counters saved 471.2 KiB of zero-initialized memory. The linked image saved 447.2 KiB including code and alignment.
-- [x] [Bring the median complete 3D frame below 325,000 on both routes](results/swift.md). The medians reached 324,697 and 316,142. Total modeled misses and linked memory fell on both routes.
-- [ ] Reduce the instruction misses from the longer span and column loops. Validate the lighting profile on an independent route and check that the long route keeps its 303-instruction margin.
-- [ ] Reduce the lighting cache footprint and conflict misses. Check flat, lighting and opaque cache memory against the card layout. Measure the effect on the 90th percentile and emulator FPS.
-- [ ] Reduce the instruction-cache cost of the new loops. Test the compiler-only path against the same 200,000 target, including a separate route dominated by 3D views.
-- [ ] Generalize the reviewed passes for other compiler schedules. Prove alignment, aliasing and register liveness before applying them to new inputs. Check the effect of wide memory operations and extra branches on hardware.
-- [ ] Review the remaining angle argument moves and the data read misses of the 30-function image before selecting functions for card tests.
-- [ ] Add a replay that reaches `P_AproxDistance` and `M_ClearBox` after warm-up. Test the current SAV1 engine separately before drawing conclusions about its performance.
-- [x] Compare the actual key FIFO slot calculation against GCC inlined and out of line, exercise the native FIFO test and run the host suite.
+Use the [benchmark protocol](docs/compiler-handoff.md#baselines-and-decisions-to-preserve). Begin with the seven independent kernels, then add gzip and RTEMS as applicable. Doom serves only as an optional fixed regression workload. Check ordinary generated objects separately from the mixed image. Require matching hashes, median complete 3D counts below 300,000 and no median FPS regression on either route. Record host load and repeat inconclusive timings. Keep the existing selection when a candidate fails.
 
-The [study](results/study.json) records hashes and counts. Keep the two experiments separate. The RAM1 images share the original SAV1 engine, while the renderer comparison uses the v20 offline engine.
+The [chronological index](docs/improvements.md) preserves earlier application results, including the distinction between whole replays, renderer-only work and complete 3D frames.
 
 ## 5. Qualify on the AcceleRAID 160
 
-- [x] Prepare the [RAM1 comparison](results/README.md#card-session) and reproduce the original padded SAV1 payload exactly.
-- [ ] When the card is online, verify the live card, firmware and loader state. Alternate the original GCC and mixed RAM1 runners with matched settings. Record card timing, delivery timing, correctness, STOP and drain.
-- [ ] Decide whether to retain the substitution from repeated measurements. The emulator supplies no physical timing evidence. Keep GCC as the production default until qualification.
-
-No card access is required by the study. Firmware, flash and the production build remain unchanged.
+The [0.5.5 board report](results/card055.md) is a reference for two workloads. Full ABI, deep register-window spills and interrupt behavior still need qualification. Keep board operations in the separate platform project. Record the compiler revision, flags, binary hashes and timing boundaries here when independently measured.

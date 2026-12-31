@@ -2,6 +2,10 @@
 
 [Documentation](docs/README.md) · [Roadmap](ROADMAP.md) · [Benchmark guide](docs/benchmarks.md)
 
+## Scope
+
+Read the [compiler handoff](docs/compiler-handoff.md). Use Doom only as a fixed benchmark. Reduce observations to standalone tests and make compiler changes applicable to unrelated inputs. Keep engine, playback, transfer, browser and hardware changes in the platform project.
+
 ## Local checks
 
 Run the fast suite from the repository root. The tests use saved IR, synthetic inputs and temporary files. Git-dependent checks skip when Git is unavailable.

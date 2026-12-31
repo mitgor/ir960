@@ -5,9 +5,9 @@ import platform
 import sys
 from pathlib import Path
 
+from experiments.ftlc058.review import verify_renderer
 from experiments.jt.doom.record import analyze, read, sha
 from experiments.jt.icache.offset_report import cpu_samples
-from modules import definition
 
 
 def passes(port, baseline):
@@ -24,16 +24,7 @@ def record(d, w):
     oracle = read(Path("results/swift.json"))
     timed = w / "timed"
     same = sha(timed / "sparse.o") == sha(timed / "port.o")
-    units = {
-        "r_draw": ("R_DrawSpanLow", "R_DrawColumnLow"),
-        "r_plane": ("R_DrawPlanes", "R_MapPlane"),
-        "r_things": ("R_DrawMaskedColumn",),
-        "r_segs": ("R_RenderSegLoop", "R_StoreWallRange"),
-    }
-    for unit, names in units.items():
-        prev, now = [(path / (unit + ".ir")).read_text() for path in (d, w / "new")]
-        for name in names:
-            assert definition(prev, name) == definition(now, name), name
+    verify_renderer(d, w / "new")
     assert sha(w / "gcc-doom/o3.o") == sha(timed / "o3.o")
     checks = {
         key: read(w / "verify" / (key + ".json"))

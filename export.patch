@@ -15,7 +15,7 @@
          for (auto [g, u] : undefined) {
 --- a/src/front/sema_library.cpp
 +++ b/src/front/sema_library.cpp
-@@ -4749,3 +4749,10 @@
+@@ -4424,3 +4424,10 @@
              }
 -            seq = comma(seq, rt_call("memset", {cast(at, ptr(void_type)), int_lit(0, int_type), int_lit(i64(j - i), long_type)}, loc));
 +            // The wasm32 memset expander permits unaligned words. Keep small
@@ -27,3 +27,22 @@
 +                seq = comma(seq, assign(deref(dst, loc), int_lit(0, int_type)));
 +            }
          }
+--- a/src/ir/host_names.cpp
++++ b/src/ir/host_names.cpp
+@@ -9 +9,3 @@
+-static bool narrow_pointer(const Type* t) { return target_ptr_size == 4 && t->kind == TypeKind::Ptr; }
++// IR960 consumes typed SSA before wasm emission. Preserve address operands
++// and returns as i64 so the validator can distinguish them from i32 words.
++static bool narrow_pointer(const Type*) { return false; }
+--- a/src/ir/inline.cpp
++++ b/src/ir/inline.cpp
+@@ -2539 +2539,2 @@
+-                if (!ok && !vector_only && site_cold() && gs <= const_arg_inline_limit && size < cap && !recursive[gi]
++                if (!ok && !vector_only && site_cold() && gs <= const_arg_inline_limit && size < cap && !recursive[gi]
++                    && !std::getenv("IR960_REVIEWED_GZIP")
+--- a/src/ir/simplify.cpp
++++ b/src/ir/simplify.cpp
+@@ -2331 +2331,2 @@
+-                    const bool uns = min(p->op, q->op) >= Op::Ult && max(p->op, q->op) <= Op::Uge;
++                    const bool uns = min(p->op, q->op) >= Op::Ult && max(p->op, q->op) <= Op::Uge
++                        && !std::getenv("IR960_REVIEWED_GZIP");

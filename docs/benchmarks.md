@@ -1,18 +1,22 @@
 # Benchmarks and reproduction
 
-[Documentation](README.md) · [Optimization history](improvements.md) · [Latest study](../results/swift.md) · [Roadmap](../ROADMAP.md)
+[Documentation](README.md) · [Optimization history](improvements.md) · [Latest study](../results/ftlc058.md) · [Roadmap](../ROADMAP.md)
 
-See the [FTLC 0.5.5 comparison](../results/ftlc055.md) for both Doom routes, gzip and RTEMS.
+Begin with the [standalone compiler checks](compiler-handoff.md#first-checks). Use the [FTLC 0.5.5 comparison](../results/ftlc055.md) as the historical control for optional application tests. Keep benchmark sources, runtime, inputs and timing boundaries fixed when measuring a compiler change.
+
+See the [i960 Doom benchmark guide](doom-benchmark.md) for the frozen inputs, offline replay, four-round comparison and hardware rate calculation. The [gzip harness](../ports/rtems/gzip/README.md) remains an independent compiler benchmark.
 
 ## Choose a test
 
 | Command | What it exercises | Additional inputs |
 |---|---|---|
 | `python3 -m unittest discover -s tests` | Baseline assembly, rejection tests, compiler passes and tooling | Python, with Git for local repository checks |
+| `bash experiments/ftlc058/verify.sh` | Pinned scalar exporter, assembly hash and 16,408 unsigned checks | Offline bootstrap, cached images and `I960_TC` |
+| `bash experiments/jt/run.sh --jt` or `--jt-next` | Compiled kernels and JT probes | Built exporter, cached cross image and `I960_TC` |
 | `./run.sh` | Seven kernels, assembly, linking and interpreter checks against two GCC controls | FTLC, PyPy, Docker images and cross-toolchain |
 | `./run.sh --study` | Unroll policies, calls, spills, mixed runner and save tests | [RAM1 and SAV1 inputs](../results/README.md#reproduce-the-study) |
 | `./run.sh --engine` | Selected engine and newlib functions | [Prepared v20 workspace](../results/engine.md#reproduce-offline) |
-| `./run.sh --swift` | Full chain to the latest linked experiment | v20 plus [headers and replay inputs](../results/top10.md#verification-and-reproduction) |
+| `./run.sh --swift` | Historical chain through the Swift experiment | v20 plus [headers and replay inputs](../results/top10.md#verification-and-reproduction) |
 
 The [full switch index](improvements.md#all-studies-in-order) links intermediate reports and raw data. The build directory printed on stderr retains generated code, maps, object files and measurements. Keep it outside Git.
 
@@ -20,16 +24,16 @@ The [full switch index](improvements.md#all-studies-in-order) links intermediate
 
 - **Instructions** count guest operations executed by [i960fast.py](../i960fast.py). The instruction and data cache counters are model events. Their sum gives no weighting to stall costs.
 - **Whole replay** includes automap frames. **Renderer** measures the view routine. **Complete 3D frame** selects frames calling that routine and counts game logic, rendering, HUD and presentation for the whole frame.
-- **FPS** in the latest study divides selected frames by their summed elapsed host time in each trial. The report takes the median of six trials in balanced order. Timing includes frame hashing. PyPy compilation and host scheduling can affect it.
+- **Emulator FPS** in the [0.5.5 study](../results/ftlc055.md) divides selected frames by their summed elapsed host time in each trial. The report takes the median of four trials in balanced order. Timing includes frame hashing. PyPy compilation and host scheduling can affect it.
 - **Memory** reports the linked image with alignment gaps, separately from the guest heap. Instruction count can fall while code grows.
 
-The latest timing excludes eight warm-up frames. It selects 750 views from the 2,000-frame script and 413 from the 640-frame script. [Frame selection and timing](../experiments/views/profile.py) and [link and replay checks](../experiments/swift/record.py) keep the builds comparable. The [lighting profile](../experiments/swift/train.py) used both timed routes. On the long route the median cleared the target by 303 instructions, while the 90th percentile remained 474,669. GCC still had the smallest linked footprint.
+The 0.5.5 protocol excludes eight warm-up frames and selects 750 views from the 2,000-frame script and 413 from the 640-frame script. [Frame selection](../experiments/views/profile.py) and [the comparison driver](../experiments/ftlc055/record.py) define the measurement. These are development routes. The historical [lighting profile](../experiments/swift/train.py) used both. Use held-out inputs to check generality.
 
-The engine uses the pinned Freedoom data and low-detail 160 × 168 logical viewport. All 3,320 visible hashes across four scripts matched in the latest study. This checks visible output on those inputs. Hidden state, other maps, card timing, PCI stalls and firmware behavior require independent tests.
+The Doom benchmark uses pinned Freedoom data and a low-detail 160 × 168 logical viewport. Its mixed image includes application-specific optimizations. Report ordinary compiler output separately. The [board timings](../results/card055.md) include frame delivery. The [0.5.8 study](../results/ftlc058.md) compares generated code without repeating those timings.
 
 ## Measured results
 
-[Current results and hashes](../results/current.json) from 2026-12-27. Each configuration passed 540 differential checks against Python reference outputs, including 16 invocations through a separately compiled [GCC caller](../caller.c). GCC 3.3.6 (patched3) uses `-mrp -ffreestanding`. The hot configuration adds `-funroll-loops` to `-O2`. IR960 uses FTLC `-O2` and the adaptive unrolling policy. Counts include function entry and return. A negative delta means fewer executed i960 instructions than hot GCC.
+The [original table](../results/current.json) from 2026-12-27 matches the [0.5.8 default run](../results/ftlc058/default.json) in counts, sizes and assembly hashes. Each configuration passed 540 differential checks against Python reference outputs, including 16 invocations through a separately compiled [GCC caller](../caller.c). GCC 3.3.6 (patched3) uses `-mrp -ffreestanding`. The hot configuration adds `-funroll-loops` to `-O2`. IR960 uses FTLC `-O2` and the adaptive unrolling policy. Counts include function entry and return. A negative delta means fewer executed i960 instructions than hot GCC.
 
 | Standalone workload | GCC O2 | GCC hot | IR960 | vs hot |
 |---|---:|---:|---:|---:|
@@ -47,27 +51,17 @@ The [workloads](../kernels.c) are stand-alone approximations. The word loops mod
 
 ## Reproduce on the Apple silicon development Mac
 
-The full comparison needs Python 3, PyPy 3, Git, Docker with the local images `alpine:3.22` (arm64) and `i960-repro-toolchain:22.04` (amd64), and the i960 reproduction workspace. It uses `$I960_WORK/tc/patched3/bin` for GCC and binutils and `$I960_WORK/var` for output. See the [source project notes](https://github.com/mitgor/i960-rtems/blob/1b5617c57d8508073d1017426043f6e8870f1d66/docs/research/i960-doom-offline-profiler/MAC-REPRODUCTION-20261129.md) for the toolchain configuration. The prepared objects and Docker toolchain image are external dependencies. This historical workflow uses its own FTLC checkout and bootstrap. The standalone frontend build is independent.
+The full comparison needs Python 3, PyPy 3, Git, Docker with the local images `alpine:3.22` (arm64) and `i960-repro-toolchain:22.04` (amd64), and the i960 reproduction workspace. It uses `$I960_WORK/tc/patched3/bin` for GCC and binutils and `$I960_WORK/var` for output. See the [source project notes](https://github.com/mitgor/i960-rtems/blob/1b5617c57d8508073d1017426043f6e8870f1d66/docs/research/i960-doom-offline-profiler/MAC-REPRODUCTION-20261129.md) for the toolchain configuration. The prepared objects and Docker toolchain image are external dependencies. The standalone frontend build is independent.
 
-If the FTLC checkout and bootstrap are missing, prepare them once in that workspace.
-
-```sh
-export I960_WORK="$HOME/Documents/i960-doom-repro-20261129"
-export FTLC_SOURCE="$I960_WORK/src/ftlc"
-mkdir -p "$I960_WORK/src" "$I960_WORK/var"
-git clone https://github.com/rysana-os/ftlc.git "$FTLC_SOURCE"
-curl -fLsS https://rysana.com/ftlc/releases/0.5.5/ftlc-a64-linux -o "$FTLC_SOURCE/ftlc-a64-linux"
-```
-
-Run the full benchmark from this repository and compare the report with the baseline.
+Use the initialized submodule and set `FTLC_BOOTSTRAP` to a verified arm64 Linux bootstrap. Set `I960_WORK` to a directory containing `tc/patched3/bin` and a writable `var` directory. The kernel comparison needs no application sources.
 
 ```sh
 set -o pipefail
-./run.sh | diff -u results/current.json -
+./run.sh | diff -u results/ftlc058/default.json -
 ```
 
 An exact match produces no diff. Set `IR960_UNROLL=2` for the original unroll decisions, `4` or `8` for larger bodies, or `a` for the default adaptive policy. The [initial report](../results.json) preserves the old IR hash. Its assembly hash still matches the factor-two fixture.
 
 Run `./run.sh --engine` for the [eight-function engine benchmark](../results/engine.md). This uses the pinned local v20 Doom sources, newlib and Freedoom. It compares the original GCC build, the prior column substitution, three column policies in the wider IR960 build and matched GCC rebuilds with and without two runtime substitutions.
 
-Run `./run.sh --study` for the kernel policies, mixed builds and application replays. See [additional local inputs and outputs](../results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against the pinned 0.5.5 or 0.4.28 checksums, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.
+Run `./run.sh --study` for the kernel policies, mixed builds and application replays. See [additional local inputs and outputs](../results/README.md#reproduce-the-study). The script archives the pinned commit, checks the bootstrap against the pinned 0.5.8 or 0.4.28 checksums, applies the patch to the temporary copy and builds the modified compiler. Both build containers run without networking. The printed local directory holds the complete IR, assembly, ELF, disassembly and JSON. Keep generated builds outside Git. Review any assembly changes against the execution results before updating the baseline and its test fixture. To try another kernel, add its ABI to the exports in run.sh, add its C definition to kernels.c and supply a reference test in bench.py.

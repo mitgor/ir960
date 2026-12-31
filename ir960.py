@@ -1,4 +1,4 @@
-"""Experimental scalar i960 backend for FTLC 0.5.5 --emit-ir reactor exports.
+"""Experimental scalar i960 backend for FTLC 0.5.8 --emit-ir reactor exports.
 
 The caller supplies a word/pointer ABI. FTLC represents wasm32 addresses as
 i64 inside the optimizer. Only low-word address arithmetic is supported.

@@ -26,4 +26,4 @@ docker run --rm --pull never --platform linux/amd64 --network none \
     '
 "${IR960_PYTHON:-python3}" bench.py "$out" > "$out/results.json"
 python3 experiments/jt/verify.py "$out" "$mode"
-if [[ $mode == --jt ]]; then cmp results/jt-copy.json "$out/results.json"; fi
+cmp results/ftlc058/jt.json "$out/results.json"
