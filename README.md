@@ -15,7 +15,7 @@ Use this repository for compiler development. Doom is an optional fixed benchmar
 With Python 3.9 or newer, try a recorded IR input. This path needs only Python and the IR960 files.
 
 ```sh
-git clone --branch ftlc-0.5.8 https://github.com/mitgor/ir960.git
+git clone https://github.com/mitgor/ir960.git
 cd ir960
 python3 ir960.py tests/kernels.ir ring_space:iii
 python3 -m unittest discover -s tests

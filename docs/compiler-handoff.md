@@ -7,12 +7,12 @@ Open the standalone **ir960** checkout as the workspace. The compiler targets fr
 ## Starting point
 
 - [PR #2](https://github.com/mitgor/ir960/pull/2) merged the FTLC 0.5.5 work into `main` at `b5f2d07`. Use that revision for the previous compiler. The [0.5.5 report](../results/ftlc055.md) describes the tail-call, padding, arithmetic and validation changes.
-- Branch `ftlc-0.5.8` carries the [0.5.8 port](../results/ftlc058.md). [ftlc.rev](../ftlc.rev) and the [submodule](../.gitmodules) pin `5028e2fc99af1d34d73efc2f833dcba5f1f20f1d`. The port accepts more unsigned interval expressions. The timed benchmark code stayed identical. There is no new FPS measurement for this port.
+- The current compiler uses the [0.5.8 port](../results/ftlc058.md). [ftlc.rev](../ftlc.rev) and the [submodule](../.gitmodules) pin `5028e2fc99af1d34d73efc2f833dcba5f1f20f1d`. The port accepts more unsigned interval expressions. The timed benchmark code stayed identical. There is no new FPS measurement for this port.
 - The next task is the [first compiler experiment](../ROADMAP.md#next-compiler-experiments). Start with a synthetic reproducer and a differential test. Use the existing benchmark suite to assess generality. Application development stays in its own workspace.
 
 ## First checks
 
-In a fresh workspace, clone with `git clone --branch ftlc-0.5.8 --recurse-submodules https://github.com/mitgor/ir960.git`. In an existing checkout, inspect the current branch and uncommitted changes first. From the repository root run the following.
+In a fresh workspace, clone with `git clone --recurse-submodules https://github.com/mitgor/ir960.git`. In an existing checkout, inspect the current branch and uncommitted changes first. From the repository root run the following.
 
 ```sh
 git status -sb

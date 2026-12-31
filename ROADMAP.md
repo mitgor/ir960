@@ -9,7 +9,7 @@ IR960 is a freestanding i960 compiler. Its primary target is the 80960JT core in
 - [x] Establish the standalone Python backend, C exporter, ELF driver, optional RTEMS port and [architecture references](docs/i960/README.md).
 - [x] Merge the [FTLC 0.5.5 baseline](results/ftlc055.md) in [PR #2](https://github.com/mitgor/ir960/pull/2). Capture [physical measurements](results/card055.md) separately from emulator results.
 - [x] Port [FTLC 0.5.8](results/ftlc058.md) on `ftlc-0.5.8`. Preserve address typing, verify unsigned intervals and check code identity against the previous study. Both JT modes reproduce the [seven-kernel run](results/ftlc058/jt.json).
-- [ ] Review the 0.5.8 branch for promotion. Check the native Linux exporter in CI, test both host architectures where available and document outstanding coverage before changing the default branch.
+- [x] Verify the 0.5.8 exporter on [Linux x86-64 in CI](https://github.com/mitgor/ir960/actions/runs/52859179306) and [Linux arm64 locally](results/ftlc058.md). Both reproduced the seven-kernel assembly hash.
 
 ## Next compiler experiments
 
